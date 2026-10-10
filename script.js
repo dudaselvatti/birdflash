@@ -3403,38 +3403,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Deixa setembro como o mês aberto ao carregar.
 
-    const septemberMonth0509 =
-        month01Archive0509?.closest('.month-section');
-
-    if (septemberMonth0509) {
-        document
-            .querySelectorAll('.month-section')
-            .forEach(section => {
-                const shouldOpen =
-                    section === septemberMonth0509;
-
-                section.classList.toggle(
-                    'active',
-                    shouldOpen
-                );
-
-                const header =
-                    section.firstElementChild;
-
-                if (
-                    header?.classList.contains(
-                        'month-header'
-                    )
-                ) {
-                    header.setAttribute(
-                        'aria-expanded',
-                        shouldOpen
-                            ? 'true'
-                            : 'false'
-                    );
-                }
-            });
-    }
 
 
     // =========================================================
