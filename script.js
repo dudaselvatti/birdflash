@@ -5549,7 +5549,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, { once: true });
     }
 
-        // =========================================================
+    // =========================================================
     // 30.09 — BATCOMPUTER CASE
     // =========================================================
 
@@ -6127,7 +6127,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     const message =
                         sept30OutcomeMessages[
-                            outcome
+                        outcome
                         ];
 
 
@@ -6334,21 +6334,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
             bat.style.setProperty(
                 '--bat-rot',
-                `${
-                    (
-                        Math.random() -
-                        .5
-                    ) * 170
+                `${(
+                    Math.random() -
+                    .5
+                ) * 170
                 }deg`
             );
 
 
             bat.style.setProperty(
                 '--bat-size',
-                `${
-                    .7 +
-                    Math.random() *
-                    .8
+                `${.7 +
+                Math.random() *
+                .8
                 }rem`
             );
 
@@ -6455,5 +6453,149 @@ document.addEventListener('DOMContentLoaded', () => {
                 );
             }
         );
+
+    /* =========================================================
+       BIRDFLASH COMICS · BIRTHDAY ISSUE #026 · 20.10.2026
+       Adicionar APÓS o último }); do script.js original.
+       Não depende nem altera os jogos anteriores.
+       ========================================================= */
+    (() => {
+        'use strict';
+        // Durante testes, altere para true e depois VOLTE PARA false antes de publicar.
+        const BD26_PREVIEW_MODE = false;
+        function initBirthdayIssue26() {
+            const root = document.getElementById('bd26-experience');
+            if (!root || root.dataset.initialized === 'true') return;
+            root.dataset.initialized = 'true';
+
+            const open = root.querySelector('#bd26-open');
+            const story = root.querySelector('#bd26-story');
+            const caseButton = root.querySelector('.bd26-case-open');
+            const caseNote = root.querySelector('#bd26-case-note');
+            const blow = root.querySelector('#bd26-blow');
+            const party = root.querySelector('#bd26-party-stage');
+            const feedback = root.querySelector('#bd26-party-feedback');
+            const wishWrap = root.querySelector('#bd26-wish-wrap');
+            const candles = root.querySelector('#bd26-candles');
+            const entry = document.getElementById('bd26-diary-entry');
+            const october = entry?.closest('.month-section[data-month="2026-10"]');
+
+            function smoothScroll(target) {
+                if (!target) return;
+                const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            }
+
+            // 26 velinhas de verdade (construídas sem imagens externas).
+            if (candles && !candles.children.length) {
+                for (let i = 0; i < 26; i++) {
+                    const candle = document.createElement('i');
+                    candle.className = 'bd26-candle';
+                    candles.appendChild(candle);
+                }
+            }
+
+            open?.addEventListener('click', () => {
+                if (!story) return;
+                story.hidden = false;
+                open.hidden = true;
+                open.setAttribute('aria-expanded', 'true');
+                requestAnimationFrame(() => smoothScroll(story.querySelector('.bd26-gazette')));
+            });
+
+            caseButton?.addEventListener('click', () => {
+                if (!caseNote) return;
+                const show = caseNote.hidden;
+                caseNote.hidden = !show;
+                caseButton.setAttribute('aria-expanded', String(show));
+                caseButton.textContent = show ? 'fechar relatório ♡' : 'ler o relatório confidencial ♡';
+                if (show) requestAnimationFrame(() => smoothScroll(caseNote));
+            });
+
+            blow?.addEventListener('click', () => {
+                if (party?.classList.contains('is-blown')) return;
+                party?.classList.add('is-blown');
+                party?.querySelector('.bd26-cake')?.setAttribute('aria-label', 'Bolo rosa com 26 velinhas apagadas');
+                if (feedback) feedback.textContent = 'feliz 26 aninhos, princesa!!! ♡';
+                blow.textContent = 'pedido feito ♡';
+                blow.disabled = true;
+                if (wishWrap) {
+                    wishWrap.hidden = false;
+                    requestAnimationFrame(() => smoothScroll(wishWrap));
+                }
+            });
+
+            root.querySelectorAll('.bd26-wish').forEach(button => {
+                button.addEventListener('click', () => {
+                    const detail = button.querySelector('.bd26-wish-text');
+                    if (!detail) return;
+                    const show = detail.hidden;
+                    detail.hidden = !show;
+                    button.setAttribute('aria-expanded', String(show));
+                });
+            });
+
+            function goToBirthdayEntry() {
+                // Navegação compatível com as .app-view e os acordeões do Birdflash.
+                document.querySelectorAll('.app-view').forEach(view => {
+                    view.classList.toggle('active', view.dataset.view === 'diary');
+                });
+                document.body.dataset.birdflashView = 'diary';
+                if (october) {
+                    document.querySelectorAll('.month-section').forEach(section => {
+                        const showing = section === october;
+                        section.classList.toggle('active', showing);
+                        section.querySelector(':scope > .month-header')?.setAttribute('aria-expanded', String(showing));
+                    });
+                }
+                entry?.classList.add('active');
+                entry?.querySelector('.accordion-header')?.setAttribute('aria-expanded', 'true');
+                window.setTimeout(() => smoothScroll(entry), 110);
+            }
+
+            const now = new Date();
+            const isBirthday = BD26_PREVIEW_MODE ||
+                (now.getFullYear() === 2026 && now.getMonth() === 9 && now.getDate() === 20);
+            const home = document.getElementById('home-view');
+            const callout = document.getElementById('bd26-home-callout');
+            const diaryCard = document.getElementById('home-diary-card');
+            const diaryBadge = document.getElementById('home-diary-feature-badge');
+            const diaryDescription = document.getElementById('home-diary-description');
+            const diaryDate = document.getElementById('home-diary-feature-date');
+
+            function decorateHome() {
+                const date = new Date();
+                const active = BD26_PREVIEW_MODE ||
+                    (date.getFullYear() === 2026 && date.getMonth() === 9 && date.getDate() === 20);
+                home?.classList.toggle('bd26-is-birthday', active);
+                if (callout) callout.hidden = !active;
+                diaryCard?.classList.toggle('is-month-featured', active);
+                if (diaryBadge) { diaryBadge.hidden = !active; if (active) diaryBadge.textContent = 'birthday ♡'; }
+                if (diaryDescription) diaryDescription.textContent = active
+                    ? "gotham's favorite girl turns 26 · uma edição só pra você"
+                    : 'músicas, textinhos e pedacinhos dos nossos dias';
+                if (diaryDate) { diaryDate.hidden = !active; if (active) diaryDate.textContent = '20.10 · special issue #026'; }
+            }
+            decorateHome();
+            document.getElementById('bd26-home-link')?.addEventListener('click', goToBirthdayEntry);
+            diaryCard?.addEventListener('click', () => {
+                const date = new Date();
+                if (BD26_PREVIEW_MODE || (date.getFullYear() === 2026 && date.getMonth() === 9 && date.getDate() === 20)) {
+                    window.setTimeout(goToBirthdayEntry, 80);
+                }
+            });
+            // Caso a página permaneça aberta até a virada do dia, atualiza automaticamente.
+            if (isBirthday && !BD26_PREVIEW_MODE) {
+                const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+                window.setTimeout(decorateHome, midnight.getTime() - now.getTime() + 100);
+            }
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initBirthdayIssue26, { once: true });
+        } else {
+            initBirthdayIssue26();
+        }
+    })();
+
 
 });
