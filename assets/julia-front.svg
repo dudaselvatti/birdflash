@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128">
+<defs>
+  <linearGradient id="hair" x1=".12" y1=".08" x2=".75" y2=".88"><stop stop-color="#3d3340"/><stop offset=".60" stop-color="#2b2432"/><stop offset="1" stop-color="#1e1a29"/></linearGradient>
+  <linearGradient id="costume" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#393847"/><stop offset="1" stop-color="#191b29"/></linearGradient>
+  <linearGradient id="cape" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#252535"/><stop offset="1" stop-color="#10121d"/></linearGradient>
+</defs>
+<ellipse cx="48" cy="121" rx="27" ry="5" fill="#1b1025" opacity=".32"/>
+<!-- Tiny bat ears as clips, not a raised second layer of hair or a helmet. -->
+<path d="M30 19 L29 6 Q36 9 38 17 Z" fill="#252431" stroke="#15141e" stroke-width="1.7" stroke-linejoin="round"/>
+<path d="M58 17 Q62 9 68 6 L67 20 Z" fill="#252431" stroke="#15141e" stroke-width="1.7" stroke-linejoin="round"/>
+<!-- Rounded face behind a SINGLE continuous dark hairstyle. -->
+<path d="M27.5 32 Q28 17 40 15 Q49 11 60 17 Q69 20 69 33 L68 50 Q66 62 48 69 Q31 64 28 51Z" fill="#f0bd9e" stroke="#865b63" stroke-width="1.7"/>
+<!-- ONE hair path with face-shaped negative space. Full volume from crown to shoulder-length tips;
+     its bottom contour crosses the forehead just above the eyes, not as multiple stacked bangs. -->
+<path fill-rule="evenodd" d="
+M20 42
+Q16 29 26 19
+Q31 14 39 14
+Q47 9 57 13
+Q68 11 73 21
+Q81 31 75 45
+Q79 58 76 66
+Q78 78 71 84
+Q68 89 60 84
+Q55 87 49 84
+Q43 86 38 84
+Q30 89 25 83
+Q17 78 20 66
+Q16 55 20 42 Z
+M28.5 40
+Q36 43 40 44
+Q46 46 49 41
+Q54 46 59 44
+Q65 43 68 39
+L68 51
+Q66 63 48 69
+Q30 63 28 51 Z
+" fill="url(#hair)" stroke="#14121d" stroke-width="1.45" stroke-linejoin="round"/>
+<!-- Mini cape with golden bat-like hem. -->
+<path d="M34 66 Q26 66 24 76 L15 100 Q24 102 28 98 L34 104 L40 98 L48 104 L57 98 L65 104 L71 98 Q77 102 82 100 L73 76 Q69 67 62 66Z" fill="url(#cape)" stroke="#15141f" stroke-width="2.5"/>
+<path d="M15 100Q23 102 28 98L34 104L40 98 M56 98L65 104L71 98Q77 102 82 100" fill="none" stroke="#d8aa50" stroke-width="2" stroke-linecap="round"/>
+<path d="M32 93L31 111Q37 117 44 113L47 94ZM51 94L52 113Q61 117 65 111L64 92Z" fill="#323342" stroke="#201d29" stroke-width="2"/>
+<path d="M31 111Q25 113 27 119L45 119L44 111ZM53 112L53 119L71 119Q73 113 65 111Z" fill="#161720" stroke="#8b7784" stroke-width="1.5"/>
+<!-- Exactly two arms. -->
+<path d="M35 72 Q27 69 23 78 L18 92 Q20 98 27 96 L35 82Z" fill="#343444" stroke="#191922" stroke-width="2.5"/>
+<path d="M61 72 Q70 69 74 78 L79 92 Q76 98 69 96 L61 82Z" fill="#343444" stroke="#191922" stroke-width="2.5"/>
+<path d="M19 89L27 91L26 95L18 93ZM69 91L77 89L78 93L70 95Z" fill="#d8b25f"/>
+<path d="M19 94Q18 99 23 100Q28 99 27 95ZM69 95Q68 99 73 100Q78 99 77 94Z" fill="#f0bd9e" stroke="#865c60" stroke-width="1.5"/>
+<path d="M35 69 Q48 63 61 69 L68 97 Q49 105 29 97Z" fill="url(#costume)" stroke="#171720" stroke-width="2.8"/>
+<ellipse cx="48" cy="83" rx="15" ry="8" fill="#efc85e" stroke="#aa7b32" stroke-width="1.7"/>
+<path d="M36 82L41 80L43 82L48 78L53 82L55 80L60 82L56 85L51 85L48 88L45 85L40 85Z" fill="#20212d"/>
+<rect x="32" y="94" width="32" height="6.8" rx="2.3" fill="#b58b3f" stroke="#4d3d34" stroke-width="1"/>
+<rect x="43.5" y="93" width="9" height="9" rx="1.5" fill="#f3d177" stroke="#796029" stroke-width="1"/>
+<path d="M36 95V99M60 95V99" stroke="#7b5d30" stroke-width="1.5"/>
+<!-- Features are visible directly below the unified fringe. -->
+<ellipse cx="39" cy="51" rx="3.5" ry="4.1" fill="#25232c"/>
+<ellipse cx="57" cy="51" rx="3.5" ry="4.1" fill="#25232c"/>
+<circle cx="40" cy="50" r="1.1" fill="#fff"/>
+<circle cx="58" cy="50" r="1.1" fill="#fff"/>
+<ellipse cx="36" cy="58.5" rx="4.4" ry="2" fill="#dd8e93" opacity=".55"/>
+<ellipse cx="60" cy="58.5" rx="4.4" ry="2" fill="#dd8e93" opacity=".55"/>
+<path d="M43.5 60 Q48 64 52.5 60" fill="none" stroke="#965365" stroke-width="2.1" stroke-linecap="round"/>
+</svg>

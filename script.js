@@ -6597,5 +6597,438 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     })();
 
+    /* BIRDFLASH HALLOWEEN — FINAL 31.10: haunted rooms + quarto final + três corações + cartinha e pós-créditos (no dependencies) */
+    (() => {
+        'use strict';
+        const root = document.getElementById('bf-hw-game'); if (!root || root.dataset.hwReady) return; root.dataset.hwReady = '1';
+        const canvas = root.querySelector('.bf-hw-canvas'), ctx = canvas.getContext('2d');
+        const intro = root.querySelector('[data-hw-intro]'), dialog = root.querySelector('[data-hw-dialog]');
+        const txt = root.querySelector('[data-hw-dialog-text]'), who = root.querySelector('[data-hw-speaker]'), count = root.querySelector('[data-hw-count]');
+        const prompt = root.querySelector('[data-hw-prompt]'), roomLabel = root.querySelector('[data-hw-room]'), roomDesc = root.querySelector('[data-hw-room-desc]');
+        const nextButton = root.querySelector('[data-hw-next]');
+        const base = new URL('.', document.currentScript?.src || window.location.href);
+        const sprites = {};
+        ['julia-front', 'julia-back', 'duda-front', 'duda-back'].forEach(id => { const img = new Image(); img.src = new URL('assets/' + id + '.png', base).href; img.onload = () => render(); sprites[id] = img; });
+        const W = 480, H = 320; let last = performance.now(), raf = 0;
+        let room = 'outside', started = false; const player = { x: 236, y: 285, facing: 'up', steps: 0 };
+        const SAVE_KEY = 'birdflash.halloween.v04.progress';
+        const LEGACY_KEY = 'birdflash.halloween.v03.progress';
+        const reward = root.querySelector('[data-hw-reward]');
+        const credits = root.querySelector('[data-hw-credits]');
+        const songPanel = root.querySelector('[data-hw-song-panel]');
+        const songFrame = root.querySelector('[data-hw-song-frame]');
+        // Optional: paste a Spotify embed URL here after choosing the dedication.
+        const SPOTIFY_EMBED_URL = 'https://open.spotify.com/embed/track/2mIrfke7vosXAEWfz6ucyo?utm_source=generator&theme=0&si=80bd7adf6e5545d3';
+        let finalLetterRead = false, finalCompleted = false, hugActive = false, rewardOpen = false, visitedFinal = false, rewardTimer = null;
+        let hearts = 0, coatRevealed = false; const openedPumpkins = new Set(); let heardUnlocked = false;
+        try {
+            const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || localStorage.getItem(LEGACY_KEY) || 'null'); if (saved) {
+                coatRevealed = !!saved.coatRevealed; for (const n of saved.openedPumpkins || []) { if (Number.isInteger(n) && n >= 0 && n <= 2) openedPumpkins.add(n); }
+                finalCompleted = !!saved.finalCompleted; finalLetterRead = !!saved.finalLetterRead || finalCompleted; hearts = (coatRevealed ? 1 : 0) + (openedPumpkins.size === 3 ? 1 : 0) + (finalCompleted ? 1 : 0);
+            }
+        } catch (e) { }
+        const heartEl = root.querySelector('.bf-hw-hearts');
+        function updateHearts() { if (!heartEl) return; heartEl.textContent = Array.from({ length: 3 }, (_, i) => i < hearts ? '♥' : '♡').join('  '); heartEl.setAttribute('aria-label', `${hearts} de 3 corações`); }
+        function saveProgress() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ coatRevealed, openedPumpkins: [...openedPumpkins], finalLetterRead, finalCompleted })); } catch (e) { } updateHearts(); }
+        function awardHeart() {
+            const next = (coatRevealed ? 1 : 0) + (openedPumpkins.size === 3 ? 1 : 0) + (finalCompleted ? 1 : 0); if (next <= hearts) return;
+            hearts = next; saveProgress(); if (hearts === 3) { dialogue([['sistema', '♡ 3/3 — todos os corações foram encontrados.'], ['sistema', 'achievement unlocked: the bravest thing is loving you. ♡']], () => { rewardTimer = window.setTimeout(revealReward, 900); }); }
+            else if (hearts === 2) { heardUnlocked = true; dialogue([['sistema', '♡ 2/3 — os dois primeiros corações foram encontrados!'], ['sistema', 'você ouviu uma fechadura se abrir no hall. a porta superior está destrancada.'], ['duda', 'ai, meu deus. isso significa que a parte emocional tá chegando. eu vou fingir costume.']]); }
+            else dialogue([['sistema', '♡ 1/3 — primeiro coração encontrado!'], ['duda', 'eu não tenho medo de casaco, não. eu só respeito a possibilidade dele estar possuído.']]);
+        }
+        const held = new Set(); let lines = [], lineIndex = 0, onDialogClose = null, seenWelcome = false, seenDuda = false, seenPlaque = false, visitedShadow = false, visitedTreats = false;
+        const prefersReduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const isTalking = () => lines.length > 0;
+        const dialogue = (sequence, after = null) => { onDialogClose = after; held.clear(); document.querySelectorAll('#bf-hw-game .is-pressed').forEach(b => b.classList.remove('is-pressed')); lines = sequence; lineIndex = 0; dialog.hidden = false; showLine(); };
+        function showLine() { let item = lines[lineIndex]; if (!item) return closeDialogue(); who.textContent = item[0]; txt.textContent = item[1]; count.textContent = (lineIndex + 1) + ' / ' + lines.length; nextButton.textContent = lineIndex === lines.length - 1 ? 'fechar ✓' : 'continuar ▸'; }
+        function closeDialogue() { lines = []; dialog.hidden = true; const after = onDialogClose; onDialogClose = null; if (after) after(); updatePrompt(); }
+        function next() { if (!isTalking()) return; lineIndex++; if (lineIndex >= lines.length) closeDialogue(); else showLine(); }
+        const objects = {
+            outside: [
+                { x: 240, y: 207, r: 49, label: 'entrar na casa', id: 'entry', action: () => enterHall() },
+                { x: 110, y: 244, r: 55, label: 'ler a placa', id: 'plaque', action: () => { seenPlaque = true; dialogue([['placa suspeita', 'CASA ASSOMBRADA · EDIÇÃO BRASILEIRA'], ['placa suspeita', 'orçamento: limitado. regulamentação sobrenatural: inexistente. sentimentos da proprietária: excessivos.'], ['duda', 'o brasil mal comemora halloween e eu me dei esse trabalho todo. me valoriza, mulher.']]); } },
+                { x: 375, y: 264, r: 36, label: 'investigar a abóbora', id: 'pumpkin', action: () => dialogue([['abóbora', 'uma abóbora perfeitamente inofensiva.'], ['duda', 'eu pulei quando vi essa aqui acesa. prefiro não comentar.']]) }
+            ],
+            hall: [
+                { x: 94, y: 157, r: 48, label: 'porta do vulto', id: 'left', action: () => enterShadow() },
+                { x: 388, y: 157, r: 48, label: 'porta dos doces', id: 'right', action: () => enterTreats() },
+                {
+                    x: 242, y: 161, r: 44, label: hearts >= 2 ? 'porta destrancada' : 'investigar porta trancada', id: 'final', action: () => {
+                        if (hearts < 2) dialogue([['porta trancada', 'dois corações são necessários para entrar no quarto proibido.'], ['duda', 'eu não fui conferir o que tem ali. respeito muito o sobrenatural.']]);
+                        else enterFinal();
+                    }
+                },
+                { x: 352, y: 244, r: 55, label: 'conversar com a duda', id: 'duda', action: () => dialogue([['duda', hearts >= 2 ? 'amor??? você já investigou tudo. acho que chegou a hora da última porta.' : 'amor???? ainda bem que tu chegou!'], ['duda', hearts >= 2 ? 'tô nervosa, mas dessa vez não é por causa de fantasma.' : 'tô fantasiada de bruxa mas sinceramente queria me teletransportar pra longe desses barulhos.'], ['sistema', 'a proprietária da casa assombrada está com medo da própria casa.'], ['duda', 'não precisava me expor assim.']]) },
+                { x: 164, y: 163, r: 31, label: 'examinar quadro', id: 'portrait', action: () => dialogue([['sistema', 'o retrato parece acompanhar você com os olhos.'], ['duda', 'MENTIRA????'], ['sistema', 'mentira. mas funcionou.']]) },
+                { x: 242, y: 301, r: 31, label: 'voltar ao jardim', id: 'exit', action: () => enterOutside() }
+            ],
+            shadow: [
+                {
+                    x: 350, y: 204, r: 53, label: coatRevealed ? 'reexaminar o casaco' : 'investigar vulto', id: 'coat', action: () => {
+                        if (coatRevealed) return dialogue([['sistema', 'continua sendo um casaco. nenhum sinal de atividade demoníaca.'], ['duda', 'bom. a gente nunca é cuidadosa demais com essas coisas.']]);
+                        coatRevealed = true; saveProgress(); dialogue([['sistema', 'uma sombra se move perto da cortina. você se aproxima, corajosamente...'], ['sistema', 'ameaça identificada: um CASACO pendurado num cabide.'], ['duda', 'NÃO. eu JURO que essa porra tava se mexendo.'], ['sistema', 'nível de perigo: 0%. nível de humilhação: 100%.']], awardHeart);
+                    }
+                },
+                { x: 117, y: 248, r: 52, label: 'conversar com a duda', id: 'duda', action: () => dialogue([['duda', coatRevealed ? 'eu já sabia que era um casaco. só tava testando tua coragem.' : 'amor, fica aí. eu vou te dar apoio moral daqui da porta.'], ['sistema', 'apoio moral prestado atrás de uma poltrona.']]) },
+                { x: 110, y: 175, r: 32, label: 'olhar o espelho', id: 'mirror', action: () => dialogue([['sistema', 'o espelho está embaçado. uma mensagem foi escrita nele.'], ['espelho', 'a garota de camiseta do batman fica muito bonita no luar.'], ['duda', 'eu posso ter escrito isso. não tenho provas contra mim.']]) },
+                { x: 242, y: 307, r: 38, label: 'voltar ao hall', id: 'exit', action: () => enterHall('shadow') }
+            ],
+            treats: [
+                ...[0, 1, 2].map((index) => ({ x: 156 + index * 85, y: 193, r: 38, label: `abrir abóbora ${index + 1}`, id: `candy${index}`, action: () => openTreat(index) })),
+                { x: 90, y: 226, r: 42, label: 'examinar o caldeirão', id: 'cauldron', action: () => dialogue([['caldeirão', 'ingredientes: uma pitada de saudade, três abraços e vontade excessiva de beijar a júlia.'], ['duda', 'essa receita é confidencial, tá?']]) },
+                { x: 401, y: 246, r: 46, label: 'conversar com a duda', id: 'duda', action: () => dialogue([['duda', openedPumpkins.size === 3 ? 'eu tentei fazer terror e inventei três maneiras de te paquerar. sucesso absoluto.' : 'essa sala é menos assustadora porque eu mesma decorei. e ainda fiquei com medo do caldeirão.'], ['sistema', openedPumpkins.size === 3 ? 'ninguém está surpreso.' : 'as abóboras parecem guardar três surpresas.']]) },
+                { x: 242, y: 307, r: 38, label: 'voltar ao hall', id: 'exit', action: () => enterHall('treats') }
+            ],
+            final: [
+                { x: 135, y: 215, r: 50, label: finalLetterRead ? 'reler bilhete' : 'ler bilhete', id: 'letter', action: () => readFinalLetter() },
+                { x: 339, y: 230, r: 58, label: finalCompleted ? 'abraçar a duda' : 'conversar com a duda', id: 'duda', action: () => talkFinal() },
+                { x: 241, y: 125, r: 41, label: 'olhar a lua', id: 'moon', action: () => dialogue([['sistema', 'dois lugares diferentes. o mesmo céu, a mesma lua.'], ['duda', 'e eu ainda te encontraria em qualquer universo. até nessa mansão que eu não tenho coragem de explorar.']]) },
+                { x: 242, y: 307, r: 36, label: 'voltar ao hall', id: 'exit', action: () => enterHall('final') }
+            ]
+        };
+        function openTreat(index) {
+            if (openedPumpkins.has(index)) return dialogue([['abóbora', 'essa travessura já foi descoberta. escolhe outra, meu amor ♡']]);
+            openedPumpkins.add(index); saveProgress();
+            const segments = [
+                [['abóbora 01 · gostosura', 'você ganhou um docinho e o direito intransferível de ser chamada de linda.'], ['duda', 'prêmio sem prazo de validade, inclusive.']],
+                [['abóbora 02 · travessura', 'parabéns! você recebeu uma cantada horrorosa. não aceitamos devoluções.'], ['duda', 'se tu fosse uma assombração eu deixava tu me assombrar pelo resto da vida.'], ['sistema', 'a administração deveria ser proibida de flertar.']],
+                [['abóbora 03 · surpresa', 'boo! um fantasminha apareceu segurando uma cartinha.'], ['fantasminha', 'você foi assombrada por uma mulher que sente muita saudade sua e quer beijar tua boca.']]
+            ];
+            const last = openedPumpkins.size === 3;
+            dialogue(last ? [...segments[index], ['duda', 'eu tentei fazer uma experiência aterrorizante e terminei criando três formas diferentes de te paquerar.']] : segments[index], last ? awardHeart : null);
+        }
+        function enterFinal() {
+            room = 'final'; hugActive = false; player.x = 242; player.y = 292; player.facing = 'up'; roomLabel.textContent = 'o quarto proibido'; roomDesc.textContent = 'a última coragem';
+            if (!visitedFinal) { visitedFinal = true; dialogue([['sistema', 'a porta se abre. o quarto é silencioso, iluminado pela lua e por algumas velas.'], ['duda', 'oi, meu amor. nada de sustos agora, eu prometo.'], ['duda', 'tem um bilhetinho na mesinha. lê ele antes de falar comigo? ♡']]); } updatePrompt();
+        }
+        function readFinalLetter() {
+            if (finalLetterRead) { dialogue([['bilhete', 'tem medos que fazem mais barulho do que uma casa mal-assombrada.'], ['bilhete', 'mas existem coisas bonitas demais para deixar o medo falar mais alto. ♡']]); return; }
+            finalLetterRead = true; saveProgress(); dialogue([['sistema', 'sobre a mesa, há um envelope com a letra da duda.'], ['bilhete', 'tem medos que fazem mais barulho do que qualquer porta rangendo.'], ['bilhete', 'mas existem coisas bonitas demais para deixar o medo falar mais alto. ♡'], ['duda', 'amor... vem cá falar comigo?']]);
+        }
+        function talkFinal() {
+            if (finalCompleted) { dialogue([['duda', 'vem cá, minha princesa. ainda tenho um abraço pra ti ♡']], () => { hugActive = true; player.x = 308; player.y = 243; player.facing = 'right'; revealReward(); }); return; }
+            if (!finalLetterRead) { dialogue([['duda', 'antes de conversar, lê o bilhetinho que deixei naquela mesinha, meu amor.'], ['sistema', 'uma carta repousa sobre o móvel à esquerda.']]); return; }
+            dialogue([
+                ['duda', 'eu passei esse jogo inteiro fingindo que meu maior problema era ter medo de fantasma, espírito ou qualquer barulhinho suspeito.'],
+                ['duda', 'e tá, eu realmente sou medrosa pra caralho KKKKKKK.'],
+                ['duda', 'mas tem uma coisa que me assusta muito mais do que qualquer filme de terror.'],
+                ['duda', 'eu tenho medo de te perder, amor.'],
+                ['duda', 'de um dia não poder mais te chamar de minha, de não ter você comigo e de perder essas coisinhas nossas que eu amo tanto.'],
+                ['duda', 'mas não quero viver antecipando uma tristeza que nem aconteceu, sabe?'],
+                ['duda', 'prefiro aproveitar a felicidade imensa de te ter na minha vida, te amar e continuar construindo tudo isso contigo.'],
+                ['duda', 'e, se depender de mim, ainda vou inventar muito joguinho idiota só pra te lembrar do quanto tu é amada.'],
+                ['duda', 'vem cá, minha princesa. feliz halloween. eu te amo demais <3']
+            ], completeFinal);
+        }
+        function completeFinal() {
+            finalCompleted = true; finalLetterRead = true; hugActive = true; player.x = 308; player.y = 241; player.facing = 'right'; saveProgress(); updatePrompt();
+            // Reward is shown only after the final heart award; no jumpscares or autoplay audio.
+            awardHeart();
+        }
+        function revealReward() {
+            if (!finalCompleted || !reward) return;
+            if (rewardTimer !== null) { clearTimeout(rewardTimer); rewardTimer = null; }
+            rewardOpen = true; reward.hidden = false;
+            if (songPanel) { songPanel.hidden = false; }
+            if (songFrame && SPOTIFY_EMBED_URL) { if (songFrame.getAttribute('src') !== SPOTIFY_EMBED_URL) songFrame.src = SPOTIFY_EMBED_URL; songFrame.hidden = false; root.querySelector('[data-hw-song-empty]')?.setAttribute('hidden', ''); }
+            requestAnimationFrame(() => reward.scrollIntoView({ behavior: prefersReduce ? 'auto' : 'smooth', block: 'start' }));
+        }
+        function enterShadow() {
+            room = 'shadow'; player.x = 242; player.y = 294; player.facing = 'up'; roomLabel.textContent = 'corredor do vulto'; roomDesc.textContent = 'barulho suspeito';
+            if (!visitedShadow) { visitedShadow = true; dialogue([['duda', 'amor tem alguma coisa ali no canto. eu tenho CERTEZA.'], ['sistema', 'aproxime-se da sombra e aperte A para investigar. sem jumpscare, prometo ♡']]); } updatePrompt();
+        }
+        function enterTreats() {
+            room = 'treats'; player.x = 242; player.y = 294; player.facing = 'up'; roomLabel.textContent = 'trick or treat?'; roomDesc.textContent = '3 abóboras · 3 surpresas';
+            if (!visitedTreats) { visitedTreats = true; dialogue([['duda', 'eu tentei montar uma sala assustadora, mas tinha três abóboras e um caldeirão.'], ['sistema', 'investigue as três abóboras para descobrir as surpresas.']]); } updatePrompt();
+        }
+        function nearest() { if (!started || isTalking() || hugActive) return null; let best = null, d = 1e9; for (const obj of objects[room]) { let dist = Math.hypot(obj.x - player.x, obj.y - player.y); if (dist < obj.r && dist < d) { d = dist; best = obj; } } return best; }
+        function updatePrompt() {
+            if (hugActive) { prompt.textContent = 'aventura concluída ♡ tua recompensa está logo abaixo'; return; } if (!started) { prompt.innerHTML = 'use as setinhas para andar ♡'; return; } if (isTalking()) { prompt.textContent = 'toque em continuar para ler ♡'; return; }
+            const target = nearest(); if (target) { prompt.replaceChildren(); let k = document.createElement('b'); k.textContent = 'A'; let name = target.id === 'final' ? (hearts >= 2 ? 'abrir porta destrancada' : 'investigar porta trancada') : target.label; k.textContent = 'A'; prompt.append(k, document.createTextNode(' ' + name)); } else prompt.textContent = room === 'outside' ? 'explore o jardim e encontre a entrada ♡' : room === 'hall' ? 'explore as portas ou converse com a duda ♡' : room === 'shadow' ? 'investigue a sombra ou volte ao hall ♡' : room === 'treats' ? 'encontre as três surpresas das abóboras ♡' : 'leia o bilhete e converse com a duda ♡';
+        }
+        function interact() { if (hugActive) { revealReward(); return; } if (!started) { intro.querySelector('[data-hw-start]')?.click(); return; } if (isTalking()) { next(); return; } let obj = nearest(); if (obj) obj.action(); else dialogue([['duda', 'chega um pouquinho mais perto, amor. meu alcance paranormal é limitado.']]); updatePrompt(); }
+        function enterHall(from = null) { room = 'hall'; hugActive = false; player.x = from === 'shadow' ? 142 : from === 'treats' ? 340 : from === 'final' ? 242 : 242; player.y = from ? 201 : 247; player.facing = 'up'; roomLabel.textContent = 'hall da mansão'; roomDesc.textContent = '3 portas · muitos problemas'; if (!seenWelcome) { seenWelcome = true; dialogue([['duda', 'amor??? ainda bem que tu chegou.'], ['duda', 'eu fiz essa casa assombrada pra ti e agora tenho medo de ficar aqui sozinha.'], ['sistema', 'duas portas estão disponíveis! investigue o vulto e as abóboras para conseguir dois corações ♡']]); } updatePrompt(); }
+        function enterOutside() { room = 'outside'; player.x = 238; player.y = 242; player.facing = 'down'; roomLabel.textContent = 'jardim assombrado'; roomDesc.textContent = 'edição brasileira'; updatePrompt(); }
+        function reset() { held.clear(); if (rewardTimer !== null) clearTimeout(rewardTimer); rewardTimer = null; finalLetterRead = false; finalCompleted = false; hugActive = false; rewardOpen = false; visitedFinal = false; if (reward) reward.hidden = true; if (credits) credits.hidden = true; root.querySelector('[data-hw-credits-toggle]')?.removeAttribute('hidden'); if (songFrame) { songFrame.src = ''; songFrame.hidden = true; } hearts = 0; coatRevealed = false; openedPumpkins.clear(); heardUnlocked = false; saveProgress(); started = false; room = 'outside'; player.x = 236; player.y = 285; player.facing = 'up'; player.steps = 0; seenWelcome = false; seenDuda = false; seenPlaque = false; visitedShadow = false; visitedTreats = false; lines = []; onDialogClose = null; dialog.hidden = true; intro.hidden = false; roomLabel.textContent = 'jardim assombrado'; roomDesc.textContent = 'edição brasileira'; updatePrompt(); }
+        root.querySelector('[data-hw-start]').addEventListener('click', () => { started = true; intro.hidden = true; updatePrompt(); });
+        root.querySelector('[data-hw-action]').addEventListener('click', interact);
+        nextButton.addEventListener('click', next);
+        root.querySelector('[data-hw-reset]').addEventListener('click', reset);
+        root.querySelector('[data-hw-credits-toggle]')?.addEventListener('click', () => { if (!credits) return; credits.hidden = false; root.querySelector('[data-hw-credits-toggle]')?.setAttribute('hidden', ''); requestAnimationFrame(() => credits.scrollIntoView({ behavior: prefersReduce ? 'auto' : 'smooth', block: 'nearest' })); });
+        const directionToVector = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+        function oneStep(dir, px = 9) { if (!started || isTalking() || hugActive) return; let v = directionToVector[dir]; move(v[0] * px, v[1] * px, dir); }
+        root.querySelectorAll('.bf-hw-arrow').forEach(button => {
+            const dir = button.dataset.dir;
+            button.addEventListener('pointerdown', e => { if (e.button !== undefined && e.button !== 0) return; e.preventDefault(); button.setPointerCapture?.(e.pointerId); held.add(dir); button.classList.add('is-pressed'); oneStep(dir, 7); });
+            for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(ev, () => { held.delete(dir); button.classList.remove('is-pressed'); });
+            button.addEventListener('contextmenu', e => e.preventDefault());
+        });
+        const isGameVisible = () => root.getBoundingClientRect().height > 0 && (!root.closest('.diary-entry') || root.closest('.diary-entry').classList.contains('active')) && (!root.closest('.app-view') || root.closest('.app-view').classList.contains('active'));
+        const keyMap = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
+        document.addEventListener('keydown', e => { if (!root.isConnected) return; const target = e.target; if (target?.matches?.('input,textarea,select,[contenteditable="true"]')) return; let key = e.key.toLowerCase(); if (keyMap[key]) { if (!isGameVisible()) return; e.preventDefault(); held.add(keyMap[key]); if (!e.repeat) oneStep(keyMap[key], 6); } else if (key === 'enter' || key === ' ' || key === 'e') { if (!isGameVisible()) return; e.preventDefault(); interact(); } else if (key === 'escape' && isTalking()) closeDialogue(); });
+        document.addEventListener('keyup', e => { let dir = keyMap[e.key.toLowerCase()]; if (dir) held.delete(dir); });
+        window.addEventListener('blur', () => held.clear());
+        const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+        function move(dx, dy, dir) {
+            let x = player.x + dx, y = player.y + dy;
+            if (room === 'outside') {
+                x = clamp(x, 43, 441); y = clamp(y, 204, 303);
+                // the shrubbery and the sign are solid
+                if (x > 70 && x < 131 && y > 224 && y < 263 && Math.hypot(x - 100, y - 241) < 30) { x = player.x; y = player.y; }
+            } else if (room === 'hall') {
+                x = clamp(x, 36, 444); y = clamp(y, 157, 307);
+                if (x > 55 && x < 100 && y > 241 && y < 288) { x = player.x; y = player.y; }
+                if (x > 416 && x < 452 && y > 235 && y < 270) { x = player.x; y = player.y; }
+            } else if (room === 'shadow') {
+                x = clamp(x, 38, 442); y = clamp(y, 162, 307);
+                // Furniture occupies a portion of the sides; the coat itself stays reachable.
+                if (x < 76 && y > 216 && y < 275) { x = player.x; y = player.y; }
+            } else if (room === 'treats') {
+                x = clamp(x, 35, 445); y = clamp(y, 166, 307);
+                // The cauldron sits on a side stand; interact from its open side.
+                if (x < 69 && y > 220 && y < 274) { x = player.x; y = player.y; }
+            } else if (room === 'final') {
+                x = clamp(x, 37, 444); y = clamp(y, 165, 307);
+                if (x < 94 && y > 220 && y < 280) { x = player.x; y = player.y; }
+            }
+            player.x = x; player.y = y; player.facing = dir; player.steps += Math.hypot(dx, dy); updatePrompt();
+        }
+        function r(x, y, w, h, fill, rad = 0) { ctx.fillStyle = fill; if (!rad) ctx.fillRect(x, y, w, h); else { ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.fill(); } }
+        function oval(x, y, rx, ry, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); }
+        function path(points, fill, stroke = null, sw = 1) { ctx.beginPath(); points.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw; ctx.stroke(); } }
+        function line(x1, y1, x2, y2, color, width = 1) { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+        function text(x, y, label, size = 10, color = '#f5e4e7', align = 'center', font = 'sans-serif', maxWidth = 0) {
+            ctx.save(); ctx.font = `${size}px ${font}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+            if (maxWidth > 0) {
+                let fitted = size; while (ctx.measureText(label).width > maxWidth && fitted > 7) { fitted -= .5; ctx.font = `${fitted}px ${font}`; }
+                // maxWidth is a final safety limit, including devices with differing fonts.
+                ctx.fillText(label, x, y, maxWidth);
+            } else ctx.fillText(label, x, y);
+            ctx.restore();
+        }
+        function glow(x, y, radius, color) { const g = ctx.createRadialGradient(x, y, 2, x, y, radius); g.addColorStop(0, color); g.addColorStop(1, '#0000'); ctx.fillStyle = g; ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius); }
+        function star(x, y, t = 1) { ctx.fillStyle = '#f8e5dc'; ctx.globalAlpha = .55 + Math.sin(t * 1.5 + x) * .23; ctx.fillRect(x, y, 2, 2); ctx.globalAlpha = 1; }
+        function web(x, y, flip = false) { ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); for (let i = 1; i < 5; i++) { line(0, 0, i * 7, 0, '#c6a2b044', 1); line(0, 0, 0, i * 7, '#c6a2b044', 1); line(0, 0, i * 5, i * 5, '#c6a2b044', 1) } for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.arc(0, 0, i * 8, 0, Math.PI / 2); ctx.strokeStyle = '#bca5ad40'; ctx.lineWidth = 1; ctx.stroke(); } ctx.restore(); }
+        function jack(x, y, size = 20) { ctx.save(); ctx.translate(x, y); oval(0, 3, size * .9, size * .68, '#4b2635'); oval(0, 0, size * .85, size * .68, '#c77942'); oval(-size * .42, 0, size * .42, size * .62, '#e79350'); oval(size * .42, 0, size * .42, size * .62, '#d98846'); line(0, -size * .62, 3, -size * .91, '#59664c', 4); path([[-size * .35, -3], [-size * .1, -5], [-size * .22, 2]], '#32202a'); path([[size * .1, -5], [size * .35, -3], [size * .22, 2]], '#32202a'); path([[-size * .35, 5], [0, 8], [size * .35, 5], [0, 12]], '#34212e'); ctx.restore(); }
+        function tree(x, y, scale = 1) { ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); oval(0, 6, 36, 8, '#0f1220b8'); r(-4, -46, 8, 60, '#2e2631'); path([[-40, -24], [0, -108], [40, -24]], '#202437', '#151a2b', 3); path([[-33, -61], [0, -136], [33, -61]], '#29293d', '#191b2d', 3); path([[-26, -99], [0, -160], [26, -99]], '#323044'); ctx.restore(); }
+        function lantern(x, y) { r(x - 7, y - 10, 14, 16, '#402d3c', 3); glow(x, y - 2, 38, '#f6ad5570'); r(x - 5, y - 8, 10, 12, '#f3c77a', 2); r(x - 2, y - 14, 4, 5, '#775869'); }
+        function houseWindow(x, y) { glow(x, y + 13, 31, '#f4ab5370'); r(x - 18, y - 8, 36, 44, '#2d2130', 4); r(x - 13, y - 3, 26, 34, '#f2cb7f', 3); line(x, y - 2, x, y + 29, '#8c5c5d', 3); line(x - 13, y + 12, x + 13, y + 12, '#8c5c5d', 3); r(x - 21, y + 33, 42, 6, '#a77678', 2); }
+        function outdoor(t) {
+            const sky = ctx.createLinearGradient(0, 0, 0, 235); sky.addColorStop(0, '#16152c'); sky.addColorStop(.62, '#40304d'); sky.addColorStop(1, '#71485a'); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+            for (let i = 0; i < 32; i++) { let x = (i * 137 + 34) % 470, y = (i * 51 + 23) % 150; star(x, y, t); }
+            glow(403, 52, 75, '#dcc8e23f'); oval(403, 52, 29, 29, '#e8d6c5'); oval(413, 45, 26, 26, '#1a1a32');
+            path([[0, 165], [32, 129], [69, 163], [102, 120], [155, 171], [244, 130], [317, 163], [398, 116], [480, 160], [480, 320], [0, 320]], '#28263b');
+            path([[0, 203], [42, 160], [76, 185], [116, 157], [170, 208], [253, 164], [347, 201], [399, 164], [480, 205], [480, 320], [0, 320]], '#272936');
+            tree(24, 229, .75); tree(458, 226, .78);
+            // Grass and path, with uneven stepping stones
+            r(0, 207, 480, 113, '#292c30'); for (let i = 0; i < 65; i++) { let x = (i * 83 + 19) % 480, y = 214 + (i * 41) % 106; line(x, y, x + 3, y - 4, i % 3 ? '#616149' : '#47604f', 1.3); }
+            path([[216, 203], [270, 203], [316, 320], [168, 320]], '#5e4855');
+            for (let i = 0; i < 5; i++) { let y = 225 + i * 20, w = 26 + i * 5; oval(242 + Math.sin(i) * 8, y, w, 6, '#8a6970'); line(242 - w, y + 1, 242 + w, y + 1, '#a07b7f', 1); }
+            // left and right gothic turrets
+            r(114, 99, 58, 108, '#5c4256'); r(311, 99, 58, 108, '#5c4256');
+            path([[104, 99], [142, 33], [182, 99]], '#2a2339', '#6f506e', 3); path([[301, 99], [341, 33], [380, 99]], '#2a2339', '#6f506e', 3);
+            line(142, 33, 142, 21, '#8c6583', 2); line(341, 33, 341, 21, '#8c6583', 2);
+            r(164, 96, 155, 114, '#61475b'); path([[153, 105], [242, 48], [330, 105]], '#31273e', '#99768a', 4);
+            // Roof texture
+            for (let k = 0; k < 5; k++)line(172 + k * 15, 94 - k * 9, 313 - k * 15, 94 - k * 9, '#ac879146', 1);
+            // Brickwork
+            for (let i = 0; i < 4; i++) { let y = 112 + i * 26; line(174, y, 310, y, '#84627588', 2); for (let j = 0; j < 6; j++) { let x = 167 + j * 25 + (i % 2) * 12; line(x, y, x, y + 11, '#85607644'); } }
+            houseWindow(141, 117); houseWindow(341, 117);
+            // Big door and arch
+            glow(241, 176, 79, '#eaba7680');
+            r(204, 148, 75, 65, '#7c5161', 7); r(212, 154, 59, 61, '#30253d', 5); r(217, 157, 49, 58, '#3e2d43', 4); line(239, 157, 239, 211, '#916d72', 2); oval(257, 189, 3, 3, '#efd097');
+            ctx.strokeStyle = '#d6a28d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(241, 158, 30, Math.PI, 0); ctx.stroke();
+            r(191, 206, 100, 9, '#735264', 3); r(198, 214, 86, 6, '#95717a', 2);
+            // garden fence
+            for (let side of [0, 345]) { for (let i = 0; i < 4; i++) { let x = side + 26 + i * 29; r(x, 212, 7, 34, '#453742'); path([[x - 2, 215], [x + 3, 203], [x + 9, 215]], '#624a54'); } line(side + 18, 224, side + 127, 224, '#665365', 3); line(side + 18, 237, side + 127, 237, '#665365', 3); }
+            // pumpkins, sign and decorative bat silhouettes
+            jack(68, 263, 19); jack(369, 260, 22); jack(408, 272, 12);
+            // Large enough for both complete lines; long descriptions live in the A-button dialogue.
+            r(101, 242, 7, 28, '#62434a', 2);
+            r(46, 211, 115, 40, '#503746', 5); r(50, 215, 107, 32, '#c49a7e', 4);
+            r(53, 218, 101, 26, '#d9b493', 3);
+            text(103.5, 229, 'CASA ASSOMBRADA', 9, '#382737', 'center', 'sans-serif', 94);
+            text(103.5, 240, 'edição brasileira', 8, '#54394b', 'center', 'sans-serif', 94);
+            path([[66, 52], [75, 57], [83, 50], [81, 59], [75, 61], [69, 59]], '#161427'); path([[355, 73], [365, 78], [374, 73], [371, 83], [365, 81], [359, 83]], '#1b192c');
+            drawInteractHalo(240, 210, t); drawInteractHalo(110, 244, t); drawInteractHalo(375, 264, t);
+        }
+        function door(x, y, w, h, name, locked = false, t = 0) {
+            glow(x + w / 2, y + h * .65, 42, locked ? '#a5699b24' : '#c88e6551');
+            r(x - 7, y - 8, w + 14, h + 10, '#624458', 4); r(x - 3, y - 4, w + 6, h + 6, '#ad7881', 3); r(x, y, w, h, '#342439', 2);
+            path([[x + 5, y + 5], [x + w / 2, y + 1], [x + w - 5, y + 5], [x + w - 5, y + h - 3], [x + 5, y + h - 3]], locked ? '#342538' : '#654052', '#2a1c30', 2);
+            r(x + 7, y + 10, w - 14, h * .36, '#ffffff08', 2); r(x + 7, y + h * .54, w - 14, h * .31, '#ffffff0d', 2);
+            oval(x + w - 13, y + h * .60, 2.5, 3, '#f0c17f');
+            if (locked) { r(x + w / 2 - 10, y + h * .46, 20, 16, '#c09a8a', 3); ctx.strokeStyle = '#ebcbb3'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + w / 2, y + h * .46, 7, Math.PI, 0); ctx.stroke(); }
+            text(x + w / 2, y + h + 23, name, 9, '#ebcdd9', 'center', 'monospace', w + 10);
+        }
+        function candle(x, y, t) { r(x - 4, y, 8, 22, '#ebd6ba', 2); r(x - 5, y + 19, 10, 4, '#8a6571', 2); let bob = Math.sin(t * 3 + x) * 2; glow(x, y - 7 + bob, 32, '#f4bc6f8e'); oval(x, y - 7 + bob, 3, 7, '#f4cf82'); oval(x, y - 7 + bob, 1.5, 4, '#fff2ba'); }
+        function hall(t) {
+            r(0, 0, W, H, '#302637');
+            let wallpaper = ctx.createLinearGradient(0, 0, 0, 150); wallpaper.addColorStop(0, '#3c2b45'); wallpaper.addColorStop(1, '#51364c'); ctx.fillStyle = wallpaper; ctx.fillRect(0, 0, W, 151);
+            for (let i = 0; i < 26; i++) { let x = i * 20 + 6; line(x, 0, x + 10, 140, '#7c5a6d23', 3); for (let y = 8; y < 130; y += 24) { ctx.strokeStyle = '#926c7a30'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x + 3, y, 4, 0, Math.PI); ctx.stroke(); } }
+            r(0, 142, 480, 10, '#b1847c'); r(0, 150, 480, 170, '#453540');
+            for (let j = 0; j < 11; j++) { let y = 153 + j * 17; line(0, y, 480, y, '#78535b70', 1.8); for (let k = 0; k < 6; k++) { let x = ((k * 109 + j * 47) % 480); line(x, y, x, y + 17, '#271e2f60', 1); } }
+            // Decorative baseboards and carved wall molding
+            r(0, 4, 480, 6, '#947087'); line(0, 62, 480, 62, '#8b627c70', 2); r(0, 137, 480, 6, '#917085');
+            // hanging chandelier
+            line(240, 0, 240, 31, '#aa8995', 2); oval(240, 35, 22, 7, '#5a4554'); for (let x of [223, 240, 257]) candle(x, 19, t);
+            // rug with ornamental geometric borders
+            r(152, 171, 175, 128, '#34223a', 7); r(160, 178, 159, 114, '#814757', 5); r(168, 187, 143, 98, '#51344e', 5); r(176, 195, 127, 82, '#78475c', 4);
+            path([[240, 203], [274, 234], [240, 265], [206, 234]], '#91667b'); path([[240, 215], [263, 234], [240, 252], [218, 234]], '#5a3955'); oval(240, 235, 7, 7, '#d4a986');
+            for (let yy of [183, 289]) { for (let xx = 176; xx < 307; xx += 13)oval(xx, yy, 2, 1, '#c2968b'); }
+            // Doors
+            door(58, 83, 64, 70, 'vulto', false, t); door(356, 83, 64, 70, 'doces', false, t); door(207, 72, 70, 84, 'final', hearts < 2, t);
+            // portrait and candles
+            r(143, 72, 38, 52, '#38233a', 2); r(148, 77, 28, 41, '#b28b8e', 2); r(152, 81, 20, 34, '#46304b', 2); oval(163, 91, 8, 10, '#aa8a98'); path([[157, 101], [168, 101], [176, 112], [152, 112]], '#b28899');
+            // side stand
+            oval(74, 277, 27, 10, '#21192cb0'); r(58, 239, 32, 25, '#533846', 3); r(56, 237, 36, 7, '#856271', 3); candle(75, 218, t);
+            oval(433, 275, 20, 7, '#21192bb0'); r(423, 235, 20, 25, '#533846', 2); candle(433, 220, t);
+            // web corners, chandelier light
+            web(2, 2); web(479, 5, true); glow(241, 33, 78, '#f1cf9044');
+            // floorboard scattered details
+            for (let i = 0; i < 13; i++) { let x = 13 + (i * 91) % 460, y = 161 + (i * 43) % 154; line(x, y, x + 5, y, '#ac7e7440', 1); }
+            if (hearts >= 2) { glow(242, 112, 67, '#f5a9d847'); text(242, 61, '♡', 14, '#f6bdd1'); }
+            // entry threshold
+            r(216, 311, 50, 9, '#9b7d7d', 2); r(228, 304, 25, 7, '#cc9991', 2);
+            drawInteractHalo(94, 155, t); drawInteractHalo(388, 155, t); drawInteractHalo(242, 156, t); drawInteractHalo(352, 244, t);
+        }
+        function floorRoom(base, wall, baseboard = '#b98b82') {
+            r(0, 0, W, H, base); const gr = ctx.createLinearGradient(0, 0, 0, 155); gr.addColorStop(0, wall); gr.addColorStop(1, '#3a2a40'); ctx.fillStyle = gr; ctx.fillRect(0, 0, 480, 151);
+            for (let i = 0; i < 24; i++) { let x = i * 21 + 5; line(x, 0, x + 7, 137, '#caa1bd10', 3); }
+            r(0, 141, W, 12, baseboard); r(0, 151, W, 169, base);
+            for (let j = 0; j < 11; j++) { let y = 155 + j * 16; line(0, y, 480, y, '#bd89902c', 1.2); for (let k = 0; k < 6; k++) { let x = (k * 117 + j * 53) % 480; line(x, y, x, y + 16, '#170d1b50', 1); } }
+            r(0, 0, 480, 8, '#6e5064'); web(3, 8); web(479, 8, true);
+        }
+        function exitThreshold() { r(204, 310, 76, 10, '#916978', 3); r(214, 303, 55, 10, '#b08380', 3); text(242, 297, 'saída', 10, '#f0d1d8', 'center', 'monospace', 60); }
+        function shadowRoom(t) {
+            floorRoom('#332b37', '#372b44', '#986f79');
+            // Moonlit gothic window with pale curtain that used to cast a very scary shadow.
+            r(310, 59, 110, 92, '#201827', 5); r(321, 68, 88, 77, '#8c697e', 4); r(328, 74, 74, 65, '#3d4765', 3); glow(368, 104, 59, '#abacd653'); oval(382, 98, 17, 17, '#dbd4cb');
+            line(366, 74, 366, 137, '#b1a0a9', 3); line(327, 107, 404, 107, '#b1a0a9', 3);
+            path([[312, 68], [337, 69], [331, 132], [319, 148], [314, 146]], '#796079', '#b492a4', 2);
+            path([[420, 67], [396, 69], [405, 136], [417, 148], [423, 147]], '#705971', '#b492a4', 2);
+            // Coat stand plus dramatic coat shadow: changes after inspection.
+            if (!coatRevealed) {
+                glow(355, 212, 56, '#a88dc327'); oval(353, 226, 44, 13, '#13101e9a');
+                path([[344, 163], [352, 146], [366, 166], [379, 200], [368, 219], [335, 219], [329, 198]], '#1a1525');
+                oval(354, 168, 17, 20, '#201b2b');
+            } else { glow(354, 214, 63, '#e8b27a38'); }
+            line(355, 160, 355, 228, '#956f62', 4); line(339, 225, 371, 225, '#956f62', 3);
+            path([[342, 177], [355, 169], [370, 177], [367, 216], [343, 216]], coatRevealed ? '#43394b' : '#2b2637', '#1d1826', 2);
+            r(346, 179, 18, 8, '#574554', 3); line(335, 170, 355, 167, '#956f62', 3); line(355, 167, 375, 170, '#956f62', 3);
+            // Small mirror with ominous reflection and carved frame.
+            r(63, 67, 93, 96, '#5f4559', 6); r(72, 76, 75, 79, '#aa8093', 5); r(79, 83, 61, 65, '#334159', 4);
+            glow(108, 110, 52, '#b0c3cf28'); path([[86, 132], [96, 108], [108, 110], [119, 124], [131, 136]], '#9589a34a');
+            // Cozy armchair where Duda is hiding.
+            oval(120, 279, 54, 11, '#160e21bb'); r(71, 211, 94, 58, '#553347', 11); r(80, 203, 76, 53, '#75495b', 13); r(94, 228, 47, 28, '#a36b75', 8); r(66, 234, 18, 32, '#482e41', 5); r(152, 235, 16, 30, '#482e41', 5);
+            r(65, 266, 12, 13, '#392432'); r(157, 266, 12, 13, '#392432');
+            // Tall lantern, old carpet, tiny framed landscape.
+            r(218, 179, 69, 125, '#55374a', 10); r(226, 186, 53, 110, '#765369', 8); r(232, 193, 41, 98, '#4b384f', 7);
+            candle(231, 107, t); candle(256, 107, t); r(215, 124, 55, 9, '#785360', 3);
+            // Hint sparkle on actual object, not a separate fake button.
+            if (!coatRevealed) { glow(356, 189, 34, '#e0c2a638'); }
+            exitThreshold(); drawInteractHalo(350, 204, t); drawInteractHalo(117, 248, t); drawInteractHalo(110, 175, t);
+            if (coatRevealed) text(354, 232, 'é um casaco.', 10, '#e5b9bd', 'center', 'monospace', 85);
+        }
+        function bowl(x, y) { oval(x, y, 20, 6, '#1e1621'); r(x - 19, y - 24, 38, 23, '#5b3a4b', 5); oval(x, y - 25, 20, 8, '#9e6f77'); oval(x, y - 26, 17, 5, '#c28b62'); }
+        function treatsRoom(t) {
+            floorRoom('#3a2b36', '#4d2d43', '#a97880');
+            for (let i = 0; i < 10; i++) { let x = 22 + i * 47; line(x, 23, x + 14, 35, i % 2 ? '#b47964' : '#b18c9e', 2); path([[x, 34], [x + 13, 35], [x + 7, 44]], i % 2 ? '#92576b' : '#a46e65'); }
+            // Warm gothic candy-kitchen windows.
+            for (let x of [73, 396]) { r(x - 28, 58, 56, 71, '#342236', 5); r(x - 22, 64, 44, 59, '#da9e68', 4); r(x - 17, 69, 34, 50, '#bd6c6c', 4); line(x, 66, x, 121, '#774553', 3); line(x - 19, 90, x + 20, 90, '#774553', 3); glow(x, 94, 54, '#efb16c55'); }
+            // Stone tile border and decorative rug.
+            r(119, 172, 235, 121, '#57394a', 10); r(127, 180, 219, 105, '#855164', 8); r(137, 190, 198, 86, '#4e3648', 7);
+            // Table is against wall, pumpkins on table with reachable hotspots in front.
+            r(109, 157, 265, 32, '#513144', 8); r(114, 150, 256, 30, '#9e6c65', 5); r(118, 150, 246, 9, '#c39276', 3);
+            for (let i = 0; i < 3; i++) {
+                let x = 156 + i * 85, opened = openedPumpkins.has(i);
+                if (!opened) glow(x, 184, 39, '#ed8e4d54');
+                jack(x, 185, 23);
+                if (opened) { glow(x, 187, 42, '#f1c07b42'); text(x, 212, '✓', 16, '#fae0a2', 'center', 'sans-serif', 24); }
+                else text(x, 221, '?', 12, '#f6d6a0', 'center', 'monospace', 15);
+            }
+            // Cauldron and candle stand.
+            r(52, 232, 78, 18, '#6b4757', 5); r(61, 246, 12, 23, '#443140'); r(111, 246, 12, 23, '#443140');
+            glow(90, 216, 45, '#9fb48250'); oval(90, 221, 34, 18, '#252333'); oval(90, 212, 32, 13, '#8a718e');
+            oval(90, 211, 27, 10, '#a5bf83'); oval(90, 206, 22, 5, '#c0d892');
+            for (let k = 0; k < 5; k++) { let bx = 76 + k * 7, by = 205 - (k % 3) * 12 - Math.sin(t * 2 + k) * 4; oval(bx, by, 2 + k % 2, 2 + k % 2, '#c4deb45e'); }
+            // Candy displays & pumpkin table:
+            bowl(408, 187); bowl(436, 199); candle(407, 149, t); candle(442, 153, t);
+            r(380, 225, 69, 27, '#55364b', 5); r(384, 222, 61, 9, '#a77b74', 4);
+            for (let i = 0; i < 6; i++) { let x = 390 + i * 9, y = 216 + (i % 2) * 3; oval(x, y, 4, 4, i % 2 ? '#f7c478' : '#c18fae'); }
+            exitThreshold(); for (let i = 0; i < 3; i++)drawInteractHalo(156 + i * 85, 193, t);
+            drawInteractHalo(90, 226, t); drawInteractHalo(401, 246, t);
+            if (openedPumpkins.size === 3) { glow(242, 102, 65, '#f6cd8e42'); text(242, 128, '♡ TRICK OR TREAT COMPLETE', 10, '#ffdbb3', 'center', 'monospace', 190); }
+        }
+        function finalRoom(t) {
+            // Quieter, warmer room: midnight plum and rosewood, lit by the same moon.
+            floorRoom('#40313e', '#4b354f', '#c18f91');
+            for (let x of [24, 454]) { r(x - 14, 72, 27, 92, '#65445b', 4); r(x - 10, 76, 19, 82, '#87637a', 3); }
+            // Moonlight through the arched window
+            glow(241, 111, 143, '#bfb2dc33');
+            r(177, 39, 129, 125, '#382738', 9); r(184, 46, 115, 113, '#b49298', 8); r(192, 52, 99, 100, '#353b60', 6);
+            path([[199, 132], [219, 114], [230, 126], [251, 105], [286, 135], [286, 146], [199, 146]], '#272944');
+            oval(264, 83, 21, 21, '#efe4cc'); oval(274, 76, 19, 19, '#383c5f');
+            for (let i = 0; i < 7; i++) { let sx = 199 + i * 13, sy = 60 + (i * 17) % 52; star(sx, sy, t); }
+            line(240, 51, 240, 152, '#c6a2ae', 4); line(193, 102, 290, 102, '#c6a2ae', 4);
+            path([[179, 44], [201, 44], [198, 155], [179, 161], [171, 153]], '#876077', '#ae8196', 2);
+            path([[303, 44], [284, 44], [286, 155], [303, 161], [312, 153]], '#78516e', '#ae8196', 2);
+            // Framed botanical drawings, slightly haunted but gentle
+            for (let x of [90, 388]) { r(x - 28, 64, 56, 67, '#654253', 5); r(x - 23, 69, 46, 57, '#ac7e80', 4); r(x - 18, 74, 36, 47, '#493f50', 3); line(x - 5, 113, x + 7, 81, '#928b75', 2); oval(x + 4, 91, 5, 8, '#8c9473'); oval(x - 5, 105, 6, 8, '#b17b83'); }
+            // Thick rose-colored rug, with sewn hearts instead of traps
+            r(129, 181, 229, 128, '#362238', 12); r(137, 190, 213, 111, '#805062', 10); r(144, 197, 199, 95, '#654157', 9);
+            for (let x of [159, 324]) for (let y of [210, 276]) text(x, y, '♡', 13, '#d7a0aa', 'center', 'Georgia', 15);
+            path([[241, 217], [258, 203], [277, 217], [241, 263], [205, 217], [224, 203]], '#a97885');
+            text(241, 236, '♡', 25, '#f2c3d2', 'center', 'Georgia', 40);
+            // Cozy reading chair and envelope table at left
+            oval(94, 275, 53, 12, '#1c1522aa'); r(45, 216, 90, 52, '#6d455b', 13); r(56, 205, 69, 52, '#95647b', 14); r(66, 234, 51, 24, '#bc8790', 11); r(42, 237, 16, 30, '#493245', 5); r(122, 237, 16, 30, '#493245', 5);
+            r(124, 225, 49, 31, '#563a4d', 5); r(118, 215, 60, 11, '#a47970', 4); r(130, 250, 8, 20, '#52384a'); r(162, 250, 8, 20, '#52384a');
+            glow(148, 210, 40, '#f3c38d38');
+            // The envelope is drawn above the wooden table: visibly interactable, no tiny text.
+            r(133, 199, 31, 20, '#f4dfca', 3); path([[133, 201], [149, 211], [164, 201]], '#f9e8d3', '#c59c9f', 1); text(148, 207, '♡', 9, '#ac627d');
+            // Duda waits by warm candles at right
+            r(370, 232, 64, 10, '#9b6f71', 3); r(379, 239, 9, 28, '#6c4554'); r(417, 239, 9, 28, '#6c4554'); candle(385, 206, t); candle(419, 206, t); glow(336, 215, 88, '#f6b79824');
+            // A little string of lights and soft heart-shaped flower pot
+            for (let i = 0; i < 6; i++) { let x = 28 + i * 80; line(x, 12, x + 48, 16, '#a17a90', 1); oval(x + 21, 16, 3, 3, i % 2 ? '#f1c18f' : '#dbadcb'); }
+            exitThreshold();
+            if (finalLetterRead) glow(148, 207, 30, '#f5d6bc32');
+            if (hugActive) { glow(314, 219, 93, '#f6b9d954'); for (let i = 0; i < 6; i++) { let x = 283 + i * 13, y = 132 + (i % 3) * 16 + Math.sin(t * 1.6 + i) * 5; text(x, y, '♡', 10 + i % 3 * 3, '#ffd8e5', 'center', 'Georgia', 25); } text(313, 116, '♡ ♡ ♡', 18, '#f2c2d5', 'center', 'Georgia', 110); }
+            drawInteractHalo(135, 215, t); drawInteractHalo(339, 230, t); drawInteractHalo(241, 125, t);
+        }
+        function drawInteractHalo(x, y, t) { if (!started || isTalking()) return; let isNear = Math.hypot(player.x - x, player.y - y) < 61; let pulse = .55 + .45 * Math.sin(t * 4 + x); if (isNear) { ctx.strokeStyle = `rgba(250,210,160,${.25 + .42 * pulse})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, 18 + 3 * pulse, 8 + 2 * pulse, 0, 0, Math.PI * 2); ctx.stroke(); } }
+        function actor(imgId, x, y, isPlayer, t) {
+            let img = sprites[imgId]; if (!img?.complete || !img.naturalWidth) return;
+            const walking = isPlayer && held.size && !isTalking() && started;
+            let bounce = walking ? Math.abs(Math.sin(player.steps * .18)) * 2.6 : Math.sin(t * 2 + x) * .7;
+            oval(x, y + 1, 21, 7, '#140d1b80'); ctx.save(); ctx.translate(x, y - bounce);
+            if (isPlayer && player.facing === 'left') ctx.scale(-1, 1);
+            if (walking) ctx.rotate(Math.sin(player.steps * .15) * .018);
+            ctx.drawImage(img, -28, -74, 56, 76);
+            ctx.restore();
+        }
+        function render(t = performance.now() / 1000) {
+            ctx.clearRect(0, 0, W, H);
+            if (room === 'outside') outdoor(t);
+            else if (room === 'hall') { hall(t); actor('duda-front', 352, 244, false, t); if (started && Math.sin(t * 3) > .6) { glow(354, 168, 16, '#f5c7b84f'); text(353, 173, '!', 12, '#f5dac0'); } }
+            else if (room === 'shadow') { shadowRoom(t); actor('duda-front', 117, 248, false, t); }
+            else if (room === 'treats') { treatsRoom(t); actor('duda-front', 401, 246, false, t); }
+            else if (room === 'final') { finalRoom(t); if (hugActive) { actor('duda-front', 329, 244, false, t); actor('julia-front', 301, 244, false, t); ctx.strokeStyle = '#d9a3bd'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(313, 224); ctx.lineTo(318, 228); ctx.lineTo(329, 224); ctx.stroke(); } else actor('duda-front', 339, 230, false, t); }
+            if (!(room === 'final' && hugActive)) actor(player.facing === 'up' ? 'julia-back' : 'julia-front', player.x, player.y, true, t);
+
+            // Warm vignette borders, no harsh obscuring shadows
+            let vignette = ctx.createRadialGradient(W / 2, H / 2, 110, W / 2, H / 2, 310); vignette.addColorStop(0, '#0000'); vignette.addColorStop(1, '#0c081867'); ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+        }
+        function frame(now) {
+            let dt = Math.min((now - last) / 1000, .05); last = now;
+            if (started && !isTalking() && !hugActive && held.size) {
+                let dx = 0, dy = 0; for (let d of held) { let v = directionToVector[d]; dx += v[0]; dy += v[1]; } if (dx || dy) {
+                    let len = Math.hypot(dx, dy), speed = 135;
+                    let facing = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); move(dx / len * speed * dt, dy / len * speed * dt, facing);
+                }
+            }
+            if (isGameVisible()) render(now / 1000); raf = requestAnimationFrame(frame);
+        }
+        updateHearts(); updatePrompt(); raf = requestAnimationFrame(frame);
+    })();
 
 });
