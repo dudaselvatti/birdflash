@@ -7030,5 +7030,26 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         updateHearts(); updatePrompt(); raf = requestAnimationFrame(frame);
     })();
+    const lpusEntry1511 = document.querySelector('#little-points-entry-1511 .lpus-1511');
+    const lpusConnect1511 = document.getElementById('lpus-connect-1511');
+    const lpusReveal1511 = document.getElementById('lpus-reveal-1511');
+
+    lpusConnect1511?.addEventListener('click', () => {
+        if (!lpusEntry1511 || !lpusReveal1511 || lpusEntry1511.classList.contains('is-connected')) return;
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        lpusEntry1511.classList.add('is-connected');
+        lpusConnect1511.disabled = true;
+        lpusConnect1511.textContent = 'conectando nosso céu...';
+        lpusConnect1511.setAttribute('aria-expanded', 'true');
+
+        window.setTimeout(() => {
+            lpusReveal1511.hidden = false;
+            lpusConnect1511.hidden = true;
+            window.setTimeout(() => {
+                lpusReveal1511.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+            }, reduceMotion ? 0 : 180);
+        }, reduceMotion ? 0 : 1900);
+    });
 
 });

@@ -11,15 +11,6 @@
 
         // Somente outubro começa aberto — mesmo que agosto/setembro tenham
         // ficado com a classe "active" no HTML original.
-        const outubro = root.closest('.month-section[data-month="2026-10"]');
-        if (outubro) {
-            document.querySelectorAll('.month-section').forEach(mes => {
-                const aberto = mes === outubro;
-                mes.classList.toggle('active', aberto);
-                const cabecalho = mes.querySelector(':scope > .month-header');
-                cabecalho?.setAttribute('aria-expanded', String(aberto));
-            });
-        }
 
         const stage = root.querySelector('#oct10-stage');
         const progress = root.querySelector('#oct10-progress');
