@@ -7053,3 +7053,90 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 });
+
+// =========================================================
+// BIRDFLASH · 18.11.2026 — AÇÕES ISOLADAS DA NOVA ENTRY
+// Cole no FINAL de script.js, DEPOIS do fechamento do DOMContentLoaded existente.
+// =========================================================
+(() => {
+    function initNovember1811() {
+        const root = document.getElementById('archive-1811');
+        const modal = document.getElementById('archive-1811-lightbox');
+        const image = document.getElementById('archive-1811-lightbox-img');
+        if (!root || !modal || !image || root.dataset.novemberInitialized === 'true') return;
+        root.dataset.novemberInitialized = 'true';
+
+        // Novembro já tem a entry de 15.11; contamos as entradas presentes
+        // sem modificar o HTML ou os controles antigos.
+        const novemberMonth = root.closest('.month-section[data-month="2026-11"]');
+        const novemberCount = novemberMonth?.querySelector('.month-header .month-header-copy small');
+        const novemberEntries = novemberMonth?.querySelectorAll('.month-entries > .diary-entry').length || 0;
+        if (novemberCount && novemberEntries) {
+            novemberCount.textContent = `${novemberEntries} ${novemberEntries === 1 ? 'entrada' : 'entradas'}`;
+        }
+
+
+        // Evita que o modal seja cortado pelo overflow do accordion.
+        document.body.appendChild(modal);
+        const closeButton = modal.querySelector('.archive-1811-lightbox-close');
+        let lastTrigger = null;
+
+        function openPrint(button) {
+            lastTrigger = button;
+            image.src = button.getAttribute('data-archive-1811-image');
+            image.alt = button.getAttribute('data-archive-1811-alt') || 'print original da conversa';
+            modal.hidden = false;
+            document.body.classList.add('archive-1811-modal-open');
+            closeButton?.focus({ preventScroll: true });
+        }
+
+        function closePrint() {
+            if (modal.hidden) return;
+            modal.hidden = true;
+            document.body.classList.remove('archive-1811-modal-open');
+            image.removeAttribute('src');
+            image.alt = '';
+            lastTrigger?.focus({ preventScroll: true });
+        }
+
+        root.querySelectorAll('[data-archive-1811-image]').forEach(button => {
+            button.addEventListener('click', () => openPrint(button));
+        });
+        modal.querySelectorAll('[data-archive-1811-close]').forEach(button => {
+            button.addEventListener('click', closePrint);
+        });
+        document.addEventListener('keydown', (event) => {
+            if (modal.hidden) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closePrint();
+            } else if (event.key === 'Tab') {
+                // O único controle focável no modal é o botão de fechar.
+                event.preventDefault();
+                closeButton?.focus({ preventScroll: true });
+            }
+        });
+
+        // Anima apenas cabeçalhos e registros: o texto nunca desaparece durante a leitura.
+        if (typeof IntersectionObserver !== 'undefined' &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const targets = root.querySelectorAll('.archive-1811-reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { rootMargin: '0px 0px 45px 0px', threshold: 0.08 });
+            targets.forEach(target => observer.observe(target));
+            root.classList.add('archive-1811-motion-ready');
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initNovember1811, { once: true });
+    } else {
+        initNovember1811();
+    }
+})();
