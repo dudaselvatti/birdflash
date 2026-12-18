@@ -18273,3 +18273,13 @@ body.voz-1712-modal-open {
         transition: none;
     }
 }
+
+.rooftops-song-1812 {
+    margin: 0 24px 6px;
+}
+
+.rooftops-song-1812 iframe {
+    display: block;
+    border: 0;
+    border-radius: 12px;
+}
