@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>thinking about you...</title>
-    <link href="style.css?v=20261218-1" rel="stylesheet" />
+    <link href="style.css?v=20261218-2" rel="stylesheet" />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./favicon.png" />
 
@@ -7792,7 +7792,7 @@ O story viewer fica junto da entry; o JS o move para o body.
                     <button class="month-header" type="button" aria-expanded="true">
                         <span class="month-header-copy">
                             <strong>dezembro</strong>
-                            <small>1 entrada</small>
+                            <small>2 entradas</small>
                         </span>
                         <span class="month-icon" aria-hidden="true">+</span>
                     </button>
@@ -8162,6 +8162,209 @@ O story viewer fica junto da entry; o JS o move para o body.
                                         <button aria-label="próximo story"
                                             class="voz-story-nav-1712 voz-story-next-1712" data-voz-nav="1"
                                             type="button"></button>
+                                    </div>
+                                </div>
+
+                                <div class="diary-entry" id="rooftops-entry-1812">
+                                    <button class="accordion-header" type="button" aria-expanded="false">
+                                        <span>18.12 - sexta-feira</span>
+                                        <span class="icon" aria-hidden="true">+</span>
+                                    </button>
+                                    <div class="accordion-content">
+                                        <div class="accordion-inner">
+                                            <header class="clean-header rooftops-intro-1812">
+                                                <h2>rooftops.</h2>
+                                                <p class="personal-message compact-text">
+                                                    oiii, minha nightwing &lt;3. gotham tá um caos hoje e a patrulha
+                                                    noturna precisa da melhor acrobata da cidade. tem seis bat-sinais
+                                                    acesos nos telhados, e cada um guarda um pedacinho da nossa
+                                                    história. ah, e dizem que tem uma ameaça antiga rondando por aí.
+                                                    parece que começou no twitter.
+                                                </p>
+                                            </header>
+
+                                            <section class="rooftops-1812" id="rooftops-1812"
+                                                aria-labelledby="rooftops-title-1812">
+                                                <div class="rooftops-console-1812">
+                                                    <div class="rooftops-console-head-1812">
+                                                        <div>
+                                                            <span>BIRDFLASH // GOTHAM NIGHT PATROL</span>
+                                                            <strong id="rooftops-title-1812">NIGHTWING: ROOFTOPS</strong>
+                                                        </div>
+                                                        <div class="rooftops-console-status-1812">
+                                                            <small>STATUS</small>
+                                                            <b id="rooftops-status-1812">STANDBY</b>
+                                                        </div>
+                                                    </div>
+
+                                                    <ol class="rooftops-tracker-1812" id="rooftops-tracker-1812"
+                                                        aria-label="missões da patrulha">
+                                                        <li><button type="button" data-rooftops-mission="0" aria-label="missão 1: ainda não encontrada" disabled>1</button></li>
+                                                        <li><button type="button" data-rooftops-mission="1" aria-label="missão 2: ainda não encontrada" disabled>2</button></li>
+                                                        <li><button type="button" data-rooftops-mission="2" aria-label="missão 3: ainda não encontrada" disabled>3</button></li>
+                                                        <li><button type="button" data-rooftops-mission="3" aria-label="missão 4: ainda não encontrada" disabled>4</button></li>
+                                                        <li><button type="button" data-rooftops-mission="4" aria-label="missão 5: ainda não encontrada" disabled>5</button></li>
+                                                        <li><button type="button" data-rooftops-mission="5" aria-label="missão 6: ainda não encontrada" disabled>6</button></li>
+                                                        <li class="is-boss"><span data-rooftops-boss aria-label="chefão final">!</span></li>
+                                                    </ol>
+
+                                                    <div class="rooftops-shell-1812" id="rooftops-shell-1812">
+                                                        <canvas id="rooftops-canvas-1812" tabindex="0"
+                                                            aria-label="jogo de plataforma: segure o dedo para carregar o pulo e solte para a nightwing saltar entre os telhados de gotham"
+                                                            role="img"></canvas>
+
+                                                        <div class="rooftops-hud-1812" aria-hidden="true">
+                                                            <span class="rooftops-hud-pill-1812">
+                                                                <small>missões</small>
+                                                                <strong id="rooftops-missions-1812">0/6</strong>
+                                                            </span>
+                                                            <span class="rooftops-hud-pill-1812 rooftops-combo-1812"
+                                                                id="rooftops-combo-pill-1812">
+                                                                <small>combo</small>
+                                                                <strong id="rooftops-combo-1812">x0</strong>
+                                                            </span>
+                                                        </div>
+
+                                                        <!-- INÍCIO -->
+                                                        <div class="rooftops-overlay-1812" id="rooftops-start-1812">
+                                                            <span class="rooftops-kicker-1812">PATRULHA NOTURNA ·
+                                                                GOTHAM</span>
+                                                            <strong>a cidade precisa de você ♡</strong>
+                                                            <p><b>segura o dedo</b> na tela pra carregar o pulo e
+                                                                <b>solta</b> pra saltar. cair bem no centro do telhado
+                                                                vale combo.</p>
+                                                            <button class="rooftops-btn-1812" id="rooftops-start-btn-1812"
+                                                                type="button">começar patrulha</button>
+                                                        </div>
+
+                                                        <!-- MISSÃO -->
+                                                        <div class="rooftops-overlay-1812 rooftops-mission-1812"
+                                                            id="rooftops-mission-1812" role="dialog"
+                                                            aria-labelledby="rooftops-mission-title-1812" hidden>
+                                                            <span class="rooftops-signal-1812" aria-hidden="true"></span>
+                                                            <span class="rooftops-kicker-1812"
+                                                                id="rooftops-mission-kicker-1812">MISSÃO #1</span>
+                                                            <small class="rooftops-mission-date-1812"
+                                                                id="rooftops-mission-date-1812"></small>
+                                                            <strong id="rooftops-mission-title-1812"></strong>
+                                                            <p id="rooftops-mission-copy-1812"></p>
+                                                            <button class="rooftops-btn-1812"
+                                                                id="rooftops-mission-btn-1812" type="button">continuar
+                                                                patrulha</button>
+                                                        </div>
+
+                                                        <!-- CHEFÃO -->
+                                                        <div class="rooftops-overlay-1812 rooftops-boss-intro-1812"
+                                                            id="rooftops-boss-intro-1812" role="dialog"
+                                                            aria-labelledby="rooftops-boss-title-1812" hidden>
+                                                            <span class="rooftops-kicker-1812 is-alert">⚠ ALERTA
+                                                                MÁXIMO</span>
+                                                            <strong id="rooftops-boss-title-1812">a crise diplomática
+                                                                do twitter</strong>
+                                                            <p>um incidente antigo voltou pra assombrar as relações
+                                                                exteriores entre guarulhos e mossoró. arma disponível:
+                                                                <b>declarações</b>.</p>
+                                                            <p class="rooftops-hint-1812">pula os tweets. cada desvio
+                                                                dispara uma declaração ♡</p>
+                                                            <button class="rooftops-btn-1812"
+                                                                id="rooftops-boss-btn-1812" type="button">enfrentar a
+                                                                crise</button>
+                                                        </div>
+
+                                                        <!-- VITÓRIA -->
+                                                        <div class="rooftops-overlay-1812 rooftops-victory-1812"
+                                                            id="rooftops-victory-1812" hidden>
+                                                            <span class="rooftops-victory-mark-1812"
+                                                                aria-hidden="true">♡</span>
+                                                            <span class="rooftops-kicker-1812">MISSÃO CUMPRIDA</span>
+                                                            <strong>relações exteriores: ótimas</strong>
+                                                            <p id="rooftops-victory-copy-1812">gotham tá segura. e o
+                                                                meu coração também.</p>
+                                                            <button class="rooftops-btn-1812"
+                                                                id="rooftops-report-btn-1812" type="button">ler o
+                                                                relatório final</button>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="rooftops-console-foot-1812">
+                                                        <span>segura = carrega</span>
+                                                        <span>solta = pula</span>
+                                                    </div>
+                                                </div>
+
+                                                <article class="rooftops-letter-1812" id="rooftops-letter-1812" hidden>
+                                                    <div class="rooftops-letter-meta-1812">
+                                                        <span>RELATÓRIO FINAL DA PATRULHA</span>
+                                                        <span>CLASSIFICADO ♡</span>
+                                                    </div>
+                                                    <div class="rooftops-letter-body-1812">
+                                                        <h3>pra minha heroína favorita de gotham.</h3>
+
+                                                        <p>oiii, minha nightwing &lt;3</p>
+
+                                                        <p>se tu chegou até aqui, é porque atravessou gotham inteirinha
+                                                            pulando de telhado em telhado, acendeu cada bat-sinal e
+                                                            ainda resolveu uma crise diplomática no caminho. eu nunca
+                                                            duvidei. sinceramente, tu faz isso comigo todo dia, só que
+                                                            sem bastão e sem uniforme.</p>
+
+                                                        <p>porque é isso que tu é pra mim: a pessoa que pula a
+                                                            distância. que olha pros quilômetros entre guarulhos e
+                                                            mossoró e trata como se fosse só mais um prédio do lado. que
+                                                            chega primeiro (registro histórico, sempre), que pede quando
+                                                            eu travo, que me segura quando eu caio e que ainda faz tudo
+                                                            isso parecer fácil.</p>
+
+                                                        <p>cada missão desse jogo é uma coisa que eu guardo com muito
+                                                            carinho. a dm que tu mandou querendo amigar. a madrugada em
+                                                            que eu finalmente falei. o teu "eu te amo", com o eu na
+                                                            frente. o pedido que, no fim, foi tu que fez. os dias
+                                                            difíceis em que uma ficou do lado da outra, mesmo de longe.
+                                                            e o teu @ na minha bio, que eu olho toda vez e fico
+                                                            boba.</p>
+
+                                                        <p>e a crise do twitter? a gente resolveu do jeito que resolve
+                                                            tudo: conversando, com carinho e com muita declaração. não
+                                                            existe ameaça em gotham que aguente nós duas juntas.</p>
+
+                                                        <p>eu quero ser a tua parceira em todas as patrulhas. nas
+                                                            noites tranquilas e nas noites em que gotham pega fogo.
+                                                            quero ser a corda que te puxa de volta quando tu escorrega,
+                                                            e quero que tu seja sempre o telhado onde eu pouso. quero
+                                                            continuar aprendendo a te amar do jeitinho que tu merece:
+                                                            com atenção, com cuidado, com paciência e em voz alta.</p>
+
+                                                        <p>tu é a minha heroína favorita. não porque salva a cidade,
+                                                            mas porque me salva um pouquinho todo dia, só por existir e
+                                                            por me escolher.</p>
+
+                                                        <p>então fica aqui registrado no relatório oficial da
+                                                            patrulha: missão cumprida. gotham segura. e o meu coração,
+                                                            como sempre, contigo.</p>
+
+                                                        <p class="rooftops-letter-final-1812">quero sempre estar
+                                                            contigo. &lt;3<br />fica pra sempre, bebê.</p>
+
+                                                        <p class="rooftops-letter-sign-1812">duda, teu flash. pra
+                                                            sempre ⚡</p>
+                                                    </div>
+                                                    <div class="rooftops-song-1812">
+                                                        <iframe
+                                                            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                                                            allowfullscreen="" frameborder="0" height="352"
+                                                            loading="lazy"
+                                                            src="https://open.spotify.com/embed/track/3T5UHXDib3oiEArakaVQtM?utm_source=generator&amp;theme=0&amp;si=5b7dbac84d6e48cc"
+                                                            title="música do dia no Spotify" width="100%"></iframe>
+                                                    </div>
+                                                    <p class="rooftops-letter-stats-1812"
+                                                        id="rooftops-letter-stats-1812"></p>
+                                                    <button class="rooftops-replay-1812" id="rooftops-replay-1812"
+                                                        type="button">patrulhar de novo ↺</button>
+                                                </article>
+
+                                                <p class="sr-only" id="rooftops-live-1812" aria-live="polite"></p>
+                                            </section>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -8539,7 +8742,7 @@ O story viewer fica junto da entry; o JS o move para o body.
         </div>
     </div>
 
-    <script src="script.js?v=20261218-1"></script>
+    <script src="script.js?v=20261218-2"></script>
     <script src="birdflash_1010_corrigido.js?v=20261010-2" defer></script>
     <script type="module" src="firebase-codeds.js?v=1"></script>
 </body>

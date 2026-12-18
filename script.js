@@ -8023,3 +8023,1534 @@ document.addEventListener('DOMContentLoaded', () => {
         initOurLore();
     }
 })();
+
+// =========================================================
+// BIRDFLASH · 18.12.2026 — NIGHTWING: ROOFTOPS
+// Plataforma de um toque: segura pra carregar, solta pra pular.
+// Bat-sinais = missões com memórias. Chefão: a crise diplomática
+// do twitter, derrotada com declarações.
+// Bloco isolado, depois do fechamento do DOMContentLoaded existente.
+// =========================================================
+(() => {
+    const MISSIONS = [
+        {
+            date: '05.04.2026',
+            title: 'primeiro contato',
+            copy: 'registro histórico: quem chegou primeiro foi tu. uma dm dizendo que queria amigar comigo. a melhor operação de infiltração que gotham já viu.'
+        },
+        {
+            date: '18.06.2026',
+            title: 'sem medo',
+            copy: 'de madrugada, eu disse que era apaixonada por ti. e prometi que não ia mais esconder o que sentia. promessa cumprida até hoje, em voz alta.'
+        },
+        {
+            date: '04.07.2026',
+            title: 'eu te amo',
+            copy: 'eu disse que te queria muito. e tu respondeu que me amava. o primeiro "eu te amo", com o "eu" na frente, do jeitinho que tu exige até hoje.'
+        },
+        {
+            date: '05.08.2026',
+            title: 'o pedido',
+            copy: 'eu não sabia fazer um pedido à altura do que tu merecia. aí tu foi lá e pediu. desde então: oficialmente tua namorada (e oficialmente a frouxa de gotham).'
+        },
+        {
+            date: 'arquivo sem data',
+            title: 'time de resgate',
+            copy: 'o dia em que eu chorei na faculdade e tu ficou comigo o tempo todo. o dia da entrevista, em que quem cuidou fui eu. nenhuma de nós patrulha sozinha.'
+        },
+        {
+            date: '17.12.2026',
+            title: 'em voz alta',
+            copy: 'o teu @ na minha bio. o meu na tua, sem eu pedir. pra quem chegar saber que essa cidade tem dona. e que eu tenho a minha.'
+        }
+    ];
+
+    const TWEETS_SMALL = ['indireta', 'print', 'like suspeito', 'ratio', 'visto 23:47', '???', 'hmm'];
+    const TWEETS_BIG = ['thread 1/47', 'print fora de contexto'];
+    const DECLARATIONS = [
+        'eu te amo (com o eu)', 'tu é minha', 'minha shaw', 'fica pra sempre',
+        'melhor time', 'em voz alta ♡', 'minha nightwing', 'eu escolho tu'
+    ];
+    const RESCUE_LINES = [
+        'a corda segurou. ela sempre volta ♡',
+        'nightwing não cai. faz pausa dramática.',
+        'gotham tá escorregadia hoje.',
+        'tá tudo bem, eu te seguro.'
+    ];
+    const HIT_LINES = ['não leva pro pessoal ♡', 'ignora, é só o twitter', 'respira e pula de novo'];
+    const PERFECT_LINES = ['PERFEITO!', 'NA MOSCA!', 'QUE ACROBATA!', 'IMPECÁVEL!'];
+
+    const W = 360;
+    const H = 560;
+    const G = 1500;
+    const ANGLE = 58 * Math.PI / 180;
+    const V_MIN = 220;
+    const V_MAX = 740;
+    const CHARGE_TIME = 1.25;
+    const BOSS_V_MIN = 560;
+    const BOSS_V_MAX = 790;
+    const BOSS_CHARGE_TIME = .55;
+    const PERFECT_RANGE = 13;
+    const BOSS_HP = 8;
+    const STEP = 1 / 120;
+
+    function initRooftops1812() {
+        const root = document.getElementById('rooftops-1812');
+        const canvas = document.getElementById('rooftops-canvas-1812');
+        if (!root || !canvas || root.dataset.rooftopsInitialized === 'true') return;
+        root.dataset.rooftopsInitialized = 'true';
+
+        const ctx = canvas.getContext('2d');
+        const shell = document.getElementById('rooftops-shell-1812');
+        const statusText = document.getElementById('rooftops-status-1812');
+        const missionsText = document.getElementById('rooftops-missions-1812');
+        const comboText = document.getElementById('rooftops-combo-1812');
+        const comboPill = document.getElementById('rooftops-combo-pill-1812');
+        const startOverlay = document.getElementById('rooftops-start-1812');
+        const startButton = document.getElementById('rooftops-start-btn-1812');
+        const missionOverlay = document.getElementById('rooftops-mission-1812');
+        const missionKicker = document.getElementById('rooftops-mission-kicker-1812');
+        const missionDate = document.getElementById('rooftops-mission-date-1812');
+        const missionTitle = document.getElementById('rooftops-mission-title-1812');
+        const missionCopy = document.getElementById('rooftops-mission-copy-1812');
+        const missionButton = document.getElementById('rooftops-mission-btn-1812');
+        const bossOverlay = document.getElementById('rooftops-boss-intro-1812');
+        const bossButton = document.getElementById('rooftops-boss-btn-1812');
+        const victoryOverlay = document.getElementById('rooftops-victory-1812');
+        const reportButton = document.getElementById('rooftops-report-btn-1812');
+        const letter = document.getElementById('rooftops-letter-1812');
+        const letterStats = document.getElementById('rooftops-letter-stats-1812');
+        const replayButton = document.getElementById('rooftops-replay-1812');
+        const liveRegion = document.getElementById('rooftops-live-1812');
+        const trackerButtons = [...root.querySelectorAll('[data-rooftops-mission]')];
+        const bossMark = root.querySelector('[data-rooftops-boss]');
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+        // ---------- mundo ----------
+        const roofs = buildRoofs();
+        const arena = roofs[roofs.length - 1];
+
+        function buildRoofs() {
+            const gaps = [70, 92, 80, 118, 88, 108, 76, 126, 98, 86, 122, 104, 92];
+            const widths = [104, 92, 112, 84, 98, 88, 106, 82, 94, 100, 86, 96];
+            const tops = [384, 408, 356, 392, 338, 372, 402, 346, 380, 326, 362, 392];
+            const list = [{ x: 0, w: 130, top: 400, signal: null, seed: 3 }];
+            let x = 130;
+            for (let i = 0; i < widths.length; i++) {
+                x += gaps[i];
+                const isSignal = i % 2 === 1;
+                list.push({
+                    x,
+                    w: widths[i],
+                    top: tops[i],
+                    signal: isSignal ? (i - 1) / 2 : null,
+                    seed: i * 7 + 5
+                });
+                x += widths[i];
+            }
+            x += gaps[gaps.length - 1];
+            list.push({ x, w: 380, top: 404, signal: null, arena: true, seed: 99 });
+            return list;
+        }
+
+        const stars = Array.from({ length: 46 }, (_, i) => ({
+            x: (i * 89 + 23) % W,
+            y: 14 + ((i * 53 + 11) % 250),
+            r: i % 6 === 0 ? 1.3 : .75,
+            a: .2 + ((i * 19) % 50) / 100,
+            p: i * .7
+        }));
+
+        // ---------- estado ----------
+        let state = 'ready';
+        let player;
+        let current = 0;
+        let camX = 0;
+        let charge = 0;
+        let charging = false;
+        let combo = 0;
+        let bestCombo = 0;
+        let perfects = 0;
+        let rescues = 0;
+        let failsHere = 0;
+        let missionsDone = new Set();
+        let missionQueue = [];
+        let floats = [];
+        let particles = [];
+        let banner = null;
+        let time = 0;
+        let lastFrame = 0;
+        let rafId = null;
+        let visible = false;
+        let scale = 1;
+        let scaleY = 1;
+        let layers = null;
+        let boss = null;
+        let shots = [];
+        let hearts = [];
+        let bossClock = 0;
+        let bossPattern = 0;
+        let stateTimer = 0;
+        let rescueFrom = null;
+        let pendingVictory = false;
+
+        function resetPlayer() {
+            player = {
+                x: roofs[0].x + 62,
+                y: roofs[0].top,
+                vx: 0,
+                vy: 0,
+                rot: 0,
+                flightT: 0,
+                flightDur: .6,
+                squash: 0,
+                stun: 0,
+                face: 1
+            };
+        }
+
+        function resetAll() {
+            resetPlayer();
+            current = 0;
+            camX = 0;
+            charge = 0;
+            charging = false;
+            combo = 0;
+            bestCombo = 0;
+            perfects = 0;
+            rescues = 0;
+            failsHere = 0;
+            missionsDone = new Set();
+            missionQueue = [];
+            floats = [];
+            particles = [];
+            banner = null;
+            boss = null;
+            shots = [];
+            hearts = [];
+            pendingVictory = false;
+            trackerButtons.forEach((button, index) => {
+                button.disabled = true;
+                button.classList.remove('is-done');
+                button.setAttribute('aria-label', `missão ${index + 1}: ainda não encontrada`);
+            });
+            bossMark?.classList.remove('is-done');
+            updateHud();
+        }
+
+        resetAll();
+
+        // ---------- utilidades ----------
+        function announce(text) {
+            if (liveRegion) liveRegion.textContent = text;
+        }
+
+        function setStatus(text) {
+            if (statusText) statusText.textContent = text;
+        }
+
+        function updateHud() {
+            if (missionsText) missionsText.textContent = `${missionsDone.size}/${MISSIONS.length}`;
+            if (comboText) comboText.textContent = `x${combo}`;
+            comboPill?.classList.toggle('is-hot', combo >= 3);
+        }
+
+        function pick(list, index) {
+            return list[index % list.length];
+        }
+
+        function addFloat(text, x, y, color = '#9fd0ff', size = 15, life = 1.1) {
+            floats.push({ text, x, y, color, size, life, max: life });
+        }
+
+        function burst(x, y, colors, count = 14, speed = 150) {
+            if (reduceMotion) count = Math.ceil(count / 3);
+            for (let i = 0; i < count; i++) {
+                const a = (Math.PI * 2 * i) / count + Math.random() * .4;
+                const s = speed * (.45 + Math.random() * .7);
+                particles.push({
+                    x, y,
+                    vx: Math.cos(a) * s,
+                    vy: Math.sin(a) * s - 60,
+                    life: .7 + Math.random() * .4,
+                    max: 1.1,
+                    color: colors[i % colors.length],
+                    r: 1.4 + Math.random() * 1.8,
+                    heart: i % 4 === 0
+                });
+            }
+        }
+
+        function showBanner(text, life = 2.2) {
+            banner = { text, life, max: life };
+        }
+
+        function hideOverlay(el) {
+            if (!el) return;
+            el.classList.remove('show');
+            el.hidden = true;
+        }
+
+        function showOverlay(el) {
+            if (!el) return;
+            el.hidden = false;
+            el.classList.remove('show');
+            requestAnimationFrame(() => el.classList.add('show'));
+            const button = el.querySelector('button');
+            if (button) window.setTimeout(() => button.focus({ preventScroll: true }), 60);
+        }
+
+        // ---------- canvas / camadas ----------
+        function resize() {
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width < 2 || rect.height < 2) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            scale = canvas.width / W;
+            scaleY = canvas.height / H;
+            buildLayers();
+            draw();
+        }
+
+        function makeLayer(width, height) {
+            const layer = document.createElement('canvas');
+            layer.width = Math.max(1, Math.round(width * scale));
+            layer.height = Math.max(1, Math.round(height * scale));
+            const lctx = layer.getContext('2d');
+            lctx.scale(scale, scale);
+            return { canvas: layer, ctx: lctx, width, height };
+        }
+
+        function buildLayers() {
+            // céu + lua (estático)
+            const sky = makeLayer(W, H);
+            const g = sky.ctx.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, '#04060d');
+            g.addColorStop(.45, '#0b1226');
+            g.addColorStop(.78, '#1a1836');
+            g.addColorStop(1, '#221a33');
+            sky.ctx.fillStyle = g;
+            sky.ctx.fillRect(0, 0, W, H);
+            const moon = sky.ctx.createRadialGradient(286, 92, 10, 286, 92, 110);
+            moon.addColorStop(0, 'rgba(235, 228, 255, .22)');
+            moon.addColorStop(.3, 'rgba(160, 170, 230, .08)');
+            moon.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            sky.ctx.fillStyle = moon;
+            sky.ctx.fillRect(0, 0, W, H);
+            sky.ctx.fillStyle = '#e9e6f7';
+            sky.ctx.beginPath();
+            sky.ctx.arc(286, 92, 30, 0, Math.PI * 2);
+            sky.ctx.fill();
+            sky.ctx.fillStyle = 'rgba(180, 176, 205, .35)';
+            [[276, 84, 6], [296, 101, 4.5], [291, 79, 3], [279, 103, 3.2]].forEach(([cx, cy, r]) => {
+                sky.ctx.beginPath();
+                sky.ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                sky.ctx.fill();
+            });
+
+            // skyline distante e média (tileáveis)
+            const far = makeSkyline(720, '#0c1124', 'rgba(120, 140, 200, .13)', 150, 290, 11);
+            const mid = makeSkyline(720, '#0f1530', 'rgba(255, 214, 120, .32)', 210, 380, 29);
+            layers = { sky, far, mid };
+        }
+
+        function makeSkyline(width, color, windowColor, minTop, maxTop, seed) {
+            const layer = makeLayer(width, H);
+            const c = layer.ctx;
+            let x = 0;
+            let n = seed;
+            const rand = () => {
+                n = (n * 9301 + 49297) % 233280;
+                return n / 233280;
+            };
+            while (x < width) {
+                const bw = 26 + rand() * 46;
+                const top = minTop + rand() * (maxTop - minTop);
+                c.fillStyle = color;
+                c.fillRect(x, top, bw + 1, H - top);
+                if (rand() > .62) {
+                    c.fillRect(x + bw * .42, top - 18 - rand() * 18, 3, 40);
+                }
+                if (rand() > .7) {
+                    c.beginPath();
+                    c.moveTo(x, top);
+                    c.lineTo(x + bw / 2, top - 16);
+                    c.lineTo(x + bw, top);
+                    c.fill();
+                }
+                c.fillStyle = windowColor;
+                for (let wy = top + 8; wy < H - 10; wy += 11) {
+                    for (let wx = x + 5; wx < x + bw - 5; wx += 8) {
+                        if (rand() > .8) c.fillRect(wx, wy, 2.4, 3.6);
+                    }
+                }
+                x += bw + rand() * 6;
+            }
+            return layer;
+        }
+
+        // ---------- loop ----------
+        function wantsLoop() {
+            return visible && !document.hidden;
+        }
+
+        function startLoop() {
+            if (rafId || !wantsLoop()) return;
+            lastFrame = performance.now();
+            rafId = requestAnimationFrame(frame);
+        }
+
+        function stopLoop() {
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+
+        function frame(now) {
+            rafId = null;
+            const dt = Math.min(.05, Math.max(0, (now - lastFrame) / 1000));
+            lastFrame = now;
+            update(dt);
+            draw();
+            if (wantsLoop()) rafId = requestAnimationFrame(frame);
+        }
+
+        // ---------- lógica ----------
+        function update(dt) {
+            time += dt;
+            let remaining = dt;
+            while (remaining > 1e-6) {
+                const step = Math.min(STEP, remaining);
+                physics(step);
+                remaining -= step;
+            }
+
+            if (charging) {
+                const chargeTime = state === 'boss' ? BOSS_CHARGE_TIME : CHARGE_TIME;
+                charge = Math.min(1, charge + dt / chargeTime);
+            }
+
+            if (player.squash > 0) player.squash = Math.max(0, player.squash - dt * 4);
+            if (player.stun > 0) player.stun = Math.max(0, player.stun - dt);
+
+            // câmera
+            let target = camX;
+            if (state === 'air' || state === 'falling') target = player.x - 120;
+            else if (state === 'bossIntro' || state === 'boss' || state === 'bossDown' || state === 'done') target = arena.x - 8;
+            else target = player.x - 92;
+            target = Math.max(0, target);
+            camX += (target - camX) * (1 - Math.exp(-5.5 * dt));
+
+            if (state === 'rescue') {
+                stateTimer += dt;
+                const k = Math.min(1, stateTimer / .8);
+                const e = 1 - Math.pow(1 - k, 3);
+                const roof = roofs[current];
+                const tx = roof.x + Math.min(roof.w - 20, 40);
+                player.x = rescueFrom.x + (tx - rescueFrom.x) * e;
+                player.y = rescueFrom.y + (roof.top - rescueFrom.y) * e - Math.sin(k * Math.PI) * 70;
+                player.rot = (1 - e) * Math.PI * 2;
+                if (k >= 1) {
+                    player.x = tx;
+                    player.y = roof.top;
+                    player.rot = 0;
+                    player.squash = 1;
+                    state = 'idle';
+                }
+            }
+
+            if (state === 'boss' || state === 'bossDown') updateBoss(dt);
+
+            floats = floats.filter(f => (f.life -= dt) > 0);
+            floats.forEach(f => { f.y -= 26 * dt; });
+            particles = particles.filter(p => (p.life -= dt) > 0);
+            particles.forEach(p => {
+                p.vy += 380 * dt;
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+            });
+            if (banner && (banner.life -= dt) <= 0) banner = null;
+        }
+
+        function physics(dt) {
+            const bossMode = state === 'boss' || state === 'bossDown' || state === 'done';
+            if (state === 'air' || state === 'falling' || (bossMode && player.airborne)) {
+                const prevY = player.y;
+                player.vy += G * dt;
+                player.x += player.vx * dt;
+                player.y += player.vy * dt;
+                player.flightT += dt;
+
+                if (bossMode) {
+                    const k = Math.min(1, player.flightT / player.flightDur);
+                    player.rot = -easeInOut(k) * Math.PI * 2;
+                    if (player.y >= arena.top) {
+                        player.y = arena.top;
+                        player.vy = 0;
+                        player.airborne = false;
+                        player.rot = 0;
+                        player.squash = .8;
+                    }
+                    return;
+                }
+
+                if (state === 'air') {
+                    const k = Math.min(1, player.flightT / player.flightDur);
+                    player.rot = easeInOut(k) * Math.PI * 2;
+
+                    for (let i = current; i < roofs.length; i++) {
+                        const roof = roofs[i];
+                        const inX = player.x >= roof.x - 5 && player.x <= roof.x + roof.w + 5;
+                        if (player.vy > 0 && prevY <= roof.top && player.y >= roof.top && inX) {
+                            land(i);
+                            return;
+                        }
+                        // bateu na lateral do prédio
+                        if (i > current && player.x >= roof.x && player.x <= roof.x + 10 && player.y > roof.top + 6) {
+                            player.x = roof.x - 1;
+                            player.vx = -60;
+                            startFall();
+                            return;
+                        }
+                    }
+                } else {
+                    player.rot += dt * 6;
+                }
+
+                if (player.y > H + 70) beginRescue();
+            }
+        }
+
+        function easeInOut(k) {
+            return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        }
+
+        function jump() {
+            const v = V_MIN + charge * (V_MAX - V_MIN);
+            player.vx = Math.cos(ANGLE) * v;
+            player.vy = -Math.sin(ANGLE) * v;
+            player.flightT = 0;
+            player.flightDur = Math.max(.35, (2 * -player.vy) / G * .92);
+            state = 'air';
+            charge = 0;
+        }
+
+        function bossJump() {
+            const v = BOSS_V_MIN + charge * (BOSS_V_MAX - BOSS_V_MIN);
+            player.vy = -v;
+            player.vx = 0;
+            player.flightT = 0;
+            player.flightDur = Math.max(.4, (2 * v) / G * .95);
+            player.airborne = true;
+            charge = 0;
+        }
+
+        function startFall() {
+            state = 'falling';
+            combo = 0;
+            updateHud();
+        }
+
+        function beginRescue() {
+            rescues += 1;
+            failsHere += 1;
+            combo = 0;
+            updateHud();
+            rescueFrom = { x: player.x, y: player.y };
+            stateTimer = 0;
+            state = 'rescue';
+            player.vx = 0;
+            player.vy = 0;
+            showBanner(pick(RESCUE_LINES, rescues - 1));
+            if (failsHere === 2) {
+                window.setTimeout(() => showBanner('modo parceira: eu te mostro o caminho ♡', 2.6), 900);
+            }
+            announce('ela caiu, mas a corda segurou. tenta de novo.');
+        }
+
+        function land(index) {
+            const roof = roofs[index];
+            player.y = roof.top;
+            player.vx = 0;
+            player.vy = 0;
+            player.rot = 0;
+            player.squash = 1;
+            player.x = Math.min(roof.x + roof.w - 6, Math.max(roof.x + 6, player.x));
+
+            if (index === current) {
+                combo = 0;
+                updateHud();
+                addFloat('curtinho...', player.x, roof.top - 52, '#9aa3bb', 13);
+                state = 'idle';
+                return;
+            }
+
+            const center = roof.x + roof.w / 2;
+            const offset = Math.abs(player.x - center);
+            const perfect = !roof.arena && offset <= PERFECT_RANGE;
+
+            if (perfect) {
+                combo += 1;
+                perfects += 1;
+                bestCombo = Math.max(bestCombo, combo);
+                addFloat(pick(PERFECT_LINES, perfects - 1), player.x, roof.top - 58, '#8fd0ff', 17);
+                if (combo >= 2) addFloat(`combo x${combo}`, player.x, roof.top - 38, '#f3a6c8', 13, 1.3);
+                burst(player.x, roof.top - 4, ['#3f9bff', '#9fd0ff', '#f3a6c8'], 12, 120);
+            } else if (!roof.arena) {
+                combo = 0;
+                addFloat('boa!', player.x, roof.top - 52, '#cfd6e6', 14);
+            }
+            updateHud();
+
+            // bat-sinais pulados também contam (em ordem)
+            for (let i = current + 1; i <= index; i++) {
+                const sig = roofs[i].signal;
+                if (sig !== null && !missionsDone.has(sig)) missionQueue.push(sig);
+            }
+
+            current = index;
+            failsHere = 0;
+            state = 'idle';
+
+            if (missionQueue.length) {
+                state = 'signal';
+                stateTimer = 0;
+                window.setTimeout(nextMission, reduceMotion ? 120 : 650);
+            } else if (roof.arena) {
+                enterArena();
+            }
+        }
+
+        function nextMission() {
+            const sig = missionQueue.shift();
+            if (sig === undefined) {
+                state = 'idle';
+                if (roofs[current].arena) enterArena();
+                return;
+            }
+            missionsDone.add(sig);
+            updateHud();
+            const button = trackerButtons[sig];
+            if (button) {
+                button.disabled = false;
+                button.classList.add('is-done');
+                button.setAttribute('aria-label', `missão ${sig + 1}: ${MISSIONS[sig].title}. reler memória`);
+            }
+            setStatus('SIGNAL FOUND');
+            const pos = signalPos(roofs.find(roof => roof.signal === sig));
+            burst(pos.x, pos.y - 10, ['#ffe27a', '#f3a6c8', '#9fd0ff'], 16, 140);
+            openMission(sig, true);
+        }
+
+        function openMission(sig, fromGame) {
+            const mission = MISSIONS[sig];
+            if (!mission || !missionOverlay) return;
+            missionOverlay.dataset.fromGame = fromGame ? 'true' : 'false';
+            missionKicker.textContent = `MISSÃO #${sig + 1} · BAT-SINAL RESGATADO`;
+            missionDate.textContent = mission.date;
+            missionTitle.textContent = mission.title;
+            missionCopy.textContent = mission.copy;
+            missionButton.textContent = fromGame
+                ? (missionQueue.length ? 'próximo sinal' : 'continuar patrulha')
+                : 'voltar';
+            if (fromGame) state = 'mission';
+            showOverlay(missionOverlay);
+            announce(`missão ${sig + 1}: ${mission.title}. ${mission.copy}`);
+        }
+
+        function closeMission() {
+            const fromGame = missionOverlay.dataset.fromGame === 'true';
+            hideOverlay(missionOverlay);
+            if (!fromGame) {
+                canvas.focus({ preventScroll: true });
+                return;
+            }
+            if (missionQueue.length) {
+                nextMission();
+                return;
+            }
+            setStatus('ON PATROL');
+            state = 'idle';
+            canvas.focus({ preventScroll: true });
+            if (roofs[current].arena) enterArena();
+            else if (missionsDone.size === MISSIONS.length) showBanner('último telhado. algo estranho no ar...', 2.6);
+        }
+
+        function enterArena() {
+            state = 'bossIntro';
+            charging = false;
+            charge = 0;
+            player.x = arena.x + 70;
+            setStatus('THREAT DETECTED');
+            boss = {
+                x: arena.x + 282,
+                y: arena.top - 190,
+                hp: BOSS_HP,
+                hit: 0,
+                morph: 0,
+                enter: 0
+            };
+            window.setTimeout(() => showOverlay(bossOverlay), reduceMotion ? 100 : 900);
+        }
+
+        function startBoss() {
+            hideOverlay(bossOverlay);
+            state = 'boss';
+            bossClock = .9;
+            bossPattern = 0;
+            shots = [];
+            hearts = [];
+            player.airborne = false;
+            setStatus('BOSS FIGHT');
+            announce('chefão: a crise diplomática do twitter. pule os tweets para disparar declarações.');
+            canvas.focus({ preventScroll: true });
+        }
+
+        const PATTERN = ['s', 's', 'b', 's', 's', 's', 'b', 's', 'b', 's', 's', 'b'];
+
+        function updateBoss(dt) {
+            if (!boss) return;
+            boss.enter = Math.min(1, boss.enter + dt * 1.4);
+            if (boss.hit > 0) boss.hit = Math.max(0, boss.hit - dt * 3);
+
+            if (state === 'bossDown') {
+                boss.morph = Math.min(1, boss.morph + dt * .7);
+                stateTimer += dt;
+                if (stateTimer > 2.4 && pendingVictory) {
+                    pendingVictory = false;
+                    finishGame();
+                }
+            }
+
+            if (state === 'boss') {
+                bossClock -= dt;
+                if (bossClock <= 0) {
+                    const type = PATTERN[bossPattern % PATTERN.length];
+                    const progress = 1 - boss.hp / BOSS_HP;
+                    spawnShot(type, progress);
+                    bossPattern += 1;
+                    bossClock = 1.75 - progress * .45 + (type === 'b' ? .25 : 0);
+                }
+            }
+
+            const px = player.x;
+            const pTop = player.y - 34;
+            const pBottom = player.y - 2;
+
+            shots.forEach(shot => {
+                shot.x -= shot.speed * dt;
+                if (shot.dead) {
+                    shot.fade -= dt * 3;
+                    return;
+                }
+                const left = shot.x;
+                const right = shot.x + shot.w;
+                const top = arena.top - shot.h;
+                const overlap = right > px - 6 && left < px + 6 && pBottom > top && pTop < arena.top;
+                if (overlap && player.stun > 0) shot.grazed = true;
+                if (state === 'boss' && player.stun <= 0 && overlap) {
+                    shot.dead = true;
+                    shot.fade = 1;
+                    player.stun = .7;
+                    combo = 0;
+                    updateHud();
+                    burst(px + 8, pTop + 10, ['#7d8597', '#c5cad6'], 8, 90);
+                    showBanner(pick(HIT_LINES, bossPattern), 1.6);
+                } else if (!shot.passed && right < px - 8) {
+                    shot.passed = true;
+                    if (state === 'boss' && !shot.grazed) fireDeclaration();
+                }
+            });
+            shots = shots.filter(s => s.x + s.w > arena.x - 40 && (!s.dead || s.fade > 0));
+
+            hearts.forEach(h => {
+                h.t += dt / h.dur;
+                const k = Math.min(1, h.t);
+                h.x = h.x0 + (h.x1 - h.x0) * k;
+                h.y = h.y0 + (h.y1 - h.y0) * k - Math.sin(k * Math.PI) * 60;
+                if (k >= 1 && !h.done) {
+                    h.done = true;
+                    hitBoss(h.text);
+                }
+            });
+            hearts = hearts.filter(h => !h.done);
+        }
+
+        function spawnShot(type, progress) {
+            const big = type === 'b';
+            const text = big ? pick(TWEETS_BIG, bossPattern) : pick(TWEETS_SMALL, bossPattern);
+            ctx.font = `700 ${big ? 11 : 10}px "Courier New", monospace`;
+            const textW = ctx.measureText(text).width;
+            shots.push({
+                text,
+                big,
+                x: boss.x - 40,
+                w: Math.min(big ? 88 : 62, textW + 14),
+                h: big ? 46 : 24,
+                speed: 165 + progress * 45,
+                passed: false,
+                dead: false,
+                fade: 1
+            });
+        }
+
+        function fireDeclaration() {
+            combo += 1;
+            bestCombo = Math.max(bestCombo, combo);
+            updateHud();
+            const text = pick(DECLARATIONS, BOSS_HP - boss.hp + hearts.length);
+            hearts.push({
+                text,
+                x0: player.x + 8,
+                y0: player.y - 30,
+                x1: boss.x,
+                y1: boss.y + 10,
+                x: player.x,
+                y: player.y,
+                t: 0,
+                dur: .65,
+                done: false
+            });
+            addFloat(text, player.x + 10, player.y - 62, '#f3a6c8', 12, 1.2);
+        }
+
+        function hitBoss(text) {
+            if (!boss || state !== 'boss') return;
+            boss.hp = Math.max(0, boss.hp - 1);
+            boss.hit = 1;
+            burst(boss.x, boss.y + 10, ['#f3a6c8', '#ff7fb0', '#ffffff'], 12, 130);
+            addFloat('♡', boss.x + (Math.random() * 40 - 20), boss.y - 40, '#ff8fbf', 22, 1);
+            if (boss.hp === 0) defeatBoss();
+            else announce(`declaração acertou: ${text}. relações exteriores em ${Math.round((1 - boss.hp / BOSS_HP) * 100)}%.`);
+        }
+
+        function defeatBoss() {
+            state = 'bossDown';
+            stateTimer = 0;
+            pendingVictory = true;
+            shots.forEach(s => { s.dead = true; s.fade = 1; });
+            hearts = [];
+            setStatus('CRISIS RESOLVED');
+            bossMark?.classList.add('is-done');
+            showBanner('relações exteriores: ótimas ♡', 2.4);
+            burst(boss.x, boss.y, ['#f3a6c8', '#ff7fb0', '#9fd0ff', '#ffe27a'], 34, 220);
+            announce('a crise diplomática foi resolvida com declarações.');
+        }
+
+        function finishGame() {
+            state = 'done';
+            setStatus('GOTHAM SAFE');
+            const copy = document.getElementById('rooftops-victory-copy-1812');
+            if (copy) {
+                copy.textContent = rescues === 0
+                    ? 'nenhuma queda. gotham nunca teve uma protetora tão boa. e o meu coração também não.'
+                    : 'gotham tá segura. e o meu coração também, porque tá contigo.';
+            }
+            showOverlay(victoryOverlay);
+        }
+
+        function openReport() {
+            if (!letter) return;
+            if (letterStats) {
+                letterStats.textContent = `missões: ${missionsDone.size}/${MISSIONS.length} · pulos perfeitos: ${perfects} · maior combo: x${bestCombo} · quedas resgatadas: ${rescues}`;
+            }
+            letter.hidden = false;
+            letter.classList.remove('show');
+            requestAnimationFrame(() => letter.classList.add('show'));
+            window.setTimeout(() => {
+                letter.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            }, 80);
+            announce('relatório final aberto.');
+        }
+
+        function startGame() {
+            hideOverlay(startOverlay);
+            hideOverlay(victoryOverlay);
+            hideOverlay(missionOverlay);
+            hideOverlay(bossOverlay);
+            if (letter) {
+                letter.classList.remove('show');
+                letter.hidden = true;
+            }
+            resetAll();
+            state = 'idle';
+            setStatus('ON PATROL');
+            showBanner('segura... e solta ♡', 2);
+            announce('patrulha iniciada. segure para carregar o pulo e solte para saltar.');
+            canvas.focus({ preventScroll: true });
+            startLoop();
+        }
+
+        // ---------- input ----------
+        function pressStart() {
+            if (state === 'idle' || (state === 'boss' && !player.airborne)) {
+                charging = true;
+                charge = 0;
+            }
+        }
+
+        function pressEnd() {
+            if (!charging) return;
+            charging = false;
+            if (state === 'idle') jump();
+            else if (state === 'boss' && !player.airborne) bossJump();
+            else charge = 0;
+        }
+
+        canvas.addEventListener('pointerdown', event => {
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
+            event.preventDefault();
+            try { canvas.setPointerCapture(event.pointerId); } catch (e) { /* ok */ }
+            pressStart();
+        });
+        canvas.addEventListener('pointerup', event => {
+            event.preventDefault();
+            pressEnd();
+        });
+        canvas.addEventListener('pointercancel', () => pressEnd());
+        canvas.addEventListener('lostpointercapture', () => pressEnd());
+        canvas.addEventListener('contextmenu', event => event.preventDefault());
+        // iOS: impede scroll/zoom/lupa enquanto ela segura o dedo no jogo
+        ['touchstart', 'touchmove'].forEach(type => {
+            canvas.addEventListener(type, event => event.preventDefault(), { passive: false });
+        });
+        canvas.addEventListener('keydown', event => {
+            if (event.code !== 'Space' && event.code !== 'Enter') return;
+            event.preventDefault();
+            if (!event.repeat) pressStart();
+        });
+        canvas.addEventListener('keyup', event => {
+            if (event.code !== 'Space' && event.code !== 'Enter') return;
+            event.preventDefault();
+            pressEnd();
+        });
+
+        startButton?.addEventListener('click', startGame);
+        missionButton?.addEventListener('click', closeMission);
+        bossButton?.addEventListener('click', startBoss);
+        reportButton?.addEventListener('click', openReport);
+        replayButton?.addEventListener('click', () => {
+            startGame();
+            window.setTimeout(() => {
+                shell?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+            }, 60);
+        });
+        trackerButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const sig = Number(button.dataset.rooftopsMission);
+                if (!missionsDone.has(sig)) return;
+                if (state !== 'idle' && state !== 'done' && state !== 'bossIntro') return;
+                if (!missionOverlay.hidden) return;
+                openMission(sig, false);
+            });
+        });
+
+        // ---------- desenho ----------
+        function signalPos(roof) {
+            return { x: roof.x + roof.w - 22, y: roof.top };
+        }
+
+        function draw() {
+            if (!layers) return;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.drawImage(layers.sky.canvas, 0, 0, canvas.width, canvas.height);
+            ctx.setTransform(scale, 0, 0, scaleY, 0, 0);
+
+            // estrelas
+            stars.forEach(s => {
+                ctx.globalAlpha = s.a * (.7 + .3 * Math.sin(time * 1.6 + s.p));
+                ctx.fillStyle = '#dfe6ff';
+                ctx.fillRect(s.x, s.y, s.r, s.r);
+            });
+            ctx.globalAlpha = 1;
+
+            drawParallax(layers.far, .12);
+            drawBeams();
+            drawParallax(layers.mid, .3);
+
+            ctx.save();
+            ctx.translate(-camX, 0);
+            roofs.forEach((roof, i) => {
+                if (roof.x + roof.w < camX - 10 || roof.x > camX + W + 10) return;
+                drawRoof(roof, i);
+            });
+            if (boss && (state === 'bossIntro' || state === 'boss' || state === 'bossDown' || state === 'done')) drawBoss();
+            drawShots();
+            drawHearts();
+            if (state === 'idle' && charging) drawPreview();
+            if (state === 'rescue') drawRope();
+            drawPlayer();
+            drawParticles();
+            drawFloats();
+            ctx.restore();
+
+            if (state === 'boss' || state === 'bossDown') drawBossBar();
+            if (banner) drawBanner();
+        }
+
+        function drawParallax(layer, factor) {
+            const offset = -((camX * factor) % layer.width);
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            const px = Math.round(offset * scale);
+            const lw = layer.canvas.width;
+            ctx.drawImage(layer.canvas, px, 0, lw, canvas.height);
+            if (px + lw < canvas.width) ctx.drawImage(layer.canvas, px + lw, 0, lw, canvas.height);
+            ctx.restore();
+        }
+
+        function drawBeams() {
+            roofs.forEach(roof => {
+                if (roof.signal === null) return;
+                const pos = signalPos(roof);
+                const x = pos.x - camX;
+                if (x < -120 || x > W + 120) return;
+                const done = missionsDone.has(roof.signal);
+                const tipX = x - 40 + Math.sin(time * .6 + roof.seed) * 14;
+                const tipY = 70 + (roof.seed % 30);
+                const grad = ctx.createLinearGradient(x, pos.y, tipX, tipY);
+                grad.addColorStop(0, done ? 'rgba(243, 166, 200, .34)' : 'rgba(255, 226, 122, .3)');
+                grad.addColorStop(1, 'rgba(255, 226, 122, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(x - 3, pos.y - 12);
+                ctx.lineTo(tipX - 26, tipY);
+                ctx.lineTo(tipX + 26, tipY);
+                ctx.lineTo(x + 3, pos.y - 12);
+                ctx.closePath();
+                ctx.fill();
+                // símbolo no céu
+                ctx.save();
+                ctx.translate(tipX, tipY);
+                ctx.globalAlpha = done ? .75 : .5;
+                ctx.fillStyle = done ? 'rgba(243, 166, 200, .35)' : 'rgba(255, 226, 122, .28)';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 26, 15, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#05070d';
+                if (done) drawHeartPath(0, 1, 9);
+                else drawBatPath(0, 0, 18);
+                ctx.fill();
+                ctx.restore();
+            });
+            ctx.globalAlpha = 1;
+        }
+
+        function drawHeartPath(x, y, s) {
+            ctx.beginPath();
+            ctx.moveTo(x, y + s * .9);
+            ctx.bezierCurveTo(x - s * 1.4, y - s * .1, x - s * .7, y - s * 1.15, x, y - s * .35);
+            ctx.bezierCurveTo(x + s * .7, y - s * 1.15, x + s * 1.4, y - s * .1, x, y + s * .9);
+            ctx.closePath();
+        }
+
+        function drawBatPath(x, y, w) {
+            const h = w * .42;
+            ctx.beginPath();
+            ctx.moveTo(x, y - h * .15);
+            ctx.lineTo(x - w * .08, y - h * .55);
+            ctx.lineTo(x - w * .14, y - h * .2);
+            ctx.quadraticCurveTo(x - w * .4, y - h * .7, x - w * .5, y - h * .1);
+            ctx.quadraticCurveTo(x - w * .3, y, x - w * .28, y + h * .35);
+            ctx.quadraticCurveTo(x - w * .12, y + h * .12, x, y + h * .5);
+            ctx.quadraticCurveTo(x + w * .12, y + h * .12, x + w * .28, y + h * .35);
+            ctx.quadraticCurveTo(x + w * .3, y, x + w * .5, y - h * .1);
+            ctx.quadraticCurveTo(x + w * .4, y - h * .7, x + w * .14, y - h * .2);
+            ctx.lineTo(x + w * .08, y - h * .55);
+            ctx.closePath();
+        }
+
+        function drawRoof(roof, index) {
+            const { x, w, top } = roof;
+            // corpo
+            ctx.fillStyle = roof.arena ? '#0d1019' : '#0a0d16';
+            ctx.fillRect(x, top, w, H - top);
+            ctx.fillStyle = 'rgba(255, 255, 255, .025)';
+            ctx.fillRect(x, top, 4, H - top);
+            // janelas
+            let n = roof.seed;
+            for (let wy = top + 22; wy < H; wy += 18) {
+                for (let wx = x + 10; wx < x + w - 10; wx += 15) {
+                    n = (n * 9301 + 49297) % 233280;
+                    if (n / 233280 > .7) {
+                        ctx.fillStyle = n % 3 === 0 ? 'rgba(130, 170, 255, .22)' : 'rgba(255, 210, 120, .28)';
+                        ctx.fillRect(wx, wy, 6, 8);
+                    }
+                }
+            }
+            // parapeito
+            ctx.fillStyle = '#1b2236';
+            ctx.fillRect(x - 3, top - 4, w + 6, 6);
+            ctx.fillStyle = 'rgba(140, 170, 255, .28)';
+            ctx.fillRect(x - 3, top - 4, w + 6, 1);
+
+            // detalhes
+            if (!roof.arena && roof.signal === null && index % 3 === 1 && w > 90) {
+                // caixa d'água
+                const tx = x + 14;
+                ctx.fillStyle = '#121828';
+                ctx.fillRect(tx + 2, top - 18, 2, 14);
+                ctx.fillRect(tx + 18, top - 18, 2, 14);
+                ctx.fillRect(tx - 2, top - 38, 26, 22);
+                ctx.beginPath();
+                ctx.moveTo(tx - 3, top - 38);
+                ctx.lineTo(tx + 11, top - 47);
+                ctx.lineTo(tx + 25, top - 38);
+                ctx.fill();
+            } else if (!roof.arena && roof.signal === null && index % 3 === 2) {
+                ctx.fillStyle = '#141a2b';
+                ctx.fillRect(x + w - 18, top - 34, 2, 30);
+                ctx.fillStyle = Math.sin(time * 3 + index) > 0 ? '#ff5a6e' : '#5a1f2a';
+                ctx.fillRect(x + w - 19, top - 36, 4, 3);
+            }
+
+            if (roof.arena) {
+                ctx.fillStyle = 'rgba(243, 166, 200, .08)';
+                ctx.fillRect(x + 20, top - 2, w - 40, 2);
+            }
+
+            // bat-sinal
+            if (roof.signal !== null) {
+                const pos = signalPos(roof);
+                const done = missionsDone.has(roof.signal);
+                ctx.fillStyle = '#1a2033';
+                ctx.fillRect(pos.x - 3, pos.y - 10, 6, 8);
+                ctx.save();
+                ctx.translate(pos.x, pos.y - 13);
+                ctx.rotate(-.55);
+                ctx.fillStyle = '#2a3249';
+                ctx.fillRect(-7, -6, 14, 12);
+                ctx.fillStyle = done ? '#f3a6c8' : '#ffe27a';
+                ctx.fillRect(-2, -7, 5, 14);
+                ctx.restore();
+            }
+
+            // alvo de precisão no próximo prédio
+            const isTarget = index === current + 1 && !roof.arena && (state === 'idle' || state === 'air');
+            if (isTarget) {
+                const cx = x + w / 2;
+                const pulse = .55 + .45 * Math.sin(time * 5);
+                ctx.fillStyle = `rgba(63, 155, 255, ${.35 + pulse * .45})`;
+                ctx.fillRect(cx - PERFECT_RANGE, top - 5, PERFECT_RANGE * 2, 3);
+                ctx.beginPath();
+                ctx.moveTo(cx - 6, top - 13);
+                ctx.lineTo(cx, top - 8);
+                ctx.lineTo(cx + 6, top - 13);
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = `rgba(143, 208, 255, ${.4 + pulse * .5})`;
+                ctx.stroke();
+            }
+        }
+
+        function drawPreview() {
+            const v = V_MIN + charge * (V_MAX - V_MIN);
+            const vx = Math.cos(ANGLE) * v;
+            const vy = -Math.sin(ANGLE) * v;
+            const assist = failsHere >= 2;
+            const dots = assist ? 26 : 7;
+            const stepT = assist ? .045 : .035;
+            for (let i = 1; i <= dots; i++) {
+                const t = i * stepT;
+                const x = player.x + vx * t;
+                const y = player.y - 18 + vy * t + .5 * G * t * t;
+                if (y > H) break;
+                ctx.globalAlpha = assist ? .75 - i / dots * .5 : .7 - i / dots * .6;
+                ctx.fillStyle = assist ? '#f3a6c8' : '#8fd0ff';
+                ctx.beginPath();
+                ctx.arc(x, y, assist ? 2 : 2.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function drawChargeBar() {
+            const w = 38;
+            const x = player.x - w / 2;
+            const y = player.y - 58;
+            ctx.fillStyle = 'rgba(4, 6, 12, .75)';
+            roundRect(x - 2, y - 2, w + 4, 8, 4);
+            ctx.fill();
+            const g = ctx.createLinearGradient(x, 0, x + w, 0);
+            g.addColorStop(0, '#2f7dff');
+            g.addColorStop(1, '#f3a6c8');
+            ctx.fillStyle = g;
+            roundRect(x, y, Math.max(2, w * charge), 4, 2);
+            ctx.fill();
+        }
+
+        function drawRope() {
+            const roof = roofs[current];
+            ctx.strokeStyle = 'rgba(200, 215, 255, .7)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(roof.x + 20, -10);
+            ctx.lineTo(player.x, player.y - 30);
+            ctx.stroke();
+        }
+
+        function roundRect(x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function drawPlayer() {
+            const p = player;
+            const crouch = charging ? charge : 0;
+            const sq = p.squash;
+            const sy = 1 - crouch * .22 - sq * .18;
+            const sx = 1 + crouch * .12 + sq * .14;
+            const airborne = state === 'air' || state === 'falling' || state === 'rescue' || p.airborne;
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            if (p.stun > 0 && Math.floor(p.stun * 14) % 2 === 0) ctx.globalAlpha = .45;
+
+            if (!airborne) {
+                ctx.fillStyle = 'rgba(0, 0, 0, .35)';
+                ctx.beginPath();
+                ctx.ellipse(0, -1, 11, 2.6, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.scale(1.15, 1.15);
+            ctx.translate(0, -17);
+            ctx.rotate(p.rot);
+            ctx.scale(sx, sy);
+            ctx.translate(0, 17);
+
+            const tuck = airborne && state !== 'rescue' ? 1 : 0;
+            const legLen = tuck ? 9 : 14;
+
+            // rabo de cavalo
+            const sway = Math.sin(time * 6) * 2 + (airborne ? -6 : 0);
+            ctx.strokeStyle = '#141018';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-3, -36);
+            ctx.quadraticCurveTo(-11, -34 + sway * .3, -14 + sway * .4, -26 + sway);
+            ctx.stroke();
+
+            // pernas
+            ctx.strokeStyle = '#0c0f18';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(-3, -14);
+            ctx.lineTo(-4 - tuck * 3, -14 + legLen);
+            ctx.moveTo(3, -14);
+            ctx.lineTo(4 + tuck * 2, -14 + legLen);
+            ctx.stroke();
+            ctx.strokeStyle = '#2f7dff';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(-4 - tuck * 3, -14 + legLen - 2);
+            ctx.lineTo(-4 - tuck * 3, -14 + legLen);
+            ctx.moveTo(4 + tuck * 2, -14 + legLen - 2);
+            ctx.lineTo(4 + tuck * 2, -14 + legLen);
+            ctx.stroke();
+
+            // tronco
+            ctx.fillStyle = '#10131d';
+            roundRect(-6.5, -30, 13, 18, 4);
+            ctx.fill();
+            // símbolo (asa azul)
+            ctx.strokeStyle = '#3f9bff';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-6.5, -28);
+            ctx.lineTo(0, -21);
+            ctx.lineTo(6.5, -28);
+            ctx.stroke();
+
+            // braços + bastão
+            ctx.strokeStyle = '#10131d';
+            ctx.lineWidth = 3.6;
+            ctx.beginPath();
+            if (tuck) {
+                ctx.moveTo(-5, -27); ctx.lineTo(-2, -19);
+                ctx.moveTo(5, -27); ctx.lineTo(3, -18);
+            } else if (charging) {
+                ctx.moveTo(-5, -27); ctx.lineTo(-11, -20);
+                ctx.moveTo(5, -27); ctx.lineTo(-9, -22);
+            } else {
+                ctx.moveTo(-5, -27); ctx.lineTo(-8, -17);
+                ctx.moveTo(5, -27); ctx.lineTo(9, -18);
+            }
+            ctx.stroke();
+            ctx.strokeStyle = '#5fb0ff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (tuck) {
+                ctx.moveTo(-7, -14); ctx.lineTo(8, -24);
+            } else if (charging) {
+                ctx.moveTo(-20, -15); ctx.lineTo(-2, -26);
+            } else {
+                ctx.moveTo(9, -10); ctx.lineTo(9, -26);
+            }
+            ctx.stroke();
+
+            // cabeça
+            ctx.fillStyle = '#e3b394';
+            ctx.beginPath();
+            ctx.arc(0, -36, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#141018';
+            ctx.beginPath();
+            ctx.arc(0, -37.5, 6.2, Math.PI * 1.05, Math.PI * 1.95);
+            ctx.lineTo(4, -38);
+            ctx.lineTo(-6, -36);
+            ctx.fill();
+            // máscara
+            ctx.fillStyle = '#0a0c12';
+            roundRect(-5.5, -37.5, 11, 3.6, 1.6);
+            ctx.fill();
+            ctx.fillStyle = '#e9f3ff';
+            ctx.fillRect(-3.6, -36.6, 2.4, 1.4);
+            ctx.fillRect(1.4, -36.6, 2.4, 1.4);
+
+            ctx.restore();
+            ctx.globalAlpha = 1;
+
+            if (charging) drawChargeBar();
+        }
+
+        function drawBoss() {
+            const b = boss;
+            const bob = Math.sin(time * 2.2) * 6;
+            const enterOffset = (1 - easeInOut(b.enter)) * -160;
+            const x = b.x;
+            const y = b.y + bob + enterOffset;
+            const shake = b.hit > 0 ? Math.sin(time * 70) * 4 * b.hit : 0;
+            const m = b.morph;
+
+            ctx.save();
+            ctx.translate(x + shake, y);
+
+            if (m < 1) {
+                ctx.globalAlpha = 1 - m;
+                ctx.rotate(-.06 + Math.sin(time * 1.4) * .04);
+                const w = 118 * (1 - m * .6);
+                const h = 78 * (1 - m * .6);
+                // aura
+                ctx.fillStyle = `rgba(255, 70, 90, ${.12 + .06 * Math.sin(time * 4)})`;
+                roundRect(-w / 2 - 8, -h / 2 - 8, w + 16, h + 16, 18);
+                ctx.fill();
+                // card
+                ctx.fillStyle = b.hit > .5 ? '#ffffff' : '#d9e1ef';
+                roundRect(-w / 2, -h / 2, w, h, 12);
+                ctx.fill();
+                // rabinho de balão
+                ctx.beginPath();
+                ctx.moveTo(-w * .28, h / 2 - 1);
+                ctx.lineTo(-w * .42, h / 2 + 14);
+                ctx.lineTo(-w * .1, h / 2 - 1);
+                ctx.fill();
+                // avatar
+                ctx.fillStyle = '#56607a';
+                ctx.beginPath();
+                ctx.arc(-w / 2 + 15, -h / 2 + 15, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#d9e1ef';
+                ctx.font = '700 10px "Courier New", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('?', -w / 2 + 15, -h / 2 + 15.5);
+                ctx.fillStyle = '#2c3346';
+                ctx.textAlign = 'left';
+                ctx.font = '700 7.5px "Courier New", monospace';
+                ctx.fillText('@crise_diplomatica', -w / 2 + 26, -h / 2 + 15, w - 32);
+                // olhos bravos
+                ctx.fillStyle = '#1b1f2b';
+                ctx.save();
+                ctx.translate(-16, 4);
+                ctx.rotate(.35);
+                ctx.fillRect(-9, -9, 16, 3);
+                ctx.restore();
+                ctx.save();
+                ctx.translate(16, 4);
+                ctx.rotate(-.35);
+                ctx.fillRect(-7, -9, 16, 3);
+                ctx.restore();
+                ctx.beginPath();
+                ctx.arc(-15, 5, 4, 0, Math.PI * 2);
+                ctx.arc(15, 5, 4, 0, Math.PI * 2);
+                ctx.fill();
+                // boca
+                ctx.strokeStyle = '#1b1f2b';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(0, 26, 10, Math.PI * 1.2, Math.PI * 1.8);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
+
+            if (m > 0) {
+                const s = 8 + easeInOut(m) * 20 + Math.sin(time * 5) * 1.5 * m;
+                ctx.globalAlpha = m;
+                ctx.fillStyle = '#f3a6c8';
+                drawHeartPath(0, 0, s);
+                ctx.fill();
+                ctx.fillStyle = '#3a1526';
+                ctx.beginPath();
+                ctx.arc(-s * .28, -s * .12, s * .07, 0, Math.PI * 2);
+                ctx.arc(s * .28, -s * .12, s * .07, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#3a1526';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.arc(0, s * .05, s * .18, Math.PI * .15, Math.PI * .85);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
+            ctx.restore();
+        }
+
+        function drawShots() {
+            shots.forEach(shot => {
+                const top = arena.top - shot.h;
+                ctx.globalAlpha = shot.dead ? Math.max(0, shot.fade) : 1;
+                ctx.fillStyle = shot.big ? '#3a1d2a' : '#1d2333';
+                roundRect(shot.x, top, shot.w, shot.h - 2, 7);
+                ctx.fill();
+                ctx.strokeStyle = shot.big ? 'rgba(255, 110, 140, .7)' : 'rgba(160, 180, 230, .55)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+                ctx.fillStyle = shot.big ? '#ffb3c6' : '#d9e1ef';
+                ctx.font = `700 ${shot.big ? 11 : 10}px "Courier New", monospace`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                if (shot.big) {
+                    const words = shot.text.split(' ');
+                    const half = Math.ceil(words.length / 2);
+                    ctx.fillText(words.slice(0, half).join(' '), shot.x + shot.w / 2, top + shot.h / 2 - 7, shot.w - 6);
+                    ctx.fillText(words.slice(half).join(' '), shot.x + shot.w / 2, top + shot.h / 2 + 6, shot.w - 6);
+                } else {
+                    ctx.fillText(shot.text, shot.x + shot.w / 2, top + shot.h / 2 - 1, shot.w - 6);
+                }
+            });
+            ctx.globalAlpha = 1;
+        }
+
+        function drawHearts() {
+            hearts.forEach(h => {
+                ctx.fillStyle = '#ff8fbf';
+                drawHeartPath(h.x, h.y, 7);
+                ctx.fill();
+            });
+        }
+
+        function drawParticles() {
+            particles.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life / p.max);
+                ctx.fillStyle = p.color;
+                if (p.heart) {
+                    drawHeartPath(p.x, p.y, p.r * 1.8);
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(p.x, p.y, p.r, p.r);
+                }
+            });
+            ctx.globalAlpha = 1;
+        }
+
+        function drawFloats() {
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            floats.forEach(f => {
+                ctx.globalAlpha = Math.min(1, f.life / (f.max * .5));
+                ctx.font = `800 ${f.size}px Georgia, serif`;
+                ctx.fillStyle = 'rgba(3, 5, 10, .65)';
+                ctx.fillText(f.text, f.x + 1, f.y + 1.5);
+                ctx.fillStyle = f.color;
+                ctx.fillText(f.text, f.x, f.y);
+            });
+            ctx.globalAlpha = 1;
+        }
+
+        function drawBanner() {
+            const a = Math.min(1, banner.life / .4, (banner.max - banner.life) / .25 + .2);
+            ctx.globalAlpha = Math.max(0, a);
+            ctx.font = 'italic 600 14px Georgia, serif';
+            const w = Math.min(W - 30, ctx.measureText(banner.text).width + 30);
+            const x = (W - w) / 2;
+            const y = state === 'boss' || state === 'bossDown' ? 84 : 66;
+            ctx.fillStyle = 'rgba(5, 8, 16, .82)';
+            roundRect(x, y, w, 30, 15);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(143, 208, 255, .28)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = '#e8eefc';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(banner.text, W / 2, y + 15.5);
+            ctx.globalAlpha = 1;
+        }
+
+        function drawBossBar() {
+            const pct = boss ? 1 - boss.hp / BOSS_HP : 0;
+            const x = 20;
+            const y = 52;
+            const w = W - 40;
+            ctx.fillStyle = 'rgba(4, 6, 12, .8)';
+            roundRect(x, y, w, 22, 11);
+            ctx.fill();
+            const g = ctx.createLinearGradient(x, 0, x + w, 0);
+            g.addColorStop(0, '#ff5a6e');
+            g.addColorStop(.5, '#c78bff');
+            g.addColorStop(1, '#f3a6c8');
+            ctx.fillStyle = g;
+            roundRect(x + 3, y + 3, Math.max(8, (w - 6) * pct), 16, 8);
+            ctx.fill();
+            ctx.fillStyle = '#f2f4fa';
+            ctx.font = '700 9px "Courier New", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const label = pct >= 1 ? 'ÓTIMAS ♡' : pct >= .5 ? 'MELHORANDO' : 'TENSAS';
+            ctx.fillText(`RELAÇÕES EXTERIORES: ${label}`, W / 2, y + 11.5);
+        }
+
+        // ---------- visibilidade / tamanho ----------
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(() => resize()).observe(shell || canvas);
+        }
+        window.addEventListener('resize', resize);
+
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(entries => {
+                visible = entries.some(entry => entry.isIntersecting);
+                if (visible) {
+                    resize();
+                    startLoop();
+                } else {
+                    stopLoop();
+                    if (charging) {
+                        charging = false;
+                        charge = 0;
+                    }
+                }
+            }, { threshold: .05 }).observe(canvas);
+        } else {
+            visible = true;
+            startLoop();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopLoop();
+            else startLoop();
+        });
+
+        resize();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initRooftops1812, { once: true });
+    } else {
+        initRooftops1812();
+    }
+})();
