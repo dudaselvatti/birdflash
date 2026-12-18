@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>thinking about you...</title>
-    <link href="style.css?v=20261010-2" rel="stylesheet" />
+    <link href="style.css?v=20261218-1" rel="stylesheet" />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./favicon.png" />
 
@@ -1435,6 +1435,15 @@
                     <span class="home-menu-copy">
                         <strong>duda i julia coded</strong>
                         <small>coisas nas quais a gente continua se encontrando</small>
+                    </span>
+                    <span class="home-menu-arrow" aria-hidden="true">→</span>
+                </button>
+                <button class="home-menu-card home-menu-card-lore" data-open-view="lore" type="button">
+                    <span class="home-menu-icon" aria-hidden="true">🦇</span>
+                    <span class="home-menu-copy">
+                        <span class="lore-home-badge">birdflash comics</span>
+                        <strong>our lore</strong>
+                        <small>a nossa história em quadrinhos, do capítulo um até a edição mais recente</small>
                     </span>
                     <span class="home-menu-arrow" aria-hidden="true">→</span>
                 </button>
@@ -8346,11 +8355,78 @@ O story viewer fica junto da entry; o JS o move para o body.
             </section>
         </section>
 
+        <section class="app-view lore-view" id="lore-view" data-view="lore">
+            <div class="view-topbar">
+                <button class="view-back" data-open-view="home" type="button">← voltar pro birdflash</button>
+                <span>our lore</span>
+            </div>
+
+            <header class="lore-cover">
+                <div class="lore-cover-meta">
+                    <span>birdflash comics</span>
+                    <span>edição de colecionadora</span>
+                </div>
+                <h2 class="lore-cover-title">our lore</h2>
+                <p class="lore-cover-deck">a história de duda + júlia, contada em quadrinhos. (baseada em fatos reais e
+                    em uma quantidade preocupante de prints.)</p>
+                <div class="lore-cover-tag" aria-hidden="true">29.03.2026 → <span data-lore-today>hoje</span></div>
+            </header>
+
+            <div class="lore-chapters" role="tablist" aria-label="capítulos de our lore" id="lore-chapters"></div>
+
+            <section class="lore-chapter" id="lore-chapter" aria-live="polite">
+                <header class="lore-chapter-head">
+                    <span id="lore-chapter-number">capítulo #1</span>
+                    <h3 id="lore-chapter-title">origem</h3>
+                    <p id="lore-chapter-deck"></p>
+                </header>
+
+                <div class="lore-strip-wrap">
+                    <div class="lore-strip" id="lore-strip" tabindex="0" aria-label="quadrinhos do capítulo"></div>
+                </div>
+
+                <div class="lore-strip-controls">
+                    <button class="lore-strip-arrow" id="lore-strip-prev" type="button"
+                        aria-label="quadrinho anterior">←</button>
+                    <span class="lore-strip-count" id="lore-strip-count">1 / 1</span>
+                    <button class="lore-strip-arrow" id="lore-strip-next" type="button"
+                        aria-label="próximo quadrinho">→</button>
+                </div>
+                <p class="lore-strip-hint">arrasta pro lado e toca num quadrinho pra ler a história ♡</p>
+            </section>
+
+            <section class="lore-index" aria-labelledby="lore-index-title">
+                <header>
+                    <span>arquivo birdflash</span>
+                    <h3 id="lore-index-title">índice de edições</h3>
+                    <p>todas as entries do diário, na ordem em que foram publicadas.</p>
+                </header>
+                <ol class="lore-index-list" id="lore-index-list"></ol>
+            </section>
+        </section>
+
         <footer class="clean-footer">
             <p>de: duda sunlaurs</p>
             <p>para: julia, minha potiguar 🤍</p>
         </footer>
     </main>
+
+    <div class="lore-modal" id="lore-modal" hidden>
+        <div class="lore-modal-backdrop" data-close-lore></div>
+        <article class="lore-page" role="dialog" aria-modal="true" aria-labelledby="lore-page-title">
+            <button class="lore-page-close" type="button" aria-label="fechar história" data-close-lore>×</button>
+            <span class="lore-page-fx" id="lore-page-fx" aria-hidden="true" hidden></span>
+            <span class="lore-page-date" id="lore-page-date"></span>
+            <h3 class="lore-page-title" id="lore-page-title"></h3>
+            <div class="lore-page-body" id="lore-page-body"></div>
+            <button class="lore-page-entry" id="lore-page-entry" type="button" hidden></button>
+            <nav class="lore-page-nav" aria-label="navegar entre histórias">
+                <button type="button" id="lore-page-prev">← anterior</button>
+                <span id="lore-page-count"></span>
+                <button type="button" id="lore-page-next">próxima →</button>
+            </nav>
+        </article>
+    </div>
 
     <div class="girlfriend-modal" id="girlfriend-modal" hidden>
         <div class="girlfriend-modal-backdrop" data-close-girlfriend-card></div>
@@ -8463,7 +8539,7 @@ O story viewer fica junto da entry; o JS o move para o body.
         </div>
     </div>
 
-    <script src="script.js?v=20261010-2"></script>
+    <script src="script.js?v=20261218-1"></script>
     <script src="birdflash_1010_corrigido.js?v=20261010-2" defer></script>
     <script type="module" src="firebase-codeds.js?v=1"></script>
 </body>

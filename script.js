@@ -7391,3 +7391,635 @@ document.addEventListener('DOMContentLoaded', () => {
         initDecember1712();
     }
 })();
+
+// =========================================================
+// OUR LORE - a nossa história em quadrinhos
+// Pra adicionar um capítulo novo, é só colocar mais um item em
+// LORE_CHAPTERS. `entry` é a data do header da diary entry ("18.06")
+// e vira um botão que abre a entry direto no diário.
+// =========================================================
+(function () {
+    const LORE_CHAPTERS = [
+        {
+            id: 'origem',
+            tab: '#1 origem',
+            number: 'capítulo #1 · 29.03 → 04.07',
+            title: 'origem',
+            deck: 'antes de ter nome, já tinha enredo.',
+            panels: [
+                {
+                    date: '29.03.2026',
+                    title: 'a cupido entra em cena',
+                    teaser: 'sua irmã fala de você pra mim pela primeira vez.',
+                    body: [
+                        'toda boa história tem uma coadjuvante muito comprometida. a nossa é a sua irmã.',
+                        'foi ela quem falou de você pra mim pela primeira vez. eu nem desconfiava, mas aquilo era a página um.'
+                    ]
+                },
+                {
+                    date: '05.04.2026',
+                    title: 'primeira dm',
+                    teaser: 'você chegou dizendo que queria amigar comigo.',
+                    fx: 'PLIM!',
+                    body: [
+                        'registro histórico: quem chegou primeiro foi você.',
+                        'mandou mensagem dizendo que queria amigar comigo. e olha onde a gente foi parar com essa amizade, hein.'
+                    ]
+                },
+                {
+                    date: '11.04 – 12.04',
+                    title: 'a metadinha de trio',
+                    teaser: 'a cupido seguia firme na campanha.',
+                    body: [
+                        'sua irmã voltou a falar de você comigo, naquela fase em que ela fazia propaganda de uma pra outra sem a menor vergonha.',
+                        'e no meio dessa campanha nasceu a história da metadinha de trio. a cupido trabalhava em turno dobrado.'
+                    ]
+                },
+                {
+                    date: 'abril → junho',
+                    title: 'a era dos flertes descarados',
+                    teaser: 'você virou minha #meta de vida.',
+                    body: [
+                        'oficialmente: amigas. extraoficialmente: você era a minha #meta de vida e eu não fazia questão nenhuma de disfarçar.',
+                        'foi a era dos flertes descarados (e, sejamos sinceras, dos primeiros ciúmes também).'
+                    ]
+                },
+                {
+                    date: '12.06.2026',
+                    title: 'origin story do birdflash',
+                    teaser: 'madrugada, álbum novo da olivia e um site.',
+                    entry: '12.06',
+                    body: [
+                        'madrugada do lançamento do álbum da olivia rodrigo. eu ouvi duas músicas e só conseguia pensar em você.',
+                        'uma pessoa normal teria mandado o link. eu abri o editor e fiz um site. primeiro commit do diário musical ♫'
+                    ]
+                },
+                {
+                    date: '14.06.2026',
+                    title: 'o wall-e de lego',
+                    teaser: 'você montou um wall-e de madrugada.',
+                    entry: '14.06',
+                    body: [
+                        'você passou a madrugada montando um wall-e de lego, e ele acabou virando uma das minhas primeiras declarações aqui.',
+                        'foi aí que escrever pra você começou a virar hábito.'
+                    ]
+                },
+                {
+                    date: '17.06 – 18.06',
+                    title: 'sem medo',
+                    teaser: 'de madrugada, eu falei.',
+                    entry: '18.06',
+                    fx: 'TUM TUM',
+                    body: [
+                        'de madrugada eu disse que era apaixonada por você.',
+                        'e prometi que não ia mais esconder o que sentia. promessa que eu cumpro até hoje, em voz alta.'
+                    ]
+                },
+                {
+                    date: '04.07.2026',
+                    title: 'eu te amo',
+                    teaser: 'com o "eu" e tudo.',
+                    entry: '04.07',
+                    fx: 'KA-BOOM ♡',
+                    body: [
+                        'eu disse que te queria muito. e você respondeu que me amava.',
+                        'o primeiro "eu te amo", com o "eu" na frente, do jeitinho que você exige até hoje.'
+                    ]
+                }
+            ]
+        },
+        {
+            id: 'pedido',
+            tab: '#2 o pedido',
+            number: 'capítulo #2 · 05.08.2026',
+            title: 'o pedido',
+            deck: 'ou: como eu virei a frouxa oficial de gotham.',
+            panels: [
+                {
+                    date: '05.08 · parte 1',
+                    title: 'a pergunta',
+                    teaser: '"por que a gente ainda não namora?"',
+                    body: [
+                        'você me perguntou por que a gente ainda não namorava.',
+                        'e eu expliquei que não sabia como fazer um pedido à altura do que você merecia.'
+                    ]
+                },
+                {
+                    date: '05.08 · parte 2',
+                    title: 'a resposta',
+                    teaser: 'você não precisava de pedido nenhum.',
+                    body: [
+                        'você disse que eu não precisava fazer nada além de ser sua namorada.',
+                        'que a gente ia aprender a lidar com tudo o que sentia juntas.'
+                    ]
+                },
+                {
+                    date: '05.08 · parte 3',
+                    title: 'o plot twist',
+                    teaser: 'quem pediu foi...',
+                    fx: 'POW! ♡',
+                    body: [
+                        'e aí quem fez o pedido foi você.',
+                        'desde esse dia, sou oficialmente sua namorada ♡'
+                    ]
+                },
+                {
+                    date: 'consequência histórica',
+                    title: 'a frouxa',
+                    teaser: 'um apelido que eu mereci.',
+                    body: [
+                        'por não ter tomado a iniciativa antes, ganhei o título de frouxa.',
+                        'não tenho defesa. só tenho uma namorada.'
+                    ]
+                }
+            ]
+        },
+        {
+            id: 'namoradas',
+            tab: '#3 namoradas',
+            number: 'capítulo #3 · 09.08 → hoje',
+            title: 'namoradas',
+            deck: 'a série regular. sem data pra acabar.',
+            panels: [
+                {
+                    date: '09.08.2026',
+                    title: 'nova etapa',
+                    teaser: 'o birdflash ganha uma fase nova.',
+                    entry: '09.08',
+                    body: [
+                        'o diário foi reformulado e o birdflash entrou numa fase nova.',
+                        'com direito a carteirinha oficial de namorada e um cantinho só pros nossos codeds.'
+                    ]
+                },
+                {
+                    date: '31.08.2026',
+                    title: 'august.save',
+                    teaser: 'salvando o nosso primeiro mês.',
+                    entry: '31.08',
+                    body: [
+                        'a retrospectiva do nosso primeiro mês como namoradas.',
+                        'arquivo salvo com sucesso. nenhum dado perdido.'
+                    ]
+                },
+                {
+                    date: '05.09.2026',
+                    title: 'one month of us',
+                    teaser: 'mês 01 completo ♡',
+                    entry: '05.09',
+                    body: [
+                        'um mês de namoro.',
+                        'e gotham ficou sabendo, claro.'
+                    ]
+                },
+                {
+                    date: '05.10.2026',
+                    title: 'dois meses',
+                    teaser: 'mês 02 completo ♡',
+                    body: [
+                        'dois meses sendo oficialmente sua.',
+                        'e cada vez mais certeza de que essa é a melhor série que eu já acompanhei.'
+                    ]
+                },
+                {
+                    date: '20.10.2026',
+                    title: 'birthday issue #026',
+                    teaser: 'a garota favorita de gotham faz 26.',
+                    entry: '20.10',
+                    fx: '26!',
+                    body: [
+                        'seu aniversário de 26 aninhos.',
+                        'ganhou uma edição especial inteirinha, porque você merece capa.'
+                    ]
+                },
+                {
+                    date: '21.10.2026',
+                    title: 'o dia seguinte',
+                    teaser: 'meu aniversário, um dia depois do seu.',
+                    body: [
+                        'meus 21, um dia depois dos seus 26.',
+                        'até no calendário a gente dá um jeito de ficar pertinho.'
+                    ]
+                },
+                {
+                    date: '31.10.2026',
+                    title: 'halloween em gotham',
+                    teaser: 'o especial mais assustador (fofo) do ano.',
+                    entry: '31.10',
+                    fx: 'BOO!',
+                    body: [
+                        'o especial de halloween do birdflash.',
+                        'a casa mal-assombrada menos assustadora do mundo, porque você estava nela.'
+                    ]
+                },
+                {
+                    date: '05.11.2026',
+                    title: 'três meses',
+                    teaser: 'mês 03 completo ♡',
+                    body: [
+                        'três meses.',
+                        'a essa altura, você já é meu assunto favorito em qualquer conversa.'
+                    ]
+                },
+                {
+                    date: '05.12.2026',
+                    title: 'quatro meses',
+                    teaser: 'mês 04 completo ♡',
+                    body: [
+                        'quatro meses de namoro.',
+                        'e eu continuo escolhendo você, todos os dias.'
+                    ]
+                },
+                {
+                    date: 'próxima edição',
+                    title: 'continua...',
+                    teaser: 'esse capítulo ainda está sendo escrito.',
+                    ending: true,
+                    body: [
+                        'esse capítulo não tem fim previsto.',
+                        'próxima edição: em produção. roteiro: nós duas ♡'
+                    ]
+                }
+            ]
+        },
+        {
+            id: 'extras',
+            tab: 'edições extras',
+            number: 'bônus · data: confidencial',
+            title: 'edições extras',
+            deck: 'histórias que não cabem num calendário, mas são canônicas.',
+            panels: [
+                {
+                    date: 'arquivo sem data',
+                    title: 'os primeiros ciúmes',
+                    teaser: 'antes mesmo de namorar.',
+                    body: [
+                        'a gente nem namorava ainda e os ciúmes já davam as caras.',
+                        'sinal claro de que aquilo não era só amizade.'
+                    ]
+                },
+                {
+                    date: 'arquivo sem data',
+                    title: 'a nossa playlist',
+                    teaser: 'trilha sonora oficial.',
+                    body: [
+                        'o dia em que a gente criou a nossa playlist.',
+                        'toda história boa precisa de trilha sonora, e a nossa tem uma só nossa.'
+                    ]
+                },
+                {
+                    date: 'arquivo sem data',
+                    title: '"te amo" ≠ "eu te amo"',
+                    teaser: 'o "eu" é obrigatório.',
+                    fx: 'EU!',
+                    body: [
+                        'sempre que eu falava "te amo", você implicava.',
+                        'então fica registrado aqui, com todas as letras: eu te amo.'
+                    ]
+                },
+                {
+                    date: 'arquivo sem data',
+                    title: 'player 1, player 2',
+                    teaser: 'plato, roblox e fortnite.',
+                    body: [
+                        'as incontáveis tentativas de jogar plato, roblox e fortnite juntas.',
+                        'a gente pode não ser as melhores jogadoras, mas é o melhor time.'
+                    ]
+                },
+                {
+                    date: 'arquivo sem data',
+                    title: 'o dia na faculdade',
+                    teaser: 'você ficou comigo.',
+                    body: [
+                        'o dia em que eu chorei na faculdade.',
+                        'e você ficou do meu lado o tempo todo, mesmo de longe.'
+                    ]
+                },
+                {
+                    date: 'arquivo sem data',
+                    title: 'a entrevista',
+                    teaser: 'dessa vez quem cuidou fui eu.',
+                    body: [
+                        'o dia em que você ficou ansiosa por causa de uma entrevista.',
+                        'e eu fiquei ali pra te acolher, do jeito que você sempre faz comigo.'
+                    ]
+                },
+                {
+                    date: 'arquivo sem data',
+                    title: 'crise diplomática',
+                    teaser: 'o incidente do twitter.',
+                    body: [
+                        'a pequena crise diplomática no twitter envolvendo a gente.',
+                        'resolvida com sucesso. as relações exteriores seguem ótimas.'
+                    ]
+                },
+                {
+                    date: 'arquivo sem data',
+                    title: 'hala madrid',
+                    teaser: 'um compromisso sério.',
+                    body: [
+                        'o meu compromisso de te avisar sobre os jogos do real madrid.',
+                        'cumprido com a seriedade que o assunto exige.'
+                    ]
+                },
+                {
+                    date: 'arquivo sem data',
+                    title: 'dinossauros, batman e buffy',
+                    teaser: 'os seus assuntos favoritos.',
+                    body: [
+                        'as conversas sobre dinossauros, batman, buffy e tudo o que você ama.',
+                        'eu amo ouvir você falando das coisas que você ama.'
+                    ]
+                }
+            ]
+        }
+    ];
+
+    const PANEL_TONES = ['blue', 'cream', 'pink', 'light', 'rose', 'gold'];
+
+    function initOurLore() {
+        const view = document.getElementById('lore-view');
+        if (!view) return;
+
+        const tabs = document.getElementById('lore-chapters');
+        const strip = document.getElementById('lore-strip');
+        const chapterNumber = document.getElementById('lore-chapter-number');
+        const chapterTitle = document.getElementById('lore-chapter-title');
+        const chapterDeck = document.getElementById('lore-chapter-deck');
+        const countLabel = document.getElementById('lore-strip-count');
+        const prevArrow = document.getElementById('lore-strip-prev');
+        const nextArrow = document.getElementById('lore-strip-next');
+        const indexList = document.getElementById('lore-index-list');
+        const todayLabel = view.querySelector('[data-lore-today]');
+
+        const modal = document.getElementById('lore-modal');
+        const pageFx = document.getElementById('lore-page-fx');
+        const pageDate = document.getElementById('lore-page-date');
+        const pageTitle = document.getElementById('lore-page-title');
+        const pageBody = document.getElementById('lore-page-body');
+        const pageEntry = document.getElementById('lore-page-entry');
+        const pagePrev = document.getElementById('lore-page-prev');
+        const pageNext = document.getElementById('lore-page-next');
+        const pageCount = document.getElementById('lore-page-count');
+
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        let currentChapter = 0;
+        let currentPanel = 0;
+        let lastFocus = null;
+
+        if (todayLabel) {
+            const now = new Date();
+            todayLabel.textContent = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
+        }
+
+        function findDiaryEntry(date) {
+            return [...document.querySelectorAll('#diary-view .diary-entry')].find(entry => {
+                const label = entry.querySelector('.accordion-header span');
+                return label?.textContent.trim().startsWith(date);
+            });
+        }
+
+        function openDiaryEntry(date) {
+            const entry = findDiaryEntry(date);
+            if (!entry) return;
+            const month = entry.closest('.month-section');
+
+            closePage();
+            document.querySelectorAll('.app-view').forEach(appView => {
+                appView.classList.toggle('active', appView.dataset.view === 'diary');
+            });
+            document.body.dataset.birdflashView = 'diary';
+
+            document.querySelectorAll('.month-section').forEach(section => {
+                const showing = section === month;
+                section.classList.toggle('active', showing);
+                section.querySelector(':scope > .month-header')?.setAttribute('aria-expanded', String(showing));
+            });
+            entry.classList.add('active');
+            entry.querySelector('.accordion-header')?.setAttribute('aria-expanded', 'true');
+
+            window.setTimeout(() => {
+                entry.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            }, 110);
+        }
+
+        function buildPanel(panel, index) {
+            const button = document.createElement('button');
+            const tone = panel.ending ? 'ending' : PANEL_TONES[index % PANEL_TONES.length];
+            button.type = 'button';
+            button.className = `lore-panel lore-panel-${tone}`;
+            button.dataset.loreIndex = String(index);
+            button.setAttribute('aria-label', `${panel.date}: ${panel.title}. abrir história`);
+
+            const number = document.createElement('span');
+            number.className = 'lore-panel-number';
+            number.textContent = `#${String(index + 1).padStart(2, '0')}`;
+
+            const date = document.createElement('span');
+            date.className = 'lore-panel-date';
+            date.textContent = panel.date;
+
+            const title = document.createElement('strong');
+            title.className = 'lore-panel-title';
+            title.textContent = panel.title;
+
+            const teaser = document.createElement('span');
+            teaser.className = 'lore-panel-bubble';
+            teaser.textContent = panel.teaser;
+
+            const footer = document.createElement('span');
+            footer.className = 'lore-panel-footer';
+            footer.textContent = panel.entry ? `ler história · entry ${panel.entry} ♫` : 'ler história ♡';
+
+            button.append(number, date, title, teaser, footer);
+
+            if (panel.fx) {
+                const fx = document.createElement('span');
+                fx.className = 'lore-panel-fx';
+                fx.setAttribute('aria-hidden', 'true');
+                fx.textContent = panel.fx;
+                button.appendChild(fx);
+            }
+
+            button.addEventListener('click', () => openPage(index));
+            return button;
+        }
+
+        function renderChapter(chapterIndex) {
+            const chapter = LORE_CHAPTERS[chapterIndex];
+            if (!chapter) return;
+            currentChapter = chapterIndex;
+
+            tabs.querySelectorAll('.lore-chapter-tab').forEach((tab, index) => {
+                const active = index === chapterIndex;
+                tab.classList.toggle('active', active);
+                tab.setAttribute('aria-selected', String(active));
+            });
+
+            chapterNumber.textContent = chapter.number;
+            chapterTitle.textContent = chapter.title;
+            chapterDeck.textContent = chapter.deck;
+
+            strip.replaceChildren(...chapter.panels.map(buildPanel));
+            strip.scrollLeft = 0;
+            strip.classList.remove('is-entering');
+            void strip.offsetWidth;
+            strip.classList.add('is-entering');
+            updateCount();
+        }
+
+        function visiblePanelIndex() {
+            const panels = [...strip.children];
+            const left = strip.getBoundingClientRect().left;
+            let best = 0;
+            let bestDistance = Infinity;
+            panels.forEach((panel, index) => {
+                const distance = Math.abs(panel.getBoundingClientRect().left - left);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = index;
+                }
+            });
+            return best;
+        }
+
+        function updateCount() {
+            const total = strip.children.length;
+            const index = visiblePanelIndex();
+            countLabel.textContent = `${index + 1} / ${total}`;
+            prevArrow.disabled = strip.scrollLeft <= 2;
+            nextArrow.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+        }
+
+        function scrollToPanel(index) {
+            const panel = strip.children[index];
+            if (!panel) return;
+            strip.scrollTo({
+                left: panel.offsetLeft - strip.offsetLeft,
+                behavior: reduceMotion ? 'auto' : 'smooth'
+            });
+        }
+
+        function openPage(index) {
+            const chapter = LORE_CHAPTERS[currentChapter];
+            const panel = chapter?.panels[index];
+            if (!panel || !modal) return;
+            currentPanel = index;
+
+            if (modal.hidden) lastFocus = document.activeElement;
+
+            pageDate.textContent = `${chapter.title} · ${panel.date}`;
+            pageTitle.textContent = panel.title;
+            pageBody.replaceChildren(...panel.body.map(text => {
+                const paragraph = document.createElement('p');
+                paragraph.textContent = text;
+                return paragraph;
+            }));
+
+            pageFx.hidden = !panel.fx;
+            pageFx.textContent = panel.fx || '';
+
+            const hasEntry = Boolean(panel.entry && findDiaryEntry(panel.entry));
+            pageEntry.hidden = !hasEntry;
+            if (hasEntry) {
+                pageEntry.textContent = `abrir a entry de ${panel.entry} no diário ↗`;
+                pageEntry.dataset.entry = panel.entry;
+            }
+
+            pageCount.textContent = `${index + 1} / ${chapter.panels.length}`;
+            pagePrev.disabled = index === 0;
+            pageNext.disabled = index === chapter.panels.length - 1;
+
+            modal.hidden = false;
+            modal.querySelector('.lore-page')?.classList.remove('is-turning');
+            void modal.offsetWidth;
+            modal.querySelector('.lore-page')?.classList.add('is-turning');
+            document.body.classList.add('modal-open');
+            modal.querySelector('.lore-page-close')?.focus({ preventScroll: true });
+            scrollToPanel(index);
+        }
+
+        function closePage() {
+            if (!modal || modal.hidden) return;
+            modal.hidden = true;
+            document.body.classList.remove('modal-open');
+            lastFocus?.focus?.({ preventScroll: true });
+        }
+
+        LORE_CHAPTERS.forEach((chapter, index) => {
+            const tab = document.createElement('button');
+            tab.type = 'button';
+            tab.className = 'lore-chapter-tab';
+            tab.setAttribute('role', 'tab');
+            tab.textContent = chapter.tab;
+            tab.addEventListener('click', () => renderChapter(index));
+            tabs.appendChild(tab);
+        });
+
+        prevArrow.addEventListener('click', () => scrollToPanel(Math.max(0, visiblePanelIndex() - 1)));
+        nextArrow.addEventListener('click', () => scrollToPanel(Math.min(strip.children.length - 1, visiblePanelIndex() + 1)));
+
+        let scrollFrame = null;
+        strip.addEventListener('scroll', () => {
+            if (scrollFrame) return;
+            scrollFrame = requestAnimationFrame(() => {
+                scrollFrame = null;
+                updateCount();
+            });
+        }, { passive: true });
+
+        strip.addEventListener('keydown', event => {
+            if (event.target !== strip) return;
+            if (event.key === 'ArrowRight') nextArrow.click();
+            if (event.key === 'ArrowLeft') prevArrow.click();
+        });
+
+        modal?.querySelectorAll('[data-close-lore]').forEach(button => button.addEventListener('click', closePage));
+        pagePrev?.addEventListener('click', () => openPage(currentPanel - 1));
+        pageNext?.addEventListener('click', () => openPage(currentPanel + 1));
+        pageEntry?.addEventListener('click', () => openDiaryEntry(pageEntry.dataset.entry));
+
+        document.addEventListener('keydown', event => {
+            if (!modal || modal.hidden) return;
+            if (event.key === 'Escape') closePage();
+            if (event.key === 'ArrowRight' && !pageNext.disabled) openPage(currentPanel + 1);
+            if (event.key === 'ArrowLeft' && !pagePrev.disabled) openPage(currentPanel - 1);
+        });
+
+        // Índice automático: toda entry nova do diário aparece aqui sozinha.
+        if (indexList) {
+            const entries = [...document.querySelectorAll('#diary-view .diary-entry')];
+            indexList.replaceChildren(...entries.map(entry => {
+                const label = entry.querySelector('.accordion-header span')?.textContent.trim() || '';
+                const date = label.slice(0, 5);
+                const heading = entry.querySelector('.accordion-inner h2, .accordion-inner h3');
+                const item = document.createElement('li');
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'lore-index-item';
+
+                const dateSpan = document.createElement('span');
+                dateSpan.textContent = date;
+                const titleSpan = document.createElement('strong');
+                titleSpan.textContent = heading?.textContent.replace(/\s+/g, ' ').trim() || label;
+
+                button.append(dateSpan, titleSpan);
+                button.addEventListener('click', () => openDiaryEntry(date));
+                item.appendChild(button);
+                return item;
+            }));
+        }
+
+        renderChapter(0);
+        window.addEventListener('resize', updateCount, { passive: true });
+        // A view começa escondida, então recalcula o contador quando ela abre.
+        new MutationObserver(() => {
+            if (view.classList.contains('active')) requestAnimationFrame(updateCount);
+        }).observe(view, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initOurLore, { once: true });
+    } else {
+        initOurLore();
+    }
+})();
