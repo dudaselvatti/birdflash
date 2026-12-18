@@ -17036,3 +17036,15 @@ body.voz-1712-modal-open {
         transform: scaleX(1);
     }
 }
+
+.voz-letter-1712 p.voz-letter-feature-1712 {
+    margin-block: 22px;
+    color: #e7c5e1;
+    font-size: 1.12rem;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+.voz-letter-1712 p.voz-letter-feature-1712:last-child {
+    margin-bottom: 0;
+}
