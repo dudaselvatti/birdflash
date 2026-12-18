@@ -18283,3 +18283,21 @@ body.voz-1712-modal-open {
     border: 0;
     border-radius: 12px;
 }
+
+.rooftops-fragment-1812 {
+    margin: -6px 0 16px;
+    padding: 6px 10px;
+    border: 1px dashed rgba(255, 226, 122, .35);
+    border-radius: 8px;
+    color: #ffe27a;
+    font-family: "Courier New", monospace;
+    font-size: .7rem;
+    letter-spacing: .5px;
+}
+
+.rooftops-answer-label-1812 {
+    margin-bottom: 4px;
+    color: #8a90a2;
+    font-size: .72rem;
+    font-style: italic;
+}

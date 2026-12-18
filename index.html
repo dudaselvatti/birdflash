@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>thinking about you...</title>
-    <link href="style.css?v=20261218-2" rel="stylesheet" />
+    <link href="style.css?v=20261218-3" rel="stylesheet" />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./favicon.png" />
 
@@ -8175,11 +8175,12 @@ O story viewer fica junto da entry; o JS o move para o body.
                                             <header class="clean-header rooftops-intro-1812">
                                                 <h2>rooftops.</h2>
                                                 <p class="personal-message compact-text">
-                                                    oiii, minha nightwing &lt;3. gotham tá um caos hoje e a patrulha
-                                                    noturna precisa da melhor acrobata da cidade. tem seis bat-sinais
-                                                    acesos nos telhados, e cada um guarda um pedacinho da nossa
-                                                    história. ah, e dizem que tem uma ameaça antiga rondando por aí.
-                                                    parece que começou no twitter.
+                                                    oiii, minha nightwing &lt;3. tem alguma coisa estranha acontecendo
+                                                    em gotham: umas sombras andando pelos telhados e sussurrando coisas
+                                                    que não são verdade. a polícia não tem pistas e o batman tá de
+                                                    folga. então sobrou pra melhor detetive (e acrobata) da cidade:
+                                                    segue os bat-sinais, junta as pistas e descobre quem tá por trás
+                                                    disso.
                                                 </p>
                                             </header>
 
@@ -8188,7 +8189,7 @@ O story viewer fica junto da entry; o JS o move para o body.
                                                 <div class="rooftops-console-1812">
                                                     <div class="rooftops-console-head-1812">
                                                         <div>
-                                                            <span>BIRDFLASH // GOTHAM NIGHT PATROL</span>
+                                                            <span>BIRDFLASH // GOTHAM CASE FILE</span>
                                                             <strong id="rooftops-title-1812">NIGHTWING: ROOFTOPS</strong>
                                                         </div>
                                                         <div class="rooftops-console-status-1812">
@@ -8198,13 +8199,13 @@ O story viewer fica junto da entry; o JS o move para o body.
                                                     </div>
 
                                                     <ol class="rooftops-tracker-1812" id="rooftops-tracker-1812"
-                                                        aria-label="missões da patrulha">
-                                                        <li><button type="button" data-rooftops-mission="0" aria-label="missão 1: ainda não encontrada" disabled>1</button></li>
-                                                        <li><button type="button" data-rooftops-mission="1" aria-label="missão 2: ainda não encontrada" disabled>2</button></li>
-                                                        <li><button type="button" data-rooftops-mission="2" aria-label="missão 3: ainda não encontrada" disabled>3</button></li>
-                                                        <li><button type="button" data-rooftops-mission="3" aria-label="missão 4: ainda não encontrada" disabled>4</button></li>
-                                                        <li><button type="button" data-rooftops-mission="4" aria-label="missão 5: ainda não encontrada" disabled>5</button></li>
-                                                        <li><button type="button" data-rooftops-mission="5" aria-label="missão 6: ainda não encontrada" disabled>6</button></li>
+                                                        aria-label="pistas do caso">
+                                                        <li><button type="button" data-rooftops-mission="0" aria-label="pista 1: ainda não encontrada" disabled>1</button></li>
+                                                        <li><button type="button" data-rooftops-mission="1" aria-label="pista 2: ainda não encontrada" disabled>2</button></li>
+                                                        <li><button type="button" data-rooftops-mission="2" aria-label="pista 3: ainda não encontrada" disabled>3</button></li>
+                                                        <li><button type="button" data-rooftops-mission="3" aria-label="pista 4: ainda não encontrada" disabled>4</button></li>
+                                                        <li><button type="button" data-rooftops-mission="4" aria-label="pista 5: ainda não encontrada" disabled>5</button></li>
+                                                        <li><button type="button" data-rooftops-mission="5" aria-label="pista 6: ainda não encontrada" disabled>6</button></li>
                                                         <li class="is-boss"><span data-rooftops-boss aria-label="chefão final">!</span></li>
                                                     </ol>
 
@@ -8215,7 +8216,7 @@ O story viewer fica junto da entry; o JS o move para o body.
 
                                                         <div class="rooftops-hud-1812" aria-hidden="true">
                                                             <span class="rooftops-hud-pill-1812">
-                                                                <small>missões</small>
+                                                                <small>pistas</small>
                                                                 <strong id="rooftops-missions-1812">0/6</strong>
                                                             </span>
                                                             <span class="rooftops-hud-pill-1812 rooftops-combo-1812"
@@ -8227,14 +8228,14 @@ O story viewer fica junto da entry; o JS o move para o body.
 
                                                         <!-- INÍCIO -->
                                                         <div class="rooftops-overlay-1812" id="rooftops-start-1812">
-                                                            <span class="rooftops-kicker-1812">PATRULHA NOTURNA ·
+                                                            <span class="rooftops-kicker-1812">CASO ABERTO ·
                                                                 GOTHAM</span>
-                                                            <strong>a cidade precisa de você ♡</strong>
+                                                            <strong>quem tá espalhando as sombras?</strong>
                                                             <p><b>segura o dedo</b> na tela pra carregar o pulo e
                                                                 <b>solta</b> pra saltar. cair bem no centro do telhado
-                                                                vale combo.</p>
+                                                                vale combo. cada bat-sinal esconde uma pista.</p>
                                                             <button class="rooftops-btn-1812" id="rooftops-start-btn-1812"
-                                                                type="button">começar patrulha</button>
+                                                                type="button">começar investigação</button>
                                                         </div>
 
                                                         <!-- MISSÃO -->
@@ -8248,9 +8249,10 @@ O story viewer fica junto da entry; o JS o move para o body.
                                                                 id="rooftops-mission-date-1812"></small>
                                                             <strong id="rooftops-mission-title-1812"></strong>
                                                             <p id="rooftops-mission-copy-1812"></p>
+                                                            <small class="rooftops-fragment-1812"
+                                                                id="rooftops-fragment-1812"></small>
                                                             <button class="rooftops-btn-1812"
-                                                                id="rooftops-mission-btn-1812" type="button">continuar
-                                                                patrulha</button>
+                                                                id="rooftops-mission-btn-1812" type="button">continuar investigação</button>
                                                         </div>
 
                                                         <!-- CHEFÃO -->
@@ -8259,16 +8261,16 @@ O story viewer fica junto da entry; o JS o move para o body.
                                                             aria-labelledby="rooftops-boss-title-1812" hidden>
                                                             <span class="rooftops-kicker-1812 is-alert">⚠ ALERTA
                                                                 MÁXIMO</span>
-                                                            <strong id="rooftops-boss-title-1812">a crise diplomática
-                                                                do twitter</strong>
-                                                            <p>um incidente antigo voltou pra assombrar as relações
-                                                                exteriores entre guarulhos e mossoró. arma disponível:
-                                                                <b>declarações</b>.</p>
-                                                            <p class="rooftops-hint-1812">pula os tweets. cada desvio
-                                                                dispara uma declaração ♡</p>
+                                                            <strong id="rooftops-boss-title-1812">as sombras de gotham</strong>
+                                                            <p>ciúmes, insegurança, o overthinking das 3h, a saudade...
+                                                                e até aquela crise diplomática do twitter. todas juntas
+                                                                num vilão só. arma disponível: <b>as cartas que tu
+                                                                juntou</b>.</p>
+                                                            <p class="rooftops-hint-1812">pula as sombras. cada desvio
+                                                                devolve uma resposta ♡</p>
                                                             <button class="rooftops-btn-1812"
-                                                                id="rooftops-boss-btn-1812" type="button">enfrentar a
-                                                                crise</button>
+                                                                id="rooftops-boss-btn-1812" type="button">enfrentar as
+                                                                sombras</button>
                                                         </div>
 
                                                         <!-- VITÓRIA -->
@@ -8276,13 +8278,16 @@ O story viewer fica junto da entry; o JS o move para o body.
                                                             id="rooftops-victory-1812" hidden>
                                                             <span class="rooftops-victory-mark-1812"
                                                                 aria-hidden="true">♡</span>
-                                                            <span class="rooftops-kicker-1812">MISSÃO CUMPRIDA</span>
-                                                            <strong>relações exteriores: ótimas</strong>
-                                                            <p id="rooftops-victory-copy-1812">gotham tá segura. e o
-                                                                meu coração também.</p>
+                                                            <span class="rooftops-kicker-1812">CASO RESOLVIDO</span>
+                                                            <small class="rooftops-answer-label-1812">a solução
+                                                                era</small>
+                                                            <strong>a gente se ama muito ♡</strong>
+                                                            <p id="rooftops-victory-copy-1812">era isso o tempo todo.
+                                                                sombra nenhuma aguenta duas pessoas que se amam desse
+                                                                jeito.</p>
                                                             <button class="rooftops-btn-1812"
                                                                 id="rooftops-report-btn-1812" type="button">ler o
-                                                                relatório final</button>
+                                                                relatório do caso</button>
                                                         </div>
                                                     </div>
 
@@ -8294,59 +8299,52 @@ O story viewer fica junto da entry; o JS o move para o body.
 
                                                 <article class="rooftops-letter-1812" id="rooftops-letter-1812" hidden>
                                                     <div class="rooftops-letter-meta-1812">
-                                                        <span>RELATÓRIO FINAL DA PATRULHA</span>
-                                                        <span>CLASSIFICADO ♡</span>
+                                                        <span>RELATÓRIO DO CASO · ARQUIVADO</span>
+                                                        <span>SOLUÇÃO: NÓS ♡</span>
                                                     </div>
                                                     <div class="rooftops-letter-body-1812">
-                                                        <h3>pra minha heroína favorita de gotham.</h3>
+                                                        <h3>o caso das sombras de gotham.</h3>
 
-                                                        <p>oiii, minha nightwing &lt;3</p>
+                                                        <p>oiii, minha detetive favorita &lt;3</p>
 
-                                                        <p>se tu chegou até aqui, é porque atravessou gotham inteirinha
-                                                            pulando de telhado em telhado, acendeu cada bat-sinal e
-                                                            ainda resolveu uma crise diplomática no caminho. eu nunca
-                                                            duvidei. sinceramente, tu faz isso comigo todo dia, só que
-                                                            sem bastão e sem uniforme.</p>
+                                                        <p>caso tu esteja se perguntando: sim, as sombras eram reais.
+                                                            só que não eram vilões de quadrinho. eram as coisas que
+                                                            todo casal enfrenta em algum momento. os meus ciúmes (sim,
+                                                            eu admito KKKKKKK). a insegurança que aparece do nada numa
+                                                            terça-feira qualquer. o overthinking das três da manhã. a
+                                                            saudade que aperta quando o mapa resolve lembrar que a
+                                                            gente mora longe. e, claro, a crise diplomática do twitter,
+                                                            que entrou pros arquivos oficiais de gotham.</p>
 
-                                                        <p>porque é isso que tu é pra mim: a pessoa que pula a
-                                                            distância. que olha pros quilômetros entre guarulhos e
-                                                            mossoró e trata como se fosse só mais um prédio do lado. que
-                                                            chega primeiro (registro histórico, sempre), que pede quando
-                                                            eu travo, que me segura quando eu caio e que ainda faz tudo
-                                                            isso parecer fácil.</p>
+                                                        <p>o mais engraçado é que nenhuma delas foi vencida na força.
+                                                            foi na conversa. na paciência. numa de nós dizendo "ei, tô
+                                                            aqui" na hora certa. toda vez que uma sombra apareceu, a
+                                                            gente sentou, falou e saiu do outro lado mais perto do que
+                                                            entrou.</p>
 
-                                                        <p>cada missão desse jogo é uma coisa que eu guardo com muito
-                                                            carinho. a dm que tu mandou querendo amigar. a madrugada em
-                                                            que eu finalmente falei. o teu "eu te amo", com o eu na
-                                                            frente. o pedido que, no fim, foi tu que fez. os dias
-                                                            difíceis em que uma ficou do lado da outra, mesmo de longe.
-                                                            e o teu @ na minha bio, que eu olho toda vez e fico
-                                                            boba.</p>
+                                                        <p>então o mistério tinha uma solução meio boba, no fim das
+                                                            contas: a gente se ama muito. muito mesmo. o suficiente pra
+                                                            que insegurança nenhuma ache onde se esconder por muito
+                                                            tempo.</p>
 
-                                                        <p>e a crise do twitter? a gente resolveu do jeito que resolve
-                                                            tudo: conversando, com carinho e com muita declaração. não
-                                                            existe ameaça em gotham que aguente nós duas juntas.</p>
+                                                        <p>e eu queria que tu guardasse as cartas que juntou pelo
+                                                            caminho. elas não são só parte de um joguinho. são coisas
+                                                            que eu penso de verdade e que eu quero que tu lembre nos
+                                                            dias em que alguma sombra tentar te convencer do contrário:
+                                                            tu é suficiente, tu é amada e o teu lugar do meu lado não
+                                                            sai de lá.</p>
 
-                                                        <p>eu quero ser a tua parceira em todas as patrulhas. nas
-                                                            noites tranquilas e nas noites em que gotham pega fogo.
-                                                            quero ser a corda que te puxa de volta quando tu escorrega,
-                                                            e quero que tu seja sempre o telhado onde eu pouso. quero
-                                                            continuar aprendendo a te amar do jeitinho que tu merece:
-                                                            com atenção, com cuidado, com paciência e em voz alta.</p>
+                                                        <p>prometo trabalhar nos meus ciúmes (um pouquinho). prometo
+                                                            te contar quando a insegurança bater, em vez de guardar só
+                                                            pra mim. e prometo que, sempre que gotham escurecer, eu vou
+                                                            estar no telhado do lado, acendendo um sinal pra tu saber
+                                                            pra onde voltar.</p>
 
-                                                        <p>tu é a minha heroína favorita. não porque salva a cidade,
-                                                            mas porque me salva um pouquinho todo dia, só por existir e
-                                                            por me escolher.</p>
+                                                        <p class="rooftops-letter-final-1812">caso encerrado.<br />culpadas:
+                                                            nós duas, por se amar demais. ♡</p>
 
-                                                        <p>então fica aqui registrado no relatório oficial da
-                                                            patrulha: missão cumprida. gotham segura. e o meu coração,
-                                                            como sempre, contigo.</p>
-
-                                                        <p class="rooftops-letter-final-1812">quero sempre estar
-                                                            contigo. &lt;3<br />fica pra sempre, bebê.</p>
-
-                                                        <p class="rooftops-letter-sign-1812">duda, teu flash. pra
-                                                            sempre ⚡</p>
+                                                        <p class="rooftops-letter-sign-1812">duda, tua dupla de
+                                                            investigação ⚡</p>
                                                     </div>
                                                     <div class="rooftops-song-1812">
                                                         <iframe
@@ -8359,7 +8357,7 @@ O story viewer fica junto da entry; o JS o move para o body.
                                                     <p class="rooftops-letter-stats-1812"
                                                         id="rooftops-letter-stats-1812"></p>
                                                     <button class="rooftops-replay-1812" id="rooftops-replay-1812"
-                                                        type="button">patrulhar de novo ↺</button>
+                                                        type="button">investigar de novo ↺</button>
                                                 </article>
 
                                                 <p class="sr-only" id="rooftops-live-1812" aria-live="polite"></p>
@@ -8742,7 +8740,7 @@ O story viewer fica junto da entry; o JS o move para o body.
         </div>
     </div>
 
-    <script src="script.js?v=20261218-2"></script>
+    <script src="script.js?v=20261218-3"></script>
     <script src="birdflash_1010_corrigido.js?v=20261010-2" defer></script>
     <script type="module" src="firebase-codeds.js?v=1"></script>
 </body>
