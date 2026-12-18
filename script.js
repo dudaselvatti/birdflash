@@ -8027,49 +8027,59 @@ document.addEventListener('DOMContentLoaded', () => {
 // =========================================================
 // BIRDFLASH · 18.12.2026 — NIGHTWING: ROOFTOPS
 // Plataforma de um toque: segura pra carregar, solta pra pular.
-// Bat-sinais = missões com memórias. Chefão: a crise diplomática
-// do twitter, derrotada com declarações.
+// Bat-sinais = pistas de um mistério (cartas de afirmação). Chefão: as
+// sombras de gotham (ciúmes, insegurança... e a crise diplomática).
 // Bloco isolado, depois do fechamento do DOMContentLoaded existente.
 // =========================================================
 (() => {
+    // Cada bat-sinal guarda uma pista do caso: uma carta de afirmação
+    // e um pedacinho da solução final.
     const MISSIONS = [
         {
-            date: '05.04.2026',
-            title: 'primeiro contato',
-            copy: 'registro histórico: quem chegou primeiro foi tu. uma dm dizendo que queria amigar comigo. a melhor operação de infiltração que gotham já viu.'
+            word: 'a',
+            title: 'tu é suficiente.',
+            copy: 'do jeitinho que tu é, no dia bom e no dia bagunçado. eu não tô esperando uma versão melhorada de ti. eu já amo essa.'
         },
         {
-            date: '18.06.2026',
-            title: 'sem medo',
-            copy: 'de madrugada, eu disse que era apaixonada por ti. e prometi que não ia mais esconder o que sentia. promessa cumprida até hoje, em voz alta.'
+            word: 'gente',
+            title: 'teu lugar tá guardado.',
+            copy: 'não tem fila, não tem concorrência, não tem vaga aberta. o lugar do meu lado tem o teu nome e não sai.'
         },
         {
-            date: '04.07.2026',
-            title: 'eu te amo',
-            copy: 'eu disse que te queria muito. e tu respondeu que me amava. o primeiro "eu te amo", com o "eu" na frente, do jeitinho que tu exige até hoje.'
+            word: 'se',
+            title: 'tu pode sentir.',
+            copy: 'ciúme, medo, saudade, birra. pode trazer tudo. nada do que tu sente me assusta ou me afasta. a gente conversa e resolve.'
         },
         {
-            date: '05.08.2026',
-            title: 'o pedido',
-            copy: 'eu não sabia fazer um pedido à altura do que tu merecia. aí tu foi lá e pediu. desde então: oficialmente tua namorada (e oficialmente a frouxa de gotham).'
+            word: 'ama',
+            title: 'a distância é só geografia.',
+            copy: 'guarulhos e mossoró ficam longe no mapa. no resto, tu tá aqui comigo o tempo todo.'
         },
         {
-            date: 'arquivo sem data',
-            title: 'time de resgate',
-            copy: 'o dia em que eu chorei na faculdade e tu ficou comigo o tempo todo. o dia da entrevista, em que quem cuidou fui eu. nenhuma de nós patrulha sozinha.'
+            word: 'muito',
+            title: 'eu fico.',
+            copy: 'nos dias leves e nos dias pesados. quando tu tá fácil e quando tu tá difícil. eu não tô de passagem.'
         },
         {
-            date: '17.12.2026',
-            title: 'em voz alta',
-            copy: 'o teu @ na minha bio. o meu na tua, sem eu pedir. pra quem chegar saber que essa cidade tem dona. e que eu tenho a minha.'
+            word: '♡',
+            title: 'tu é amada.',
+            copy: 'não por merecimento, não por esforço, não porque acertou alguma coisa. só porque é tu. e isso não muda.'
         }
     ];
 
-    const TWEETS_SMALL = ['indireta', 'print', 'like suspeito', 'ratio', 'visto 23:47', '???', 'hmm'];
-    const TWEETS_BIG = ['thread 1/47', 'print fora de contexto'];
-    const DECLARATIONS = [
-        'eu te amo (com o eu)', 'tu é minha', 'minha shaw', 'fica pra sempre',
-        'melhor time', 'em voz alta ♡', 'minha nightwing', 'eu escolho tu'
+    // As sombras e a resposta que cada desvio devolve.
+    const SHADOWS_SMALL = [
+        ['ciúmes', 'eu sou só tua'],
+        ['insegurança', 'eu te escolho todo dia'],
+        ['e se ela cansar?', 'nunca de ti'],
+        ['saudade', 'já já a gente se vê'],
+        ['overthinking 3h', 'dorme, tá tudo bem'],
+        ['visualizou...', 'tava só ocupada ♡'],
+        ['distância', 'é só geografia']
+    ];
+    const SHADOWS_BIG = [
+        ['crise diplomática do twitter', 'resolvida. relações ótimas'],
+        ['medo de perder', 'tu não vai me perder']
     ];
     const RESCUE_LINES = [
         'a corda segurou. ela sempre volta ♡',
@@ -8077,7 +8087,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'gotham tá escorregadia hoje.',
         'tá tudo bem, eu te seguro.'
     ];
-    const HIT_LINES = ['não leva pro pessoal ♡', 'ignora, é só o twitter', 'respira e pula de novo'];
+    const HIT_LINES = ['respira. não é verdade ♡', 'ignora essa sombra', 'tá tudo bem, pula de novo'];
     const PERFECT_LINES = ['PERFEITO!', 'NA MOSCA!', 'QUE ACROBATA!', 'IMPECÁVEL!'];
 
     const W = 360;
@@ -8111,6 +8121,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const missionOverlay = document.getElementById('rooftops-mission-1812');
         const missionKicker = document.getElementById('rooftops-mission-kicker-1812');
         const missionDate = document.getElementById('rooftops-mission-date-1812');
+        const missionFragment = document.getElementById('rooftops-fragment-1812');
         const missionTitle = document.getElementById('rooftops-mission-title-1812');
         const missionCopy = document.getElementById('rooftops-mission-copy-1812');
         const missionButton = document.getElementById('rooftops-mission-btn-1812');
@@ -8232,7 +8243,7 @@ document.addEventListener('DOMContentLoaded', () => {
             trackerButtons.forEach((button, index) => {
                 button.disabled = true;
                 button.classList.remove('is-done');
-                button.setAttribute('aria-label', `missão ${index + 1}: ainda não encontrada`);
+                button.setAttribute('aria-label', `pista ${index + 1}: ainda não encontrada`);
             });
             bossMark?.classList.remove('is-done');
             updateHud();
@@ -8634,9 +8645,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (button) {
                 button.disabled = false;
                 button.classList.add('is-done');
-                button.setAttribute('aria-label', `missão ${sig + 1}: ${MISSIONS[sig].title}. reler memória`);
+                button.setAttribute('aria-label', `pista ${sig + 1}: ${MISSIONS[sig].title} reler carta`);
             }
-            setStatus('SIGNAL FOUND');
+            setStatus('CLUE FOUND');
             const pos = signalPos(roofs.find(roof => roof.signal === sig));
             burst(pos.x, pos.y - 10, ['#ffe27a', '#f3a6c8', '#9fd0ff'], 16, 140);
             openMission(sig, true);
@@ -8646,16 +8657,20 @@ document.addEventListener('DOMContentLoaded', () => {
             const mission = MISSIONS[sig];
             if (!mission || !missionOverlay) return;
             missionOverlay.dataset.fromGame = fromGame ? 'true' : 'false';
-            missionKicker.textContent = `MISSÃO #${sig + 1} · BAT-SINAL RESGATADO`;
-            missionDate.textContent = mission.date;
+            missionKicker.textContent = `PISTA #${sig + 1} · CARTA DE AFIRMAÇÃO`;
+            missionDate.textContent = 'evidência encontrada no bat-sinal';
             missionTitle.textContent = mission.title;
             missionCopy.textContent = mission.copy;
+            if (missionFragment) {
+                const found = MISSIONS.map((item, index) => (missionsDone.has(index) ? item.word : '___'));
+                missionFragment.textContent = `fragmento da solução: ${found.join(' ')}`;
+            }
             missionButton.textContent = fromGame
-                ? (missionQueue.length ? 'próximo sinal' : 'continuar patrulha')
+                ? (missionQueue.length ? 'próxima pista' : 'continuar investigação')
                 : 'voltar';
             if (fromGame) state = 'mission';
             showOverlay(missionOverlay);
-            announce(`missão ${sig + 1}: ${mission.title}. ${mission.copy}`);
+            announce(`pista ${sig + 1}: ${mission.title} ${mission.copy}`);
         }
 
         function closeMission() {
@@ -8669,11 +8684,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 nextMission();
                 return;
             }
-            setStatus('ON PATROL');
+            setStatus('INVESTIGATING');
             state = 'idle';
             canvas.focus({ preventScroll: true });
             if (roofs[current].arena) enterArena();
-            else if (missionsDone.size === MISSIONS.length) showBanner('último telhado. algo estranho no ar...', 2.6);
+            else if (missionsDone.size === MISSIONS.length) showBanner('todas as pistas. falta o último telhado...', 2.6);
         }
 
         function enterArena() {
@@ -8702,7 +8717,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hearts = [];
             player.airborne = false;
             setStatus('BOSS FIGHT');
-            announce('chefão: a crise diplomática do twitter. pule os tweets para disparar declarações.');
+            announce('chefão: as sombras de gotham. pule as sombras para devolver uma resposta.');
             canvas.focus({ preventScroll: true });
         }
 
@@ -8758,7 +8773,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     showBanner(pick(HIT_LINES, bossPattern), 1.6);
                 } else if (!shot.passed && right < px - 8) {
                     shot.passed = true;
-                    if (state === 'boss' && !shot.grazed) fireDeclaration();
+                    if (state === 'boss' && !shot.grazed) fireDeclaration(shot.answer);
                 }
             });
             shots = shots.filter(s => s.x + s.w > arena.x - 40 && (!s.dead || s.fade > 0));
@@ -8778,11 +8793,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function spawnShot(type, progress) {
             const big = type === 'b';
-            const text = big ? pick(TWEETS_BIG, bossPattern) : pick(TWEETS_SMALL, bossPattern);
+            const pair = big ? pick(SHADOWS_BIG, bossPattern) : pick(SHADOWS_SMALL, bossPattern);
+            const text = pair[0];
             ctx.font = `700 ${big ? 11 : 10}px "Courier New", monospace`;
-            const textW = ctx.measureText(text).width;
+            const textW = big
+                ? Math.max(...splitHalf(text).map(line => ctx.measureText(line).width))
+                : ctx.measureText(text).width;
             shots.push({
                 text,
+                answer: pair[1],
                 big,
                 x: boss.x - 40,
                 w: Math.min(big ? 88 : 62, textW + 14),
@@ -8794,11 +8813,16 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        function fireDeclaration() {
+        function splitHalf(text) {
+            const words = text.split(' ');
+            const half = Math.ceil(words.length / 2);
+            return [words.slice(0, half).join(' '), words.slice(half).join(' ')];
+        }
+
+        function fireDeclaration(text) {
             combo += 1;
             bestCombo = Math.max(bestCombo, combo);
             updateHud();
-            const text = pick(DECLARATIONS, BOSS_HP - boss.hp + hearts.length);
             hearts.push({
                 text,
                 x0: player.x + 8,
@@ -8821,7 +8845,7 @@ document.addEventListener('DOMContentLoaded', () => {
             burst(boss.x, boss.y + 10, ['#f3a6c8', '#ff7fb0', '#ffffff'], 12, 130);
             addFloat('♡', boss.x + (Math.random() * 40 - 20), boss.y - 40, '#ff8fbf', 22, 1);
             if (boss.hp === 0) defeatBoss();
-            else announce(`declaração acertou: ${text}. relações exteriores em ${Math.round((1 - boss.hp / BOSS_HP) * 100)}%.`);
+            else announce(`resposta acertou: ${text}. céu de gotham ${Math.round((1 - boss.hp / BOSS_HP) * 100)}% limpo.`);
         }
 
         function defeatBoss() {
@@ -8830,21 +8854,21 @@ document.addEventListener('DOMContentLoaded', () => {
             pendingVictory = true;
             shots.forEach(s => { s.dead = true; s.fade = 1; });
             hearts = [];
-            setStatus('CRISIS RESOLVED');
+            setStatus('SHADOWS GONE');
             bossMark?.classList.add('is-done');
-            showBanner('relações exteriores: ótimas ♡', 2.4);
+            showBanner('as sombras sumiram ♡', 2.4);
             burst(boss.x, boss.y, ['#f3a6c8', '#ff7fb0', '#9fd0ff', '#ffe27a'], 34, 220);
-            announce('a crise diplomática foi resolvida com declarações.');
+            announce('as sombras sumiram. caso resolvido.');
         }
 
         function finishGame() {
             state = 'done';
-            setStatus('GOTHAM SAFE');
+            setStatus('CASE CLOSED');
             const copy = document.getElementById('rooftops-victory-copy-1812');
             if (copy) {
                 copy.textContent = rescues === 0
-                    ? 'nenhuma queda. gotham nunca teve uma protetora tão boa. e o meu coração também não.'
-                    : 'gotham tá segura. e o meu coração também, porque tá contigo.';
+                    ? 'nenhuma queda. melhor detetive de gotham, oficialmente. e sombra nenhuma aguenta duas pessoas que se amam desse jeito.'
+                    : 'caiu algumas vezes e levantou todas, igualzinho a gente. sombra nenhuma aguenta duas pessoas que se amam desse jeito.';
             }
             showOverlay(victoryOverlay);
         }
@@ -8852,7 +8876,7 @@ document.addEventListener('DOMContentLoaded', () => {
         function openReport() {
             if (!letter) return;
             if (letterStats) {
-                letterStats.textContent = `missões: ${missionsDone.size}/${MISSIONS.length} · pulos perfeitos: ${perfects} · maior combo: x${bestCombo} · quedas resgatadas: ${rescues}`;
+                letterStats.textContent = `pistas: ${missionsDone.size}/${MISSIONS.length} · pulos perfeitos: ${perfects} · maior combo: x${bestCombo} · quedas resgatadas: ${rescues}`;
             }
             letter.hidden = false;
             letter.classList.remove('show');
@@ -8860,7 +8884,7 @@ document.addEventListener('DOMContentLoaded', () => {
             window.setTimeout(() => {
                 letter.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
             }, 80);
-            announce('relatório final aberto.');
+            announce('relatório do caso aberto.');
         }
 
         function startGame() {
@@ -8874,9 +8898,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             resetAll();
             state = 'idle';
-            setStatus('ON PATROL');
+            setStatus('INVESTIGATING');
             showBanner('segura... e solta ♡', 2);
-            announce('patrulha iniciada. segure para carregar o pulo e solte para saltar.');
+            announce('investigação iniciada. segure para carregar o pulo e solte para saltar.');
             canvas.focus({ preventScroll: true });
             startLoop();
         }
@@ -9332,60 +9356,58 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.translate(x + shake, y);
 
             if (m < 1) {
+                // a sombra: uma nuvem escura com olhinhos bravos
                 ctx.globalAlpha = 1 - m;
-                ctx.rotate(-.06 + Math.sin(time * 1.4) * .04);
-                const w = 118 * (1 - m * .6);
-                const h = 78 * (1 - m * .6);
-                // aura
-                ctx.fillStyle = `rgba(255, 70, 90, ${.12 + .06 * Math.sin(time * 4)})`;
-                roundRect(-w / 2 - 8, -h / 2 - 8, w + 16, h + 16, 18);
-                ctx.fill();
-                // card
-                ctx.fillStyle = b.hit > .5 ? '#ffffff' : '#d9e1ef';
-                roundRect(-w / 2, -h / 2, w, h, 12);
-                ctx.fill();
-                // rabinho de balão
+                const k = 1 - m * .6;
+                const puffs = [[-34, 6, 26], [-12, -14, 30], [16, -10, 28], [36, 8, 24], [0, 14, 30], [-20, 22, 20], [22, 24, 20]];
+                ctx.fillStyle = `rgba(150, 80, 255, ${.1 + .05 * Math.sin(time * 4)})`;
+                puffs.forEach(([px, py, r]) => {
+                    ctx.beginPath();
+                    ctx.arc(px * k, (py + Math.sin(time * 3 + px) * 2) * k, (r + 7) * k, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.fillStyle = b.hit > .5 ? '#6b4a8f' : '#170f24';
+                puffs.forEach(([px, py, r]) => {
+                    ctx.beginPath();
+                    ctx.arc(px * k, (py + Math.sin(time * 3 + px) * 2) * k, r * k, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                // fiapos
+                ctx.strokeStyle = '#170f24';
+                ctx.lineWidth = 4 * k;
+                ctx.lineCap = 'round';
+                [-26, -6, 14, 30].forEach((fx, i) => {
+                    ctx.beginPath();
+                    ctx.moveTo(fx * k, 36 * k);
+                    ctx.quadraticCurveTo((fx + Math.sin(time * 4 + i) * 8) * k, 48 * k, (fx - 4) * k, 58 * k);
+                    ctx.stroke();
+                });
+                // olhos
+                ctx.fillStyle = '#ff5a8a';
+                ctx.save();
+                ctx.translate(-15 * k, 2 * k);
+                ctx.rotate(.3);
                 ctx.beginPath();
-                ctx.moveTo(-w * .28, h / 2 - 1);
-                ctx.lineTo(-w * .42, h / 2 + 14);
-                ctx.lineTo(-w * .1, h / 2 - 1);
+                ctx.ellipse(0, 0, 7 * k, 3.6 * k, 0, 0, Math.PI * 2);
                 ctx.fill();
-                // avatar
-                ctx.fillStyle = '#56607a';
+                ctx.restore();
+                ctx.save();
+                ctx.translate(15 * k, 2 * k);
+                ctx.rotate(-.3);
                 ctx.beginPath();
-                ctx.arc(-w / 2 + 15, -h / 2 + 15, 8, 0, Math.PI * 2);
+                ctx.ellipse(0, 0, 7 * k, 3.6 * k, 0, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.fillStyle = '#d9e1ef';
-                ctx.font = '700 10px "Courier New", monospace';
+                ctx.restore();
+                ctx.strokeStyle = '#ff5a8a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 26 * k, 9 * k, Math.PI * 1.2, Math.PI * 1.8);
+                ctx.stroke();
+                ctx.fillStyle = 'rgba(214, 200, 240, .6)';
+                ctx.font = 'italic 700 9px Georgia, serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText('?', -w / 2 + 15, -h / 2 + 15.5);
-                ctx.fillStyle = '#2c3346';
-                ctx.textAlign = 'left';
-                ctx.font = '700 7.5px "Courier New", monospace';
-                ctx.fillText('@crise_diplomatica', -w / 2 + 26, -h / 2 + 15, w - 32);
-                // olhos bravos
-                ctx.fillStyle = '#1b1f2b';
-                ctx.save();
-                ctx.translate(-16, 4);
-                ctx.rotate(.35);
-                ctx.fillRect(-9, -9, 16, 3);
-                ctx.restore();
-                ctx.save();
-                ctx.translate(16, 4);
-                ctx.rotate(-.35);
-                ctx.fillRect(-7, -9, 16, 3);
-                ctx.restore();
-                ctx.beginPath();
-                ctx.arc(-15, 5, 4, 0, Math.PI * 2);
-                ctx.arc(15, 5, 4, 0, Math.PI * 2);
-                ctx.fill();
-                // boca
-                ctx.strokeStyle = '#1b1f2b';
-                ctx.lineWidth = 2.4;
-                ctx.beginPath();
-                ctx.arc(0, 26, 10, Math.PI * 1.2, Math.PI * 1.8);
-                ctx.stroke();
+                ctx.fillText('as sombras', 0, -50 * k);
                 ctx.globalAlpha = 1;
             }
 
@@ -9414,21 +9436,20 @@ document.addEventListener('DOMContentLoaded', () => {
             shots.forEach(shot => {
                 const top = arena.top - shot.h;
                 ctx.globalAlpha = shot.dead ? Math.max(0, shot.fade) : 1;
-                ctx.fillStyle = shot.big ? '#3a1d2a' : '#1d2333';
+                ctx.fillStyle = shot.big ? '#2a1438' : '#1a1428';
                 roundRect(shot.x, top, shot.w, shot.h - 2, 7);
                 ctx.fill();
-                ctx.strokeStyle = shot.big ? 'rgba(255, 110, 140, .7)' : 'rgba(160, 180, 230, .55)';
+                ctx.strokeStyle = shot.big ? 'rgba(200, 120, 255, .75)' : 'rgba(160, 130, 220, .5)';
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
-                ctx.fillStyle = shot.big ? '#ffb3c6' : '#d9e1ef';
+                ctx.fillStyle = shot.big ? '#e7c6ff' : '#d6cfe8';
                 ctx.font = `700 ${shot.big ? 11 : 10}px "Courier New", monospace`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 if (shot.big) {
-                    const words = shot.text.split(' ');
-                    const half = Math.ceil(words.length / 2);
-                    ctx.fillText(words.slice(0, half).join(' '), shot.x + shot.w / 2, top + shot.h / 2 - 7, shot.w - 6);
-                    ctx.fillText(words.slice(half).join(' '), shot.x + shot.w / 2, top + shot.h / 2 + 6, shot.w - 6);
+                    const [first, second] = splitHalf(shot.text);
+                    ctx.fillText(first, shot.x + shot.w / 2, top + shot.h / 2 - 7, shot.w - 6);
+                    ctx.fillText(second, shot.x + shot.w / 2, top + shot.h / 2 + 6, shot.w - 6);
                 } else {
                     ctx.fillText(shot.text, shot.x + shot.w / 2, top + shot.h / 2 - 1, shot.w - 6);
                 }
@@ -9511,8 +9532,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.font = '700 9px "Courier New", monospace';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            const label = pct >= 1 ? 'ÓTIMAS ♡' : pct >= .5 ? 'MELHORANDO' : 'TENSAS';
-            ctx.fillText(`RELAÇÕES EXTERIORES: ${label}`, W / 2, y + 11.5);
+            const label = pct >= 1 ? 'CÉU LIMPO ♡' : pct >= .5 ? 'CLAREANDO' : 'NUBLADA';
+            ctx.fillText(`GOTHAM: ${label}`, W / 2, y + 11.5);
         }
 
         // ---------- visibilidade / tamanho ----------
