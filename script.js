@@ -7140,3 +7140,254 @@ document.addEventListener('DOMContentLoaded', () => {
         initNovember1811();
     }
 })();
+
+// =========================================================
+// BIRDFLASH · 17.12.2026 — AMAR EM VOZ ALTA
+// Perfil, bio que se escreve, destaques em story e carta final.
+// Bloco isolado, depois do fechamento do DOMContentLoaded existente.
+// =========================================================
+(() => {
+    function initDecember1712() {
+        const root = document.getElementById('voz-1712');
+        const viewer = document.getElementById('voz-story-1712');
+        if (!root || !viewer || root.dataset.vozInitialized === 'true') return;
+        root.dataset.vozInitialized = 'true';
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const slot = document.getElementById('voz-bio-slot-1712');
+        const mention = document.getElementById('voz-mention-1712');
+        const bioNote = document.getElementById('voz-bio-note-1712');
+        const progress = document.getElementById('voz-progress-1712');
+        const openJulia = document.getElementById('voz-open-julia-1712');
+        const backButton = document.getElementById('voz-back-1712');
+        const dudaProfile = document.getElementById('voz-profile-duda-1712');
+        const juliaProfile = document.getElementById('voz-profile-julia-1712');
+        const notification = document.getElementById('voz-notification-1712');
+        const reveal = document.getElementById('voz-reveal-1712');
+        const highlights = [...root.querySelectorAll('[data-voz-story]')];
+        const seen = new Set();
+        const handle = '@julsryes';
+
+        // 1. A bio vazia: ela toca e o @ se escreve sozinho.
+        slot?.addEventListener('click', () => {
+            if (!mention || slot.classList.contains('is-writing') || slot.classList.contains('is-protected')) return;
+            slot.classList.add('is-writing');
+            slot.disabled = true;
+
+            let index = 0;
+            const typeNext = () => {
+                index++;
+                mention.textContent = handle.slice(0, index);
+                if (index < handle.length) {
+                    window.setTimeout(typeNext, reduceMotion ? 0 : 115);
+                    return;
+                }
+                window.setTimeout(() => {
+                    slot.classList.remove('is-writing');
+                    slot.classList.add('is-protected');
+                    slot.setAttribute('aria-label', `bio: ${handle}`);
+                    if (bioNote) bioNote.hidden = false;
+                    root.classList.add('is-bio-done');
+                    highlights.forEach(button => { button.disabled = false; });
+                    updateProgress();
+                }, reduceMotion ? 0 : 380);
+            };
+            window.setTimeout(typeNext, reduceMotion ? 0 : 420);
+        });
+
+        function updateProgress() {
+            if (!progress) return;
+            if (seen.size < highlights.length) {
+                progress.textContent = `${seen.size} de ${highlights.length} destaques vistos`;
+                return;
+            }
+            progress.textContent = 'todos os destaques vistos ♡';
+            if (openJulia) openJulia.hidden = false;
+        }
+
+        // 2. Os destaques viram stories.
+        document.body.appendChild(viewer);
+        const bars = document.getElementById('voz-story-bars-1712');
+        const stage = document.getElementById('voz-story-stage-1712');
+        const title = document.getElementById('voz-story-title-1712');
+        const closeButton = viewer.querySelector('.voz-story-close-1712');
+        let slides = [];
+        let current = 0;
+        let timer = null;
+        let startedAt = 0;
+        let remaining = 0;
+        let pressStart = 0;
+        let lastTrigger = null;
+
+        function slideDuration(slide) {
+            return Number(slide?.dataset.vozDuration) || 5600;
+        }
+
+        function clearTimer() {
+            window.clearTimeout(timer);
+            timer = null;
+        }
+
+        function startTimer(duration) {
+            clearTimer();
+            if (reduceMotion) return;
+            remaining = duration;
+            startedAt = performance.now();
+            timer = window.setTimeout(() => goTo(current + 1), remaining);
+        }
+
+        function showSlide(index) {
+            current = index;
+            stage.replaceChildren(slides[index].cloneNode(true));
+            [...bars.children].forEach((bar, barIndex) => {
+                bar.classList.toggle('is-done', barIndex < index);
+                bar.classList.remove('is-active');
+                bar.style.setProperty('--voz-duration', `${slideDuration(slides[barIndex])}ms`);
+            });
+            // Reinicia a animação da barra atual.
+            void bars.offsetWidth;
+            bars.children[index]?.classList.add('is-active');
+            viewer.classList.remove('is-paused');
+            startTimer(slideDuration(slides[index]));
+        }
+
+        function goTo(index) {
+            if (index < 0) index = 0;
+            if (index >= slides.length) {
+                closeStory();
+                return;
+            }
+            showSlide(index);
+        }
+
+        function openStory(button) {
+            const key = button.getAttribute('data-voz-story');
+            const template = root.querySelector(`template[data-voz-story-content="${key}"]`);
+            if (!template) return;
+
+            lastTrigger = button;
+            slides = [...template.content.children];
+            bars.replaceChildren(...slides.map(() => {
+                const bar = document.createElement('span');
+                bar.appendChild(document.createElement('i'));
+                return bar;
+            }));
+            if (title) title.textContent = template.getAttribute('data-voz-title') || '';
+            viewer.setAttribute('aria-label', `destaque: ${template.getAttribute('data-voz-title') || key}`);
+
+            seen.add(key);
+            button.classList.add('is-seen');
+            updateProgress();
+
+            viewer.hidden = false;
+            document.body.classList.add('voz-1712-modal-open');
+            showSlide(0);
+            closeButton?.focus({ preventScroll: true });
+        }
+
+        function closeStory() {
+            if (viewer.hidden) return;
+            clearTimer();
+            viewer.hidden = true;
+            viewer.classList.remove('is-paused');
+            document.body.classList.remove('voz-1712-modal-open');
+            stage.replaceChildren();
+            lastTrigger?.focus({ preventScroll: true });
+        }
+
+        function pause() {
+            if (!timer) return;
+            clearTimer();
+            remaining -= performance.now() - startedAt;
+            viewer.classList.add('is-paused');
+        }
+
+        function resume() {
+            if (!viewer.classList.contains('is-paused')) return;
+            viewer.classList.remove('is-paused');
+            startedAt = performance.now();
+            timer = window.setTimeout(() => goTo(current + 1), Math.max(remaining, 0));
+        }
+
+        highlights.forEach(button => {
+            button.addEventListener('click', () => openStory(button));
+        });
+
+        viewer.querySelectorAll('[data-voz-close]').forEach(button => {
+            button.addEventListener('click', closeStory);
+        });
+
+        // Toque rápido troca de story; segurar pausa, como no instagram.
+        viewer.querySelectorAll('[data-voz-nav]').forEach(button => {
+            button.addEventListener('pointerdown', () => {
+                pressStart = performance.now();
+                pause();
+            });
+            button.addEventListener('pointerup', resume);
+            button.addEventListener('pointercancel', resume);
+            button.addEventListener('pointerleave', resume);
+            button.addEventListener('click', () => {
+                const wasHold = pressStart && performance.now() - pressStart > 320;
+                pressStart = 0;
+                if (wasHold) return;
+                goTo(current + Number(button.getAttribute('data-voz-nav')));
+            });
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (viewer.hidden) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeStory();
+            } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                goTo(current + 1);
+            } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                goTo(current - 1);
+            } else if (event.key === 'Tab') {
+                const focusables = [...viewer.querySelectorAll('button')];
+                const position = focusables.indexOf(document.activeElement);
+                const step = event.shiftKey ? -1 : 1;
+                event.preventDefault();
+                focusables[(position + step + focusables.length) % focusables.length]?.focus({ preventScroll: true });
+            }
+        });
+
+        // 3. O perfil dela, a notificação e a carta.
+        let notificationTimer = null;
+
+        function showProfile(profile) {
+            const toJulia = profile === juliaProfile;
+            dudaProfile.hidden = toJulia;
+            juliaProfile.hidden = !toJulia;
+            root.classList.toggle('is-julia', toJulia);
+            (toJulia ? backButton : openJulia)?.focus({ preventScroll: true });
+        }
+
+        openJulia?.addEventListener('click', () => {
+            showProfile(juliaProfile);
+            if (!notification || !reveal?.hidden || notificationTimer) return;
+            notificationTimer = window.setTimeout(() => {
+                notification.hidden = false;
+            }, reduceMotion ? 0 : 2200);
+        });
+
+        backButton?.addEventListener('click', () => showProfile(dudaProfile));
+
+        notification?.addEventListener('click', () => {
+            notification.hidden = true;
+            root.classList.add('is-finished');
+            reveal.hidden = false;
+            window.setTimeout(() => {
+                reveal.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            }, reduceMotion ? 0 : 180);
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initDecember1712, { once: true });
+    } else {
+        initDecember1712();
+    }
+})();
