@@ -18364,6 +18364,16 @@ body.voz-1712-modal-open {
     outline: 3px solid #fff;
 }
 
+.colo-cena-2412 .colo-abraco-2412 {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
 .colo-caixa-2412 {
     position: relative;
     margin-top: 4px;
@@ -18417,6 +18427,35 @@ body.voz-1712-modal-open {
     clip-path: inset(50%);
 }
 
+.colo-carta-2412 {
+    margin: 26px 4px 0;
+    padding: 26px 20px 24px;
+    border: 4px solid #1d1430;
+    box-shadow: 0 0 0 4px #7a5590;
+    background: #fff3e0;
+    color: #33203f;
+    text-align: left;
+    scroll-margin-top: 16px;
+}
+
+.colo-carta-2412 p {
+    margin: 0 0 16px;
+    font: 400 1.03rem/1.68 Georgia, serif;
+    animation: colo-carta-2412 1.1s ease calc(3.4s + var(--n) * .55s) both;
+}
+
+.colo-carta-2412 .colo-destaque-2412 {
+    margin: 22px 0;
+    color: #b5304e;
+    font: 500 1.24rem/1.4 var(--colo-pixel);
+}
+
+.colo-carta-2412 .colo-assina-2412 {
+    margin: 0;
+    font-style: italic;
+    color: #6d5470;
+}
+
 .colo-musica-2412 {
     margin: 22px 4px 0;
 }
@@ -18443,7 +18482,12 @@ body.voz-1712-modal-open {
     40% { transform: scale(1.5); }
 }
 
+@keyframes colo-carta-2412 {
+    from { opacity: 0; transform: translateY(8px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .colo-carta-2412 p,
     .colo-vidas-2412 i.is-cheia {
         animation: none;
     }

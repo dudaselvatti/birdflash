@@ -9592,6 +9592,10 @@ document.addEventListener('DOMContentLoaded', () => {
         calor: 'peraí. 37º?? KKKKKKK que calor infernal, amor. o boneco de neve não durou nem dois minutos.',
         convite: 'tá, neve eu não consegui. mas colinho eu trouxe. toca nas coisinhas do quarto, sem pressa.',
         final: 'cheguei. agora tu não precisa fazer mais nada. só fica aqui quietinha comigo.',
+        convidar: 'agora segura o dedo na tela. é um abraço.',
+        abracando: ['isso. tô aqui.', 'respira devagarinho comigo.', 'não precisa soltar ainda.'],
+        soltou: 'ei, volta. eu ainda não terminei de te abraçar.',
+        abracada: 'abraço entregue. e tem uma cartinha aqui embaixo pra ti.',
         termometro: ['37º. e eu ainda queria estar grudada em ti.'],
         arvore: ['até a árvore de natal tá pedindo arrego nesse calor infernal.'],
         herois: [
@@ -9656,6 +9660,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const vidas = [...root.querySelectorAll('.colo-vidas-2412 i')];
         const musica = document.getElementById('colo-musica-2412');
         const denovo = document.getElementById('colo-denovo-2412');
+        const abraco = document.getElementById('colo-abraco-2412');
+        const carta = document.getElementById('colo-carta-2412');
         const botoes = [...root.querySelectorAll('[data-colo-item]')];
         const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -9798,7 +9804,7 @@ document.addEventListener('DOMContentLoaded', () => {
             estampa: c => mapa(c, NIGHTWING, 10, 34, '#4cc3ff')
         });
         const duda = fazer({
-            cabelo: '#b98657', escuro: '#8f6340', brilho: '#e3b888', pele: '#ffe6d8', sombra: '#f2c5b3', olho: '#6b4636',
+            cabelo: '#9a6a44', escuro: '#724b30', brilho: '#c4966a', pele: '#ffe6d8', sombra: '#f2c5b3', olho: '#6b4636',
             roupa: '#efe3d0', roupaEscura: '#cdbba6', comprimento: 43, oculos: true,
             estampa: c => mapa(c, CORACAO, 16, 35, '#e5506b')
         });
@@ -10068,12 +10074,14 @@ document.addEventListener('DOMContentLoaded', () => {
         let final = false;
         let humor = 'triste';
         let v = {};
+        let segurando = false;
+        let fase = 'cuidados'; // cuidados, chegada, abraco, carta
         let caribes = 3;
         let coracoes = [];
         let relogio = 0;
         const flocos = Array.from({ length: 34 }, (_, i) => [(i * 37) % J.w, (i * 23) % J.h, 7 + (i % 4) * 3, i % 3 ? 1 : 2]);
         const zerar = () => {
-            v = { calor: 0, ar: 0, bolsa: 0, doce: 0, filme: 0, luz: 0, duda: 0 };
+            v = { calor: 0, ar: 0, bolsa: 0, doce: 0, filme: 0, luz: 0, duda: 0, abraco: 0 };
         };
         zerar();
 
@@ -10084,6 +10092,14 @@ document.addEventListener('DOMContentLoaded', () => {
             ir('calor', verao ? 1 : 0, 2.4);
             CUIDADOS.forEach(nome => ir(nome, feitos.has(nome) ? 1 : 0, nome === 'doce' ? 1.8 : 1));
             ir('duda', final ? 1 : 0, 1.1);
+            if (fase === 'abraco') {
+                const antes = v.abraco;
+                v.abraco = Math.max(0, Math.min(1, antes + (segurando ? dt / 6 : -dt / 12)));
+                [[.02, 0], [.36, 1], [.7, 2]].forEach(([marco, i]) => {
+                    if (segurando && antes < marco && v.abraco >= marco) dizer(FALAS.abracando[i]);
+                });
+                if (v.abraco === 1) entregarAbraco();
+            }
             coracoes = coracoes.filter(c => (c.t += dt) < 1.8);
         }
         const suave = t => t * t * (3 - 2 * t);
@@ -10184,10 +10200,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // as duas
+            const perto = Math.round(3 * suave(v.abraco));
             const respira = Math.sin(t * 1.5) > 0 ? 1 : 0;
-            if (v.duda > 0) por(duda.calma, 40 + Math.round(3 * suave(v.duda)), 121 + Math.round(48 * (1 - suave(v.duda))) + respira);
+            if (v.duda > 0) por(duda.calma, 40 + Math.round(3 * suave(v.duda) + 4 * suave(v.abraco)), 121 + Math.round(48 * (1 - suave(v.duda))) + respira);
             const piscando = t % 4.2 > 4.05 && humor !== 'calma';
-            por(julia[piscando ? 'calma' : humor], 79, 120 + respira);
+            por(julia[piscando ? 'calma' : humor], 79 - perto, 120 + respira);
             if (humor === 'triste' && t % 4 > 1.6 && t % 4 < 3.2) R(ctx, 103, 139 + respira + Math.floor((t % 4 - 1.6) * 5), 2, 3, '#7cc4ff');
             const sai = suave(Math.min(1, v.calor * 1.3));
             if (sai < 1) {
@@ -10195,11 +10212,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 por(gorro, 78, 107 + respira - Math.round(sai * 16));
                 ctx.globalAlpha = 1;
             }
+            if (v.abraco > .2) {
+                // a mão da duda, que passou o braço por trás dela
+                const x = 107 - perto;
+                const y = 151 + respira;
+                R(ctx, x, y, 8, 9, INK);
+                R(ctx, x - 1, y + 1, 9, 7, INK);
+                R(ctx, x + 5, y + 1, 3, 7, '#efe3d0');
+                R(ctx, x, y + 1, 5, 7, '#ffe6d8');
+                R(ctx, x, y + 3, 3, 1, '#f2c5b3');
+                R(ctx, x, y + 5, 3, 1, '#f2c5b3');
+            }
             ctx.drawImage(coberta, 20, 163);
 
             // cuidados
             const b = suave(v.bolsa);
-            por(bolsa, 34 + 55 * b, 184 - 21 * b - Math.sin(b * Math.PI) * 14);
+            por(bolsa, 34 + (55 - perto) * b, 184 - 21 * b - Math.sin(b * Math.PI) * 14);
             if (v.bolsa === 1) {
                 [0, 1].forEach(i => {
                     const f = (t * .6 + i * .5) % 1;
@@ -10208,8 +10236,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 ctx.globalAlpha = 1;
             }
-            por(mao, 80, 160 + respira);
-            ctx.drawImage(maoDir, 106, 159 + respira);
+            por(mao, 80 - perto, 160 + respira);
+            ctx.drawImage(maoDir, 106 - perto, 159 + respira);
 
             [[98, 205], [113, 206], [106, 199], [91, 199], [120, 199], [98, 193], [113, 193], [105, 187], [89, 206], [121, 187]].forEach(([x, y], i) => {
                 const f = i < 3 ? 1 : Math.min(1, Math.max(0, v.doce * 2.2 - i * .12));
@@ -10285,6 +10313,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 ctx.globalAlpha = 1;
             });
 
+            // o abraço: um coração enchendo e batendo devagar
+            if (fase === 'abraco') {
+                const batida = t % 1.3;
+                const e = batida < .15 || (batida > .3 && batida < .45) ? 5 : 4;
+                ctx.globalAlpha = Math.round(v.abraco * 5) / 20;
+                R(ctx, 0, 0, W, H, '#ff6f7f');
+                ctx.globalAlpha = 1;
+                const x0 = Math.round(80 - 3.5 * e);
+                const y0 = Math.round(96 - 3 * e);
+                brilho(80, 95, 20 + e, '#ffb0c0', .3);
+                const cheio = CORACAO.length * e * (1 - v.abraco);
+                CORACAO.forEach((linha, j) => [...linha].forEach((p, i) => {
+                    if (p !== '.') R(ctx, x0 + i * e - 1, y0 + j * e - 1, e + 2, e + 2, INK);
+                }));
+                CORACAO.forEach((linha, j) => [...linha].forEach((p, i) => {
+                    if (p === '.') return;
+                    for (let k = 0; k < e; k += 1) R(ctx, x0 + i * e, y0 + j * e + k, e, 1, j * e + k >= cheio ? '#ff4f72' : '#6d4a6e');
+                }));
+                R(ctx, x0 + e, y0 + e, e, e, '#ffd3dc');
+            }
+
             // setinhas do que ainda dá pra tocar
             const seta = (x, y) => {
                 const d = y + pulo;
@@ -10347,13 +10396,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function terminar() {
             final = true;
+            fase = 'chegada';
             humor = 'calma';
             dizer(FALAS.final);
             chuvaDeCoracoes(70);
             depois(() => {
-                musica.hidden = false;
-                denovo.hidden = false;
-            }, 1800);
+                fase = 'abraco';
+                abraco.hidden = false;
+                dizer(FALAS.convidar);
+            }, 4800);
+        }
+
+        function entregarAbraco() {
+            if (fase !== 'abraco') return;
+            fase = 'carta';
+            segurando = false;
+            v.abraco = 1;
+            abraco.hidden = true;
+            chuvaDeCoracoes(60);
+            chuvaDeCoracoes(84);
+            dizer(FALAS.abracada);
+            carta.hidden = false;
+            musica.hidden = false;
+            denovo.hidden = false;
+            depois(() => carta.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: 'start' }), 3200);
+        }
+
+        function segurar() {
+            if (fase === 'abraco') segurando = true;
+        }
+
+        function soltar() {
+            if (!segurando) return;
+            segurando = false;
+            if (fase === 'abraco') dizer(FALAS.soltou);
         }
 
         function chuvaDeCoracoes(x) {
@@ -10367,6 +10443,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (nome === 'termometro') esquentar();
                 return;
             }
+            if (fase === 'chegada' || fase === 'abraco') return;
             cancelar();
             const falas = FALAS[nome];
             const vez = toques[nome] || 0;
@@ -10378,13 +10455,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (nome === 'cafune') chuvaDeCoracoes(78);
             dizer(falas[vez % falas.length]);
-            if (feitos.size === CUIDADOS.length) {
-                if (!final) depois(terminar, 5200);
-                else {
-                    musica.hidden = false;
-                    denovo.hidden = false;
-                }
-            }
+            if (feitos.size === CUIDADOS.length && !final) depois(terminar, 5200);
         }
 
         function recomecar() {
@@ -10393,17 +10464,41 @@ document.addEventListener('DOMContentLoaded', () => {
             toques = {};
             verao = false;
             final = false;
+            fase = 'cuidados';
+            segurando = false;
             humor = 'triste';
             coracoes = [];
             zerar();
             mostrarVidas();
+            abraco.hidden = true;
+            carta.hidden = true;
             musica.hidden = true;
             denovo.hidden = true;
             dizer(FALAS.inicio);
+            root.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: 'start' });
         }
 
         botoes.forEach(botao => botao.addEventListener('click', () => tocar(botao.dataset.coloItem)));
         denovo.addEventListener('click', recomecar);
+
+        abraco.addEventListener('pointerdown', event => {
+            abraco.setPointerCapture?.(event.pointerId);
+            segurar();
+        });
+        ['pointerup', 'pointercancel', 'blur'].forEach(tipo => abraco.addEventListener(tipo, soltar));
+        abraco.addEventListener('contextmenu', event => event.preventDefault());
+        // O iPhone abre a lupa em toque longo; aqui o toque longo é o abraço.
+        abraco.addEventListener('touchstart', event => event.preventDefault(), { passive: false });
+        abraco.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            if (!event.repeat) segurar();
+        });
+        abraco.addEventListener('keyup', soltar);
+        // Leitor de tela só consegue tocar, sem segurar: o abraço vem do mesmo jeito.
+        abraco.addEventListener('click', event => {
+            if (event.detail === 0) entregarAbraco();
+        });
 
         // ---------- laço, em 15 quadros por segundo ----------
         let quadro = 0;
