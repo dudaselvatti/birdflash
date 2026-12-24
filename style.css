@@ -18448,3 +18448,8 @@ body.voz-1712-modal-open {
         animation: none;
     }
 }
+
+/* o reset global do site define a fonte em todo elemento */
+.colo-caixa-2412 span {
+    font-family: var(--colo-pixel);
+}
