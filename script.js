@@ -9575,3 +9575,190 @@ document.addEventListener('DOMContentLoaded', () => {
         initRooftops1812();
     }
 })();
+
+// =========================================================
+// BIRDFLASH · 24.12.2026 — COLINHO À DISTÂNCIA (NATAL)
+// Começa como natal de filme, com neve. O termômetro conta a verdade
+// (mossoró, 37º) e aí cada objeto do quarto vira um cuidado.
+// Parte 1: o quarto. As falas ficam todas em FALAS.
+// =========================================================
+(() => {
+    const CUIDADOS = ['vento', 'bolsa', 'doce', 'filme', 'luz'];
+    const FALAS = {
+        inicio: 'noite de natal. lá fora a neve cai devagarinho, e aqui dentro tem alguém precisando de colo.',
+        calor: 'peraí. 37º?? KKKKKKK é mossoró, amor. o boneco de neve não durou nem dois minutos.',
+        convite: 'tá, neve eu não consegui. mas colinho eu trouxe. toca nas coisinhas do quarto, sem pressa.',
+        final: 'cheguei. agora tu não precisa fazer mais nada. só fica aqui quietinha comigo.',
+        termometro: ['37º. e eu ainda queria estar grudada em ti.'],
+        cacto: ['a árvore de natal oficial do semiárido. só não abraça.'],
+        livro: ['amanhecer na colheita, chegando pra ti dia 27. eu queria ir junto na caixa.'],
+        vento: [
+            'ventinho no máximo, virado só pra ti. eu fico com o calor, pode deixar.',
+            'tá bom assim ou eu fico abanando também?'
+        ],
+        bolsa: [
+            'eu sei, bolsa quente nesse calor. mas é pra cólica, confia em mim.',
+            'se eu tivesse aí, era a minha mão no lugar dela.'
+        ],
+        doce: [
+            'eu acho caribe de banana horrível. e mesmo assim compraria 700 pra ti.',
+            'são todos teus. sério. eu não vou nem pedir um pedacinho.'
+        ],
+        filme: [
+            'jogos vorazes, do começo, contigo no meu colo. eu passava o dia inteirinho assim.',
+            'que a sorte esteja sempre a teu favor. e o meu colo também.'
+        ],
+        luz: [
+            'luz baixinha. se der vontade de chorar, pode. eu não vou a lugar nenhum.',
+            'hoje tu não precisa ser forte.'
+        ],
+        cafune: ['cafuné. mais um pouquinho.', 'tu é a coisinha mais perfeita do mundo pra mim.', 'minha primeira escolha. sempre, sempre mesmo.']
+    };
+
+    function initColinho2412() {
+        const root = document.getElementById('colo-2412');
+        if (!root || root.dataset.pronto === 'true') return;
+        root.dataset.pronto = 'true';
+
+        const fala = document.getElementById('colo-fala-2412');
+        const dica = document.getElementById('colo-dica-2412');
+        const graus = document.getElementById('colo-graus-2412');
+        const conta = document.getElementById('colo-conta-2412');
+        const coracoes = document.getElementById('colo-coracoes-2412');
+        const denovo = document.getElementById('colo-denovo-2412');
+        const itens = [...root.querySelectorAll('[data-colo-item]')];
+        let feitos = new Set();
+        let toques = {};
+        let timers = [];
+        let rodada = 0;
+
+        const depois = (fn, ms) => timers.push(setTimeout(fn, ms));
+        const cancelar = () => {
+            timers.forEach(clearTimeout);
+            timers = [];
+        };
+
+        function dizer(texto, ajuda = '') {
+            fala.textContent = texto;
+            dica.textContent = ajuda;
+            fala.classList.remove('is-nova');
+            void fala.offsetWidth;
+            fala.classList.add('is-nova');
+        }
+
+        function contar(de, ate, ms, escrever) {
+            const daRodada = rodada;
+            const inicio = performance.now();
+            (function passo(agora) {
+                if (daRodada !== rodada) return;
+                const t = Math.min(1, Math.max(0, (agora - inicio) / ms));
+                escrever(Math.round(de + (ate - de) * t * t));
+                if (t < 1) requestAnimationFrame(passo);
+            })(inicio);
+        }
+
+        function soltarCoracoes() {
+            for (let i = 0; i < 5; i += 1) {
+                const c = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                const x = 206 + i * 21;
+                const y = 312 + (i % 2) * 14;
+                c.setAttribute('d', `M${x} ${y}c-13-8-11-17-5-17q4 0 5 4q1-4 5-4c6 0 8 9-5 17Z`);
+                c.setAttribute('class', 'colo-coracao-2412');
+                c.style.animationDelay = `${i * 110}ms`;
+                coracoes.appendChild(c);
+                setTimeout(() => c.remove(), 2600);
+            }
+        }
+
+        const falta = () => {
+            const n = CUIDADOS.length - feitos.size;
+            if (!n) return '';
+            return n === 1 ? 'falta um cuidadinho' : `faltam ${n} cuidadinhos`;
+        };
+
+        function chamarItens() {
+            itens.forEach(item => {
+                const nome = item.dataset.coloItem;
+                item.classList.toggle('is-chamando', CUIDADOS.includes(nome) && !feitos.has(nome));
+            });
+        }
+
+        function esquentar() {
+            root.classList.add('is-verao');
+            contar(-5, 37, 1700, n => { graus.textContent = `${n}º`; });
+            dizer('ué.');
+            depois(() => dizer(FALAS.calor), 1900);
+            depois(() => {
+                dizer(FALAS.convite, falta());
+                chamarItens();
+            }, 6200);
+        }
+
+        function terminar() {
+            root.classList.add('is-pronto');
+            root.dataset.humor = 'calma';
+            dizer(FALAS.final);
+            denovo.hidden = false;
+        }
+
+        function tocar(nome) {
+            if (!root.classList.contains('is-verao')) {
+                if (nome === 'termometro') esquentar();
+                return;
+            }
+            cancelar();
+            const falas = FALAS[nome];
+            const vez = toques[nome] || 0;
+            toques[nome] = vez + 1;
+
+            if (CUIDADOS.includes(nome) && !feitos.has(nome)) {
+                feitos.add(nome);
+                root.classList.add(`tem-${nome}`);
+                root.querySelector(`[data-colo-luz="${nome}"]`)?.classList.add('is-acesa');
+                if (nome === 'doce') contar(1, 700, 1800, n => { conta.textContent = `x ${n}`; });
+                if (feitos.size >= 2) root.dataset.humor = 'melhor';
+            }
+            if (nome === 'cafune') soltarCoracoes();
+            dizer(falas[vez % falas.length], falta());
+            chamarItens();
+            if (feitos.size === CUIDADOS.length && !root.classList.contains('is-pronto')) depois(terminar, 4800);
+        }
+
+        function recomecar() {
+            cancelar();
+            rodada += 1;
+            feitos = new Set();
+            toques = {};
+            root.classList.remove('is-verao', 'is-pronto', ...CUIDADOS.map(nome => `tem-${nome}`));
+            root.querySelectorAll('.is-acesa').forEach(luz => luz.classList.remove('is-acesa'));
+            root.dataset.humor = 'triste';
+            graus.textContent = '-5º';
+            denovo.hidden = true;
+            itens.forEach(item => item.classList.remove('is-chamando'));
+            dizer(FALAS.inicio, 'toca no termômetro da parede');
+        }
+
+        itens.forEach(item => {
+            item.addEventListener('click', () => tocar(item.dataset.coloItem));
+            item.addEventListener('keydown', event => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                tocar(item.dataset.coloItem);
+            });
+        });
+        denovo.addEventListener('click', recomecar);
+
+        // Fora da tela, o quarto descansa (e a bateria também).
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(([visto]) => {
+                root.classList.toggle('is-parado', !visto.isIntersecting);
+            }).observe(root);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initColinho2412, { once: true });
+    } else {
+        initColinho2412();
+    }
+})();
