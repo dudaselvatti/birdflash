@@ -9578,26 +9578,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // =========================================================
 // BIRDFLASH · 24.12.2026 — COLINHO À DISTÂNCIA (NATAL)
-// Começa como natal de filme, com neve. O termômetro conta a verdade
-// (mossoró, 37º) e aí cada objeto do quarto vira um cuidado.
-// Parte 1: o quarto. As falas ficam todas em FALAS.
+// Joguinho em pixel art, desenhado todo no canvas (156 x 224).
+// Começa com neve; o termômetro conta a verdade (37º) e cada objeto
+// do quarto vira um cuidado. As falas ficam todas em FALAS.
 // =========================================================
 (() => {
-    const CUIDADOS = ['vento', 'bolsa', 'doce', 'filme', 'luz'];
+    const W = 156;
+    const H = 224;
+    const CUIDADOS = ['ar', 'bolsa', 'doce', 'filme', 'luz'];
     const FALAS = {
         inicio: 'noite de natal. lá fora a neve cai devagarinho, e aqui dentro tem alguém precisando de colo.',
-        calor: 'peraí. 37º?? KKKKKKK é mossoró, amor. o boneco de neve não durou nem dois minutos.',
+        susto: 'ué.',
+        calor: 'peraí. 37º?? KKKKKKK que calor infernal, amor. o boneco de neve não durou nem dois minutos.',
         convite: 'tá, neve eu não consegui. mas colinho eu trouxe. toca nas coisinhas do quarto, sem pressa.',
         final: 'cheguei. agora tu não precisa fazer mais nada. só fica aqui quietinha comigo.',
         termometro: ['37º. e eu ainda queria estar grudada em ti.'],
-        cacto: ['a árvore de natal oficial do semiárido. só não abraça.'],
+        arvore: ['até a árvore de natal tá pedindo arrego nesse calor infernal.'],
+        herois: [
+            'o nightwing que me perdoe, mas a pessoa mais linda desse quarto é tu.',
+            'a buffy cuida dos vampiros. de ti cuido eu.'
+        ],
         livro: ['amanhecer na colheita, chegando pra ti dia 27. eu queria ir junto na caixa.'],
-        vento: [
-            'ventinho no máximo, virado só pra ti. eu fico com o calor, pode deixar.',
-            'tá bom assim ou eu fico abanando também?'
+        ar: [
+            'ar-condicionado no 17. item obrigatório da nossa casa, já tá anotado.',
+            'olha aí a neve que eu te prometi.'
         ],
         bolsa: [
-            'eu sei, bolsa quente nesse calor. mas é pra cólica, confia em mim.',
+            'eu sei, bolsa quente nesse calor infernal. mas é pra cólica, confia em mim.',
             'se eu tivesse aí, era a minha mão no lugar dela.'
         ],
         doce: [
@@ -9609,100 +9616,754 @@ document.addEventListener('DOMContentLoaded', () => {
             'que a sorte esteja sempre a teu favor. e o meu colo também.'
         ],
         luz: [
-            'luz baixinha. se der vontade de chorar, pode. eu não vou a lugar nenhum.',
-            'hoje tu não precisa ser forte.'
+            'luz baixinha. e se precisar de mim, é só acender o sinal.',
+            'se der vontade de chorar, pode. eu não vou a lugar nenhum.'
         ],
-        cafune: ['cafuné. mais um pouquinho.', 'tu é a coisinha mais perfeita do mundo pra mim.', 'minha primeira escolha. sempre, sempre mesmo.']
+        cafune: [
+            'cafuné. mais um pouquinho.',
+            'tu é a coisinha mais perfeita do mundo pra mim.',
+            'minha primeira escolha. sempre, sempre mesmo.'
+        ]
     };
+
+    const INK = '#1d1430';
+    const LETRAS = {
+        0: '777 7.7 7.7 7.7 777', 1: '.7. 77. .7. .7. 777', 2: '777 ..7 777 7.. 777', 3: '777 ..7 .77 ..7 777',
+        4: '7.7 7.7 777 ..7 ..7', 5: '777 7.. 777 ..7 777', 6: '777 7.. 777 7.7 777', 7: '777 ..7 ..7 .7. .7.',
+        8: '777 7.7 777 7.7 777', 9: '777 7.7 777 ..7 777', '-': '... ... 777 ... ...', 'º': '77. 77. ... ... ...',
+        x: '... 7.7 .7. 7.7 ...', B: '77. 7.7 77. 7.7 77.', U: '7.7 7.7 7.7 7.7 777', F: '777 7.. 77. 7.. 7..',
+        Y: '7.7 7.7 .7. .7. .7.', D: '77. 7.7 7.7 7.7 77.', A: '777 7.7 777 7.7 7.7'
+    };
+    const MORCEGO = [
+        '.......x.x.......', '..x....xxx....x..', '.xx...xxxxx...xx.', 'xxxxxxxxxxxxxxxxx',
+        'xxxxxxxxxxxxxxxxx', '.xx.xxxxxxxxx.xx.', '.....x.xxx.x.....', '........x........'
+    ];
+    const NIGHTWING = [
+        'x...............x', 'xx......x......xx', 'xxxx...xxx...xxxx', '.xxxxx.xxx.xxxxx.',
+        '..xxxxxxxxxxxxx..', '....xxxxxxxxx....', '......xxxxx......', '.......xxx.......', '........x........'
+    ];
+    const CORACAO = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
 
     function initColinho2412() {
         const root = document.getElementById('colo-2412');
-        if (!root || root.dataset.pronto === 'true') return;
+        const tela = document.getElementById('colo-tela-2412');
+        if (!root || !tela || root.dataset.pronto === 'true') return;
         root.dataset.pronto = 'true';
 
+        const ctx = tela.getContext('2d');
         const fala = document.getElementById('colo-fala-2412');
-        const dica = document.getElementById('colo-dica-2412');
-        const graus = document.getElementById('colo-graus-2412');
-        const conta = document.getElementById('colo-conta-2412');
-        const coracoes = document.getElementById('colo-coracoes-2412');
+        const leitor = document.getElementById('colo-leitor-2412');
+        const vidas = [...root.querySelectorAll('.colo-vidas-2412 i')];
+        const musica = document.getElementById('colo-musica-2412');
         const denovo = document.getElementById('colo-denovo-2412');
-        const itens = [...root.querySelectorAll('[data-colo-item]')];
+        const botoes = [...root.querySelectorAll('[data-colo-item]')];
+        const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // ---------- pincéis ----------
+        const R = (c, x, y, w, h, cor) => {
+            c.fillStyle = cor;
+            c.fillRect(Math.round(x), Math.round(y), w, h);
+        };
+        function bola(c, cx, cy, r, cor) {
+            c.fillStyle = cor;
+            for (let y = -r; y <= r; y += 1) {
+                const w = Math.floor(Math.sqrt(r * r + r * .8 - y * y));
+                c.fillRect(Math.round(cx) - w, Math.round(cy) + y, w * 2 + 1, 1);
+            }
+        }
+        function mapa(c, linhas, x, y, cor) {
+            c.fillStyle = cor;
+            linhas.forEach((linha, j) => [...linha].forEach((p, i) => {
+                if (p !== '.') c.fillRect(Math.round(x) + i, Math.round(y) + j, 1, 1);
+            }));
+        }
+        function texto(c, t, x, y, cor) {
+            [...String(t)].forEach((l, i) => {
+                if (LETRAS[l]) mapa(c, LETRAS[l].split(' '), x + i * 4, y, cor);
+            });
+        }
+        function folha(w, h, desenhar) {
+            const s = document.createElement('canvas');
+            s.width = w;
+            s.height = h;
+            desenhar(s.getContext('2d'));
+            return s;
+        }
+        // Sprite com contorno de 1px, como nos joguinhos.
+        function sprite(w, h, desenhar) {
+            const cru = folha(w + 2, h + 2, c => {
+                c.translate(1, 1);
+                desenhar(c);
+            });
+            const sombra = folha(w + 2, h + 2, c => {
+                c.drawImage(cru, 0, 0);
+                c.globalCompositeOperation = 'source-in';
+                R(c, 0, 0, w + 2, h + 2, INK);
+            });
+            return folha(w + 2, h + 2, c => {
+                [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([x, y]) => c.drawImage(sombra, x, y));
+                c.drawImage(cru, 0, 0);
+            });
+        }
+        const por = (s, x, y) => ctx.drawImage(s, Math.round(x) - 1, Math.round(y) - 1);
+
+        // ---------- personagens (38 x 66) ----------
+        function pessoa(p) {
+            const TRACO = '#b04a62';
+            return humor => sprite(38, 66, c => {
+                const faixa = (y, w, cor, h = 1) => R(c, 19 - w / 2, y, w, h, cor);
+                const par = (x, y, w, h, cor) => {
+                    R(c, x, y, w, h, cor);
+                    R(c, 38 - x - w, y, w, h, cor);
+                };
+                // cabelo liso, atrás
+                const fim = p.comprimento;
+                [14, 20, 24, 26, 28, 30, 32, 32].forEach((w, y) => faixa(y, w, p.cabelo));
+                faixa(8, 34, p.cabelo, fim - 8);
+                par(3, fim, 7, 2, p.cabelo);
+                par(5, fim + 2, 4, 1, p.cabelo);
+                par(2, 18, 2, fim - 20, p.escuro);
+                // corpo
+                faixa(24, 8, p.sombra, 6);
+                faixa(29, 18, p.roupa);
+                faixa(30, 22, p.roupa);
+                faixa(31, 24, p.roupa, 35);
+                faixa(29, 8, p.pele);
+                faixa(30, 6, p.pele);
+                par(7, 34, 1, 32, p.roupaEscura);
+                p.estampa(c);
+                // mechas caindo na frente dos ombros
+                par(4, 22, 4, fim - 24, p.cabelo);
+                par(8, 27, 1, fim - 31, p.escuro);
+                // rosto redondinho, com a testa aparecendo
+                faixa(4, 22, p.pele, 2);
+                faixa(6, 24, p.pele, 15);
+                [24, 22, 20, 16].forEach((w, i) => faixa(21 + i, w, p.pele));
+                faixa(25, 10, p.sombra);
+                // risca no meio e cabelo aberto pros lados
+                [12, 11, 9, 7, 6, 5, 4, 3, 3, 2, 2, 1, 1, 1].forEach((w, i) => par(7, 4 + i, w, 1, p.cabelo));
+                faixa(1, 2, p.escuro, 3);
+                par(10, 2, 5, 1, p.brilho);
+                par(8, 3, 3, 1, p.brilho);
+                par(6, 5, 2, 2, p.brilho);
+                par(9, 20, 4, 2, '#ff9fab');
+                // olhos
+                if (humor === 'calma') {
+                    [11, 22].forEach(x => {
+                        R(c, x, 16, 1, 1, INK);
+                        R(c, x + 1, 17, 3, 1, INK);
+                        R(c, x + 4, 16, 1, 1, INK);
+                    });
+                } else {
+                    [11, 23].forEach((x, i) => {
+                        R(c, x, 14, 4, 5, INK);
+                        R(c, x + 1, 13, 2, 1, INK);
+                        R(c, x + 1, 17, 2, 1, p.olho);
+                        R(c, x + 1, 14, 2, 1, '#fff');
+                        R(c, x + 1, 15, 1, 1, '#fff');
+                        R(c, i ? x + 4 : x - 1, 14, 1, 1, INK);
+                    });
+                    if (humor === 'triste') {
+                        par(14, 9, 2, 1, p.escuro);
+                        par(12, 10, 2, 1, p.escuro);
+                    } else par(12, 10, 3, 1, p.escuro);
+                }
+                if (humor === 'triste') {
+                    faixa(21, 2, TRACO);
+                    par(17, 22, 1, 1, TRACO);
+                } else {
+                    par(16, 20, 1, 1, TRACO);
+                    faixa(21, 4, TRACO);
+                }
+                if (p.oculos) {
+                    const ARO = '#6b3f45';
+                    [9, 21].forEach(x => {
+                        R(c, x + 1, 12, 6, 1, ARO);
+                        R(c, x + 1, 20, 6, 1, ARO);
+                        R(c, x, 13, 1, 7, ARO);
+                        R(c, x + 7, 13, 1, 7, ARO);
+                        R(c, x + 5, 14, 1, 1, '#fff');
+                    });
+                    faixa(15, 4, ARO);
+                }
+            });
+        }
+        const fazer = p => {
+            const f = pessoa(p);
+            return { triste: f('triste'), melhor: f('melhor'), calma: f('calma') };
+        };
+        const julia = fazer({
+            cabelo: '#3b2a3d', escuro: '#281b2c', brilho: '#6d536c', pele: '#ffe3d3', sombra: '#f0bfae', olho: '#6b4636',
+            roupa: '#28345c', roupaEscura: '#1c2545', comprimento: 46,
+            estampa: c => mapa(c, NIGHTWING, 10, 34, '#4cc3ff')
+        });
+        const duda = fazer({
+            cabelo: '#b98657', escuro: '#8f6340', brilho: '#e3b888', pele: '#ffe6d8', sombra: '#f2c5b3', olho: '#6b4636',
+            roupa: '#efe3d0', roupaEscura: '#cdbba6', comprimento: 43, oculos: true,
+            estampa: c => mapa(c, CORACAO, 16, 35, '#e5506b')
+        });
+        const gorro = sprite(40, 20, c => {
+            bola(c, 20, 2, 2, '#fff');
+            R(c, 15, 4, 10, 2, '#d8405a');
+            R(c, 10, 6, 20, 3, '#d8405a');
+            R(c, 7, 9, 26, 4, '#d8405a');
+            R(c, 27, 8, 3, 5, '#ad2c47');
+            R(c, 3, 13, 34, 5, '#fff');
+            R(c, 3, 17, 34, 1, '#d5dcf0');
+        });
+        const mao = sprite(9, 17, c => {
+            R(c, 2, 0, 6, 11, '#28345c');
+            R(c, 1, 8, 6, 5, '#28345c');
+            R(c, 2, 0, 1, 9, '#1c2545');
+            R(c, 3, 12, 5, 4, '#ffe3d3');
+        });
+        const maoDir = folha(11, 19, c => {
+            c.scale(-1, 1);
+            c.drawImage(mao, -11, 0);
+        });
+
+        // ---------- objetos ----------
+        const boneco = sprite(19, 27, c => {
+            bola(c, 9, 20, 6, '#fff');
+            bola(c, 9, 10, 4, '#fff');
+            R(c, 4, 23, 11, 1, '#c9d8f2');
+            R(c, 7, 9, 1, 1, INK);
+            R(c, 11, 9, 1, 1, INK);
+            R(c, 9, 10, 4, 1, '#ff9238');
+            R(c, 9, 18, 1, 1, INK);
+            R(c, 9, 21, 1, 1, INK);
+            R(c, 5, 14, 9, 2, '#d8405a');
+        });
+        const cartola = sprite(11, 6, c => {
+            R(c, 2, 0, 7, 4, '#3a2c4e');
+            R(c, 2, 3, 7, 1, '#d8405a');
+            R(c, 0, 4, 11, 1, '#3a2c4e');
+        });
+        const arCond = sprite(48, 16, c => {
+            R(c, 0, 0, 48, 15, '#f4f1fa');
+            R(c, 0, 0, 48, 2, '#fff');
+            R(c, 0, 10, 48, 5, '#d6d0e4');
+            R(c, 3, 12, 42, 2, '#5b5272');
+            R(c, 32, 3, 13, 7, '#2b2140');
+            R(c, 4, 5, 8, 1, '#c7bfd8');
+        });
+        const termo = sprite(17, 43, c => {
+            R(c, 1, 0, 15, 43, '#fff3e0');
+            R(c, 0, 1, 17, 41, '#fff3e0');
+            R(c, 1, 41, 15, 1, '#e2cdb8');
+            R(c, 6, 3, 5, 22, '#cfc3d6');
+            R(c, 7, 4, 3, 21, '#fff');
+            bola(c, 8, 27, 3, '#e5384f');
+            R(c, 7, 26, 1, 1, '#ff9aa6');
+            [6, 11, 16, 21].forEach(y => R(c, 12, y, 2, 1, INK));
+        });
+        const posterNight = sprite(24, 30, c => {
+            R(c, 0, 0, 24, 30, '#141c3a');
+            R(c, 0, 20, 24, 10, '#1f2c58');
+            [[1, 17, 4], [6, 14, 5], [12, 18, 4], [17, 13, 6]].forEach(([x, y, w]) => R(c, x, y, w, 30 - y, '#0c1126'));
+            [[7, 17], [9, 20], [19, 16], [21, 20], [2, 21], [14, 22]].forEach(([x, y]) => R(c, x, y, 1, 1, '#ffd76a'));
+            mapa(c, NIGHTWING, 3, 3, '#38b6ff');
+        });
+        const posterBuffy = sprite(24, 30, c => {
+            R(c, 0, 0, 24, 30, '#4b1530');
+            bola(c, 12, 10, 8, '#ffe9b8');
+            // estaca e cruz
+            for (let i = 0; i < 13; i += 1) {
+                const g = i > 10 ? 1 : i > 7 ? 2 : 4;
+                R(c, 17 - i - 1, 3 + i, g + 2, 1, INK);
+                R(c, 17 - i, 3 + i, g, 1, i < 2 ? '#e0a06a' : '#a8683c');
+            }
+            R(c, 5, 2, 2, 8, '#8d93b8');
+            R(c, 3, 4, 6, 2, '#8d93b8');
+            texto(c, 'BUFFY', 2, 22, '#ffd0dc');
+        });
+        const prateleira = folha(40, 26, c => {
+            const boneq = sprite(9, 14, k => {
+                R(k, 1, 0, 7, 3, '#231a2e');
+                R(k, 1, 2, 7, 5, '#ffd9c4');
+                R(k, 1, 3, 7, 2, '#17131f');
+                R(k, 2, 3, 2, 1, '#fff');
+                R(k, 5, 3, 2, 1, '#fff');
+                R(k, 1, 7, 7, 6, '#1b2340');
+                R(k, 1, 7, 7, 1, '#38b6ff');
+                R(k, 4, 8, 1, 2, '#38b6ff');
+                R(k, 4, 11, 1, 2, '#0d1226');
+            });
+            c.drawImage(boneq, 1, 5);
+            [['#e5506b', 13, 3], ['#ffd34d', 11, 3], ['#38b6ff', 13, 2], ['#7c5fc4', 12, 3], ['#f4f1fa', 10, 2]].reduce((x, [cor, h, w]) => {
+                R(c, x, 20 - h - 1, w + 2, h + 1, INK);
+                R(c, x + 1, 20 - h, w, h, cor);
+                R(c, x + 1, 20 - h + 2, w, 1, INK);
+                return x + w + 1;
+            }, 13);
+            // caneca do morcego
+            R(c, 32, 12, 7, 8, INK);
+            R(c, 33, 13, 5, 7, '#ffd34d');
+            R(c, 34, 15, 3, 2, INK);
+            R(c, 0, 20, 40, 5, INK);
+            R(c, 1, 21, 38, 3, '#b0714a');
+            R(c, 1, 21, 38, 1, '#d9986b');
+        });
+        const arvore = sprite(27, 58, c => {
+            R(c, 11, 44, 5, 5, '#7a4526');
+            [[6, 5], [16, 9], [27, 13]].forEach(([y0, larg]) => {
+                for (let i = 0; i < 15; i += 1) {
+                    const w = Math.round((i + 2) / 16 * larg);
+                    R(c, 13 - w, y0 + i, w * 2 + 1, 1, i > 11 ? '#256b56' : '#38936f');
+                    R(c, 13 - w, y0 + i, Math.max(1, Math.floor(w * .6)), 1, i > 11 ? '#2f8063' : '#4fb286');
+                }
+            });
+            mapa(c, ['...x...', '...x...', 'xxxxxxx', '.xxxxx.', '.xx.xx.', '.x...x.'], 10, 0, '#ffd34d');
+            R(c, 6, 48, 15, 2, '#e5506b');
+            R(c, 7, 50, 13, 8, '#c43a57');
+        });
+        const abajur = [true, false].map(forte => sprite(18, 24, c => {
+            R(c, 4, 0, 10, 3, forte ? '#fff0b8' : '#f0b45c');
+            R(c, 2, 3, 14, 5, forte ? '#ffe694' : '#dd9a4a');
+            R(c, 0, 8, 18, 5, forte ? '#ffda73' : '#c9853d');
+            mapa(c, MORCEGO, 1, 3, INK);
+            R(c, 8, 13, 2, 8, '#6d5a86');
+            R(c, 4, 21, 10, 3, '#6d5a86');
+        }));
+        const criado = sprite(26, 42, c => {
+            R(c, 0, 0, 26, 42, '#9c5f47');
+            R(c, 0, 0, 26, 3, '#c98660');
+            R(c, 3, 6, 20, 13, '#b0714a');
+            R(c, 3, 22, 20, 13, '#b0714a');
+            R(c, 11, 11, 4, 2, '#ffd34d');
+            R(c, 11, 27, 4, 2, '#ffd34d');
+        });
+        const bolsa = sprite(18, 21, c => {
+            R(c, 6, 0, 6, 4, '#ffd3da');
+            R(c, 3, 4, 12, 2, '#f0647f');
+            R(c, 1, 6, 16, 14, '#f0647f');
+            R(c, 2, 20, 14, 1, '#c94562');
+            R(c, 15, 7, 2, 12, '#c94562');
+            R(c, 2, 7, 2, 5, '#ff9caf');
+            mapa(c, CORACAO, 5, 9, '#ffe3e8');
+        });
+        const doce = sprite(16, 7, c => {
+            R(c, 1, 0, 14, 7, '#ffd34d');
+            [0, 2, 4, 6].forEach(y => {
+                R(c, 0, y, 1, 1, '#ffd34d');
+                R(c, 15, y, 1, 1, '#ffd34d');
+            });
+            R(c, 2, 0, 12, 1, '#fff0a6');
+            R(c, 4, 4, 7, 2, '#8a4d24');
+            R(c, 10, 2, 2, 3, '#8a4d24');
+            R(c, 5, 3, 5, 1, '#8a4d24');
+        });
+        const notebook = sprite(30, 24, c => {
+            R(c, 2, 0, 26, 19, '#5c5478');
+            R(c, 2, 0, 26, 1, '#8b82aa');
+            bola(c, 15, 9, 7, '#ffc94d');
+            bola(c, 15, 9, 5, '#5c5478');
+            mapa(c, ['.......x', 'xx...xx.', '.xxxxx..', '..xxxxx.', '..xx....', '.x......'], 11, 6, '#ffc94d');
+            R(c, 9, 14, 1, 1, '#ffc94d');
+            R(c, 21, 4, 1, 1, '#ffc94d');
+            R(c, 0, 20, 30, 3, '#aaa2c4');
+            R(c, 1, 23, 28, 1, '#7d759a');
+        });
+        const notebookFechado = sprite(30, 5, c => {
+            R(c, 0, 0, 30, 4, '#8b82aa');
+            R(c, 0, 0, 30, 1, '#b9b1d1');
+            R(c, 12, 1, 6, 1, '#ffc94d');
+        });
+        const livro = sprite(17, 21, c => {
+            R(c, 2, 2, 15, 19, '#fff0dc');
+            R(c, 0, 0, 15, 20, '#d9532f');
+            R(c, 0, 0, 2, 20, '#a83a22');
+            bola(c, 8, 13, 3, '#ffc94d');
+            R(c, 2, 15, 13, 5, '#7d2433');
+            R(c, 4, 3, 9, 1, '#ffe9c4');
+            R(c, 5, 5, 7, 1, '#ffe9c4');
+            R(c, 11, 0, 2, 20, '#fff');
+            R(c, 9, 1, 2, 2, '#ff9caf');
+            R(c, 13, 1, 2, 2, '#ff9caf');
+        });
+
+        // ---------- cenários que não mudam ----------
+        const J = { x: 8, y: 25, w: 54, h: 52 };
+        const ceuQuente = folha(J.w, J.h, c => {
+            ['#1c1a4a', '#2b2058', '#472a68', '#743b70', '#a84f6c', '#d86d5e', '#f59a5c'].forEach((cor, i) => R(c, 0, i * 6, J.w, 8, cor));
+            [[5, 4], [13, 9], [21, 3], [30, 8], [27, 14], [47, 16], [9, 17]].forEach(([x, y]) => R(c, x, y, 1, 1, '#fff'));
+            bola(c, 43, 8, 5, '#fff0c0');
+            R(c, 41, 6, 2, 2, '#ead79c');
+            R(c, 0, 40, J.w, 12, '#8a3f4a');
+            R(c, 0, 43, J.w, 9, '#c96f4a');
+            [[8, 18, 25], [20, 25, 18], [47, 22, 21]].forEach(([x, y, h]) => {
+                R(c, x, y, 2, h, '#2a1838');
+                [[-6, 0, 5, 1], [3, 0, 5, 1], [-5, -3, 4, 2], [3, -3, 4, 2], [-2, -5, 2, 5], [2, -5, 2, 5], [0, -6, 2, 6], [-4, 2, 3, 2], [3, 2, 3, 2]]
+                    .forEach(([a, b, w, k]) => R(c, x + a, y + b, w, k, '#2a1838'));
+            });
+        });
+        const ceuFrio = folha(J.w, J.h, c => {
+            ['#2a3f74', '#3b5690', '#5473ab', '#7393c5', '#97b2da', '#b7cbea', '#cfdef4'].forEach((cor, i) => R(c, 0, i * 6, J.w, 8, cor));
+            [[8, 14], [21, 20], [48, 16]].forEach(([x, y]) => {
+                for (let i = 0; i < 26; i += 1) {
+                    const w = 1 + (i % 9) * .55 + i * .12;
+                    R(c, x - Math.floor(w), y + i, Math.floor(w) * 2 + 1, 1, i % 9 < 2 ? '#eef5ff' : '#35566f');
+                }
+            });
+            R(c, 0, 40, J.w, 12, '#f4f8ff');
+            R(c, 0, 38, 20, 3, '#f4f8ff');
+            R(c, 0, 46, J.w, 2, '#d7e4f8');
+        });
+        const quarto = folha(W, H, c => {
+            R(c, 0, 0, W, H, '#4c3566');
+            for (let y = 0; y < 190; y += 10) for (let x = (y / 10 % 2) * 6; x < W; x += 12) {
+                R(c, x + 1, y + 4, 1, 1, '#5d4479');
+                R(c, x, y + 5, 3, 1, '#5d4479');
+                R(c, x + 1, y + 6, 1, 1, '#5d4479');
+            }
+            R(c, 0, 186, W, 5, INK);
+            R(c, 0, 187, W, 3, '#7a5590');
+            R(c, 0, 190, W, 34, '#9b5f52');
+            for (let y = 197; y < H; y += 8) R(c, 0, y, W, 1, '#7f4a45');
+            [[30, 190], [90, 190], [12, 198], [140, 198], [60, 206], [148, 214], [8, 214]].forEach(([x, y]) => R(c, x, y, 1, 8, '#7f4a45'));
+            R(c, 6, 210, 144, 14, INK);
+            R(c, 7, 211, 142, 13, '#38b6ff');
+            R(c, 9, 213, 138, 11, '#1f2c58');
+            // bastões do nightwing na parede
+            for (let i = 0; i < 19; i += 1) {
+                R(c, 69 + i, 81 + i, 3, 2, INK);
+                R(c, 87 - i, 81 + i, 3, 2, INK);
+            }
+            for (let i = 0; i < 18; i += 1) {
+                R(c, 70 + i, 82 + i, 1, 1, i < 5 || i > 12 ? '#38b6ff' : '#a9b2d6');
+                R(c, 88 - i, 82 + i, 1, 1, i < 5 || i > 12 ? '#38b6ff' : '#a9b2d6');
+            }
+            // cabeceira e travesseiros
+            R(c, 27, 124, 102, 74, INK);
+            R(c, 29, 122, 98, 3, INK);
+            R(c, 28, 125, 100, 73, '#b0714a');
+            R(c, 30, 123, 96, 2, '#d9986b');
+            R(c, 32, 129, 92, 60, '#c98660');
+            [[37, 143], [79, 143]].forEach(([x, y]) => {
+                R(c, x, y - 1, 40, 24, INK);
+                R(c, x - 1, y, 42, 22, INK);
+                R(c, x, y, 40, 22, '#fbf3f6');
+                R(c, x, y + 18, 40, 4, '#dccfe0');
+            });
+        });
+        const coberta = folha(116, 58, c => {
+            const lado = y => Math.max(0, 6 - Math.floor(y / 7));
+            for (let y = 0; y < 56; y += 1) {
+                const a = lado(y);
+                R(c, a, y, 116 - a * 2, 1, INK);
+                if (y > 0 && y < 55) R(c, a + 1, y, 114 - a * 2, 1, '#b5304e');
+            }
+            for (let x = 14; x < 110; x += 16) R(c, x, 12, 4, 43, '#9c2443');
+            for (let y = 18; y < 54; y += 14) R(c, lado(y) + 1, y, 114 - lado(y) * 2, 4, 'rgba(255,208,150,.2)');
+            R(c, 5, 1, 106, 10, '#fff6f0');
+            R(c, 5, 8, 106, 3, '#e8d3d8');
+            R(c, 5, 11, 106, 1, INK);
+        });
+
+        // ---------- estado ----------
         let feitos = new Set();
         let toques = {};
         let timers = [];
-        let rodada = 0;
+        let verao = false;
+        let final = false;
+        let humor = 'triste';
+        let v = {};
+        let caribes = 3;
+        let coracoes = [];
+        let relogio = 0;
+        const flocos = Array.from({ length: 34 }, (_, i) => [(i * 37) % J.w, (i * 23) % J.h, 7 + (i % 4) * 3, i % 3 ? 1 : 2]);
+        const zerar = () => {
+            v = { calor: 0, ar: 0, bolsa: 0, doce: 0, filme: 0, luz: 0, duda: 0 };
+        };
+        zerar();
 
+        function atualizar(dt) {
+            const ir = (nome, alvo, seg) => {
+                v[nome] = calmo ? alvo : Math.min(alvo, v[nome] + dt / seg);
+            };
+            ir('calor', verao ? 1 : 0, 2.4);
+            CUIDADOS.forEach(nome => ir(nome, feitos.has(nome) ? 1 : 0, nome === 'doce' ? 1.8 : 1));
+            ir('duda', final ? 1 : 0, 1.1);
+            coracoes = coracoes.filter(c => (c.t += dt) < 1.8);
+        }
+        const suave = t => t * t * (3 - 2 * t);
+
+        // ---------- cena ----------
+        function brilho(cx, cy, r, cor, forca) {
+            for (let i = 4; i > 0; i -= 1) {
+                ctx.globalAlpha = forca / 4;
+                bola(ctx, cx, cy, Math.round(r * i / 4), cor);
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function desenhar() {
+            const t = relogio;
+            const pulo = Math.floor(t * 2) % 2;
+            ctx.drawImage(quarto, 0, 0);
+
+            // janela
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(J.x, J.y, J.w, J.h);
+            ctx.clip();
+            ctx.drawImage(ceuQuente, J.x, J.y);
+            const frio = 1 - Math.min(1, Math.max(0, v.calor * 2 - .5));
+            ctx.globalAlpha = Math.round(frio * 6) / 6;
+            ctx.drawImage(ceuFrio, J.x, J.y);
+            flocos.forEach(([x, y, vel, tam]) => R(ctx, J.x + (x + Math.sin(t + y) * 3 + J.w) % J.w, J.y + (y + t * vel) % J.h, tam, tam, '#fff'));
+            ctx.globalAlpha = 1;
+            const derrete = suave(Math.min(1, v.calor * 1.15));
+            if (derrete > .3) {
+                const w = Math.round(22 * derrete);
+                R(ctx, 41 - w / 2, 71, w, 3, '#9fd3ff');
+                R(ctx, 43 - w / 2, 70, w - 4, 1, '#d4edff');
+            }
+            const alt = Math.round(29 * (1 - derrete));
+            if (alt > 2) ctx.drawImage(boneco, 31, 74 - alt, 21, alt);
+            por(cartola, 36, 74 - Math.max(6, alt - 1) - (alt > 6 ? 0 : 1));
+            ctx.restore();
+            const moldura = (x, y, w, h) => {
+                R(ctx, x - 1, y - 1, w + 2, h + 2, INK);
+                R(ctx, x, y, w, h, '#f3dfc8');
+            };
+            moldura(5, 22, 60, 3);
+            moldura(5, 77, 60, 3);
+            moldura(5, 22, 3, 57);
+            moldura(62, 22, 3, 57);
+            moldura(34, 25, 2, 52);
+            moldura(8, 49, 54, 2);
+            R(ctx, 2, 80, 66, 5, INK);
+            R(ctx, 3, 81, 64, 3, '#f3dfc8');
+            if (frio > .1) {
+                ctx.globalAlpha = Math.round(frio * 4) / 4;
+                [[4, 9, 2], [14, 14, 4], [30, 12, 3], [43, 16, 4], [60, 6, 2]].forEach(([x, w, h]) => R(ctx, x, 81 - h, w, h, '#fff'));
+                ctx.globalAlpha = 1;
+            }
+            const vento = v.ar > .5 && !calmo ? Math.round(Math.sin(t * 2.4) * 1.3) : 0;
+            [[2, 1], [55, -1]].forEach(([x, dir]) => {
+                for (let y = 0; y < 60; y += 1) {
+                    const w = Math.max(7, 13 - Math.floor(y / 8));
+                    const dx = Math.round(vento * y / 60) + (dir < 0 ? 13 - w : 0);
+                    R(ctx, x + dx - 1, 19 + y, w + 2, 1, INK);
+                    R(ctx, x + dx, 19 + y, w, 1, '#e0607a');
+                    R(ctx, x + dx + 2, 19 + y, 2, 1, '#b5405f');
+                    if (w > 8) R(ctx, x + dx + 6, 19 + y, 2, 1, '#b5405f');
+                }
+            });
+            R(ctx, 0, 16, 71, 4, INK);
+            R(ctx, 0, 17, 70, 2, '#ffc94d');
+
+            // parede
+            por(termo, 71, 26);
+            const grau = verao ? Math.round(-5 + 42 * Math.min(1, v.calor * 1.4)) : -5;
+            const nivel = Math.round(3 + 17 * (grau + 5) / 42);
+            R(ctx, 78, 51 - nivel, 3, nivel, '#e5384f');
+            const rotulo = `${grau}º`;
+            texto(ctx, rotulo, 80 - rotulo.length * 2 + 1, 61, grau > 30 ? '#c9223c' : '#2f5fa8');
+            por(arCond, 98, 23);
+            if (v.ar > .3) texto(ctx, '17º', 132, 27, '#6df0c2');
+            else R(ctx, 142, 29, 1, 1, '#e5384f');
+            por(posterNight, 98, 49);
+            por(posterBuffy, 127, 49);
+            ctx.drawImage(prateleira, 114, 88);
+            por(arvore, 1, 134);
+            [[9, 152], [18, 156], [8, 164], [16, 168], [22, 166], [5, 177], [13, 175], [22, 178]].forEach(([x, y], i) => {
+                const aceso = (i + Math.floor(t * 1.5)) % 3;
+                R(ctx, x, y, 2, 2, aceso ? ['#ffd34d', '#ff8fa8', '#6fd0ff'][i % 3] : '#8b6a5c');
+            });
+            por(criado, 129, 154);
+            por(abajur[v.luz > .5 ? 1 : 0], 133, 129);
+
+            // plaquinha do lugar guardado
+            if (!final) {
+                R(ctx, 43, 145, 28, 13, INK);
+                R(ctx, 44, 146, 26, 11, '#ffe69a');
+                texto(ctx, 'DUDA', 46, 149, '#8a3a4e');
+                mapa(ctx, ['x.x', 'xxx', '.x.'], 64, 150, '#e5506b');
+            }
+
+            // as duas
+            const respira = Math.sin(t * 1.5) > 0 ? 1 : 0;
+            if (v.duda > 0) por(duda.calma, 40 + Math.round(3 * suave(v.duda)), 121 + Math.round(48 * (1 - suave(v.duda))) + respira);
+            const piscando = t % 4.2 > 4.05 && humor !== 'calma';
+            por(julia[piscando ? 'calma' : humor], 79, 120 + respira);
+            if (humor === 'triste' && t % 4 > 1.6 && t % 4 < 3.2) R(ctx, 103, 139 + respira + Math.floor((t % 4 - 1.6) * 5), 2, 3, '#7cc4ff');
+            const sai = suave(Math.min(1, v.calor * 1.3));
+            if (sai < 1) {
+                ctx.globalAlpha = 1 - Math.floor(sai * 5) / 5;
+                por(gorro, 78, 107 + respira - Math.round(sai * 16));
+                ctx.globalAlpha = 1;
+            }
+            ctx.drawImage(coberta, 20, 163);
+
+            // cuidados
+            const b = suave(v.bolsa);
+            por(bolsa, 34 + 55 * b, 184 - 21 * b - Math.sin(b * Math.PI) * 14);
+            if (v.bolsa === 1) {
+                [0, 1].forEach(i => {
+                    const f = (t * .6 + i * .5) % 1;
+                    ctx.globalAlpha = Math.round((1 - f) * 4) / 5;
+                    R(ctx, 93 + i * 8 + Math.round(Math.sin(f * 7)), 160 - f * 10, 2, 3, '#fff');
+                });
+                ctx.globalAlpha = 1;
+            }
+            por(mao, 80, 160 + respira);
+            ctx.drawImage(maoDir, 106, 159 + respira);
+
+            [[98, 205], [113, 206], [106, 199], [91, 199], [120, 199], [98, 193], [113, 193], [105, 187], [89, 206], [121, 187]].forEach(([x, y], i) => {
+                const f = i < 3 ? 1 : Math.min(1, Math.max(0, v.doce * 2.2 - i * .12));
+                if (f > 0) por(doce, x, y - Math.round((1 - f) * 40));
+            });
+            if (v.doce > 0) {
+                caribes = v.doce === 1 ? 700 : Math.max(3, Math.round(700 * v.doce * v.doce));
+                const n = `x${caribes}`;
+                R(ctx, 113, 176, n.length * 4 + 5, 11, INK);
+                R(ctx, 114, 177, n.length * 4 + 3, 9, '#fff3c4');
+                texto(ctx, n, 116, 179, '#a34a2c');
+            }
+            if (v.filme > .3) por(notebook, 56, 188);
+            else por(notebookFechado, 56, 206);
+            por(livro, 137, 199);
+
+            // luz
+            if (frio > 0) {
+                ctx.globalAlpha = .16 * frio;
+                R(ctx, 0, 0, W, H, '#4d8bff');
+                ctx.globalAlpha = 1;
+            }
+            if (v.luz > 0) {
+                ctx.globalAlpha = .13 * v.luz;
+                R(ctx, 0, 0, W, H, '#150c33');
+                ctx.globalAlpha = 1;
+            }
+            brilho(142, 138, 34, '#ffd27a', .34 - .16 * v.luz);
+            if (v.filme > .5) brilho(71, 190, 26 + pulo, '#9fc6ff', .2);
+            if (v.luz > .4) {
+                // o sinal
+                ctx.globalAlpha = Math.min(1, (v.luz - .4) * 2);
+                for (let y = -9; y <= 9; y += 1) {
+                    const w = Math.floor(16 * Math.sqrt(1 - y * y / 90));
+                    R(ctx, 34 - w, 105 + y, w * 2 + 1, 1, '#ffe88f');
+                }
+                mapa(ctx, MORCEGO, 26, 101, INK);
+                ctx.globalAlpha = 1;
+            }
+
+            // ar gelado
+            if (v.ar === 1) {
+                for (let i = 0; i < 16; i += 1) {
+                    const f = (t * .32 + i * .137) % 1;
+                    const x = 102 + (i * 17) % 42 - f * 26 + Math.sin(t * 2 + i) * 2;
+                    ctx.globalAlpha = Math.ceil((1 - f) * 5) / 5;
+                    if (i % 3) R(ctx, x, 41 + f * 62, 1, 1, '#eaf8ff');
+                    else {
+                        R(ctx, x - 1, 41 + f * 62, 3, 1, '#c9ecff');
+                        R(ctx, x, 40 + f * 62, 1, 3, '#c9ecff');
+                    }
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            // pisca-pisca
+            for (let x = 0; x < W; x += 1) R(ctx, x, 4 + Math.round(Math.sin(x / 26 * Math.PI) ** 2 * 4), 1, 1, INK);
+            for (let i = 0; i < 6; i += 1) {
+                const x = 12 + i * 26;
+                const cor = ['#ff6f91', '#ffd34d', '#5fe0a8', '#6fc8ff', '#d79bff', '#ff9f5a'][i];
+                const aceso = (i + Math.floor(t * 1.2)) % 3 !== 0;
+                if (aceso) brilho(x + 1, 11, 6, cor, .4);
+                R(ctx, x - 1, 7, 5, 8, INK);
+                R(ctx, x, 6, 3, 2, INK);
+                R(ctx, x, 9, 3, 5, aceso ? cor : '#75648c');
+                if (aceso) R(ctx, x, 9, 1, 2, '#fff');
+            }
+
+            coracoes.forEach(c => {
+                if (c.t < 0) return;
+                ctx.globalAlpha = c.t > 1.3 ? .5 : 1;
+                mapa(ctx, CORACAO, c.x + Math.sin(c.t * 5) * 2, c.y - c.t * 16, c.cor);
+                ctx.globalAlpha = 1;
+            });
+
+            // setinhas do que ainda dá pra tocar
+            const seta = (x, y) => {
+                const d = y + pulo;
+                R(ctx, x - 4, d - 1, 9, 3, INK);
+                R(ctx, x - 3, d + 2, 7, 1, INK);
+                R(ctx, x - 2, d + 3, 5, 1, INK);
+                R(ctx, x - 1, d + 4, 3, 1, INK);
+                R(ctx, x - 3, d, 7, 1, '#fff');
+                R(ctx, x - 2, d + 1, 5, 1, '#fff');
+                R(ctx, x - 1, d + 2, 3, 1, '#fff');
+                R(ctx, x, d + 3, 1, 1, '#fff');
+            };
+            if (!verao) seta(79, 17);
+            else if (v.calor === 1) {
+                Object.entries({ ar: [122, 15], bolsa: [43, 175], doce: [114, 189], filme: [71, 197], luz: [142, 120] })
+                    .forEach(([nome, [x, y]]) => {
+                        if (!feitos.has(nome)) seta(x, y);
+                    });
+            }
+        }
+
+        // ---------- falas ----------
         const depois = (fn, ms) => timers.push(setTimeout(fn, ms));
         const cancelar = () => {
             timers.forEach(clearTimeout);
             timers = [];
         };
-
-        function dizer(texto, ajuda = '') {
-            fala.textContent = texto;
-            dica.textContent = ajuda;
-            fala.classList.remove('is-nova');
-            void fala.offsetWidth;
-            fala.classList.add('is-nova');
+        let digitando = 0;
+        function dizer(t) {
+            clearInterval(digitando);
+            leitor.textContent = t;
+            const visivel = document.createElement('span');
+            const resto = document.createElement('span');
+            resto.className = 'colo-resto-2412';
+            fala.replaceChildren(visivel, resto);
+            let n = calmo ? t.length : 0;
+            const mostrar = () => {
+                visivel.textContent = t.slice(0, n);
+                resto.textContent = t.slice(n);
+            };
+            mostrar();
+            if (calmo) return;
+            digitando = setInterval(() => {
+                n += 1;
+                mostrar();
+                if (n >= t.length) clearInterval(digitando);
+            }, 26);
         }
 
-        function contar(de, ate, ms, escrever) {
-            const daRodada = rodada;
-            const inicio = performance.now();
-            (function passo(agora) {
-                if (daRodada !== rodada) return;
-                const t = Math.min(1, Math.max(0, (agora - inicio) / ms));
-                escrever(Math.round(de + (ate - de) * t * t));
-                if (t < 1) requestAnimationFrame(passo);
-            })(inicio);
-        }
-
-        function soltarCoracoes() {
-            for (let i = 0; i < 5; i += 1) {
-                const c = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                const x = 206 + i * 21;
-                const y = 312 + (i % 2) * 14;
-                c.setAttribute('d', `M${x} ${y}c-13-8-11-17-5-17q4 0 5 4q1-4 5-4c6 0 8 9-5 17Z`);
-                c.setAttribute('class', 'colo-coracao-2412');
-                c.style.animationDelay = `${i * 110}ms`;
-                coracoes.appendChild(c);
-                setTimeout(() => c.remove(), 2600);
-            }
-        }
-
-        const falta = () => {
-            const n = CUIDADOS.length - feitos.size;
-            if (!n) return '';
-            return n === 1 ? 'falta um cuidadinho' : `faltam ${n} cuidadinhos`;
-        };
-
-        function chamarItens() {
-            itens.forEach(item => {
-                const nome = item.dataset.coloItem;
-                item.classList.toggle('is-chamando', CUIDADOS.includes(nome) && !feitos.has(nome));
-            });
+        function mostrarVidas() {
+            vidas.forEach((vida, i) => vida.classList.toggle('is-cheia', i < feitos.size));
         }
 
         function esquentar() {
-            root.classList.add('is-verao');
-            contar(-5, 37, 1700, n => { graus.textContent = `${n}º`; });
-            dizer('ué.');
-            depois(() => dizer(FALAS.calor), 1900);
-            depois(() => {
-                dizer(FALAS.convite, falta());
-                chamarItens();
-            }, 6200);
+            verao = true;
+            dizer(FALAS.susto);
+            depois(() => dizer(FALAS.calor), 2300);
+            depois(() => dizer(FALAS.convite), 8200);
         }
 
         function terminar() {
-            root.classList.add('is-pronto');
-            root.dataset.humor = 'calma';
+            final = true;
+            humor = 'calma';
             dizer(FALAS.final);
-            denovo.hidden = false;
+            chuvaDeCoracoes(70);
+            depois(() => {
+                musica.hidden = false;
+                denovo.hidden = false;
+            }, 1800);
+        }
+
+        function chuvaDeCoracoes(x) {
+            for (let i = 0; i < 6; i += 1) {
+                coracoes.push({ x: x + i * 7, y: 116 + (i % 3) * 5, t: -i * .13, cor: i % 2 ? '#ff8fa8' : '#ff5f83' });
+            }
         }
 
         function tocar(nome) {
-            if (!root.classList.contains('is-verao')) {
+            if (!verao) {
                 if (nome === 'termometro') esquentar();
                 return;
             }
@@ -9710,50 +10371,66 @@ document.addEventListener('DOMContentLoaded', () => {
             const falas = FALAS[nome];
             const vez = toques[nome] || 0;
             toques[nome] = vez + 1;
-
-            if (CUIDADOS.includes(nome) && !feitos.has(nome)) {
+            if (CUIDADOS.includes(nome)) {
                 feitos.add(nome);
-                root.classList.add(`tem-${nome}`);
-                root.querySelector(`[data-colo-luz="${nome}"]`)?.classList.add('is-acesa');
-                if (nome === 'doce') contar(1, 700, 1800, n => { conta.textContent = `x ${n}`; });
-                if (feitos.size >= 2) root.dataset.humor = 'melhor';
+                if (feitos.size >= 2 && !final) humor = 'melhor';
+                mostrarVidas();
             }
-            if (nome === 'cafune') soltarCoracoes();
-            dizer(falas[vez % falas.length], falta());
-            chamarItens();
-            if (feitos.size === CUIDADOS.length && !root.classList.contains('is-pronto')) depois(terminar, 4800);
+            if (nome === 'cafune') chuvaDeCoracoes(78);
+            dizer(falas[vez % falas.length]);
+            if (feitos.size === CUIDADOS.length) {
+                if (!final) depois(terminar, 5200);
+                else {
+                    musica.hidden = false;
+                    denovo.hidden = false;
+                }
+            }
         }
 
         function recomecar() {
             cancelar();
-            rodada += 1;
             feitos = new Set();
             toques = {};
-            root.classList.remove('is-verao', 'is-pronto', ...CUIDADOS.map(nome => `tem-${nome}`));
-            root.querySelectorAll('.is-acesa').forEach(luz => luz.classList.remove('is-acesa'));
-            root.dataset.humor = 'triste';
-            graus.textContent = '-5º';
+            verao = false;
+            final = false;
+            humor = 'triste';
+            coracoes = [];
+            zerar();
+            mostrarVidas();
+            musica.hidden = true;
             denovo.hidden = true;
-            itens.forEach(item => item.classList.remove('is-chamando'));
-            dizer(FALAS.inicio, 'toca no termômetro da parede');
+            dizer(FALAS.inicio);
         }
 
-        itens.forEach(item => {
-            item.addEventListener('click', () => tocar(item.dataset.coloItem));
-            item.addEventListener('keydown', event => {
-                if (event.key !== 'Enter' && event.key !== ' ') return;
-                event.preventDefault();
-                tocar(item.dataset.coloItem);
-            });
-        });
+        botoes.forEach(botao => botao.addEventListener('click', () => tocar(botao.dataset.coloItem)));
         denovo.addEventListener('click', recomecar);
 
+        // ---------- laço, em 15 quadros por segundo ----------
+        let quadro = 0;
+        let antes = 0;
+        function rodar(agora) {
+            quadro = requestAnimationFrame(rodar);
+            const dt = (agora - antes) / 1000;
+            if (dt < 1 / 15) return;
+            antes = agora;
+            if (!calmo) relogio += Math.min(dt, .2);
+            atualizar(Math.min(dt, .2));
+            desenhar();
+        }
+        const ligar = () => {
+            if (!quadro) quadro = requestAnimationFrame(rodar);
+        };
+        const desligar = () => {
+            cancelAnimationFrame(quadro);
+            quadro = 0;
+        };
+
+        dizer(FALAS.inicio);
+        desenhar();
         // Fora da tela, o quarto descansa (e a bateria também).
         if ('IntersectionObserver' in window) {
-            new IntersectionObserver(([visto]) => {
-                root.classList.toggle('is-parado', !visto.isIntersecting);
-            }).observe(root);
-        }
+            new IntersectionObserver(([visto]) => (visto.isIntersecting ? ligar() : desligar())).observe(tela);
+        } else ligar();
     }
 
     if (document.readyState === 'loading') {

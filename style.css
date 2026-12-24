@@ -18303,14 +18303,14 @@ body.voz-1712-modal-open {
 }
 
 /* =========================================================
-   BIRDFLASH · 24.12 · COLINHO À DISTÂNCIA (NATAL)
-   Estados no .colo-2412: is-verao, tem-<cuidado>, is-pronto
+   BIRDFLASH · 24.12 · COLINHO À DISTÂNCIA (NATAL, PIXEL ART)
    ========================================================= */
 .colo-2412 {
+    --colo-pixel: 'Pixelify Sans', 'Courier New', monospace;
     width: 100%;
-    max-width: 480px;
+    max-width: 468px;
     margin: 0 auto;
-    color: #f7eef0;
+    color: #fff6f0;
     text-align: center;
 }
 
@@ -18319,74 +18319,113 @@ body.voz-1712-modal-open {
 }
 
 .colo-intro-2412 h2 {
-    margin: 0 0 10px;
-    font: 400 clamp(1.6rem, 6vw, 2.1rem)/1.15 Georgia, serif;
-    letter-spacing: -.02em;
+    margin: 0 0 8px;
+    font: 500 clamp(1.8rem, 8vw, 2.5rem)/1.1 var(--colo-pixel);
 }
 
 .colo-intro-2412 p {
-    max-width: 360px;
-    margin: 0 auto 20px;
-    color: #b9afbe;
-    font: italic 400 .93rem/1.55 Georgia, serif;
+    max-width: 330px;
+    margin: 0 auto 18px;
+    color: #c3b4d1;
+    font: 400 1.02rem/1.45 var(--colo-pixel);
 }
 
-.colo-quarto-2412 {
-    overflow: hidden;
-    border-radius: 22px;
-    background: #2a1d33;
+.colo-jogo-2412 {
+    border: 4px solid #1d1430;
+    background: #1d1430;
+    box-shadow: 0 0 0 4px #7a5590;
+    margin: 4px;
 }
 
-.colo-svg-2412 {
+.colo-cena-2412 {
+    position: relative;
+}
+
+.colo-cena-2412 canvas {
     display: block;
     width: 100%;
     height: auto;
-    user-select: none;
-    -webkit-user-select: none;
+    aspect-ratio: 156 / 224;
+    image-rendering: pixelated;
 }
 
-.colo-svg-2412 text {
-    fill: #1b1424;
-    font-family: Georgia, serif;
-    font-weight: 700;
+.colo-cena-2412 button {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
-#colo-graus-2412 {
-    font-size: 19px;
+.colo-cena-2412 button:focus-visible {
+    outline: 3px solid #fff;
 }
 
-.colo-svg-2412 .colo-plaquinha-2412 {
-    font-size: 11.5px;
-    font-style: italic;
+.colo-caixa-2412 {
+    position: relative;
+    margin-top: 4px;
+    padding: 12px 14px 14px;
+    background: #fff3e0;
+    color: #33203f;
+    text-align: left;
 }
 
-.colo-svg-2412 #colo-conta-2412 {
-    fill: #ffe08a;
-    font-size: 15px;
-}
-
-.colo-legenda-2412 {
+.colo-topo-2412 {
     display: flex;
-    min-height: 142px;
-    flex-direction: column;
-    justify-content: center;
-    gap: 8px;
-    padding: 18px 20px 20px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font: 600 1.05rem/1 var(--colo-pixel);
+    color: #b5304e;
 }
 
-.colo-legenda-2412 p {
+.colo-vidas-2412 {
+    display: flex;
+    gap: 5px;
+}
+
+.colo-vidas-2412 i {
+    width: 21px;
+    height: 18px;
+    background: #d8c3bd;
+    clip-path: polygon(14.3% 0, 42.9% 0, 42.9% 16.7%, 57.1% 16.7%, 57.1% 0, 85.7% 0, 85.7% 16.7%, 100% 16.7%, 100% 50%, 85.7% 50%, 85.7% 66.7%, 71.4% 66.7%, 71.4% 83.3%, 57.1% 83.3%, 57.1% 100%, 42.9% 100%, 42.9% 83.3%, 28.6% 83.3%, 28.6% 66.7%, 14.3% 66.7%, 14.3% 50%, 0 50%, 0 16.7%, 14.3% 16.7%);
+}
+
+.colo-vidas-2412 i.is-cheia {
+    background: #e5506b;
+    animation: colo-vida-2412 .5s steps(4) both;
+}
+
+.colo-fala-2412 {
+    min-height: 5.6em;
     margin: 0;
-    font: 400 1.06rem/1.5 Georgia, serif;
-    text-wrap: balance;
+    font: 400 1.14rem/1.4 var(--colo-pixel);
 }
 
-.colo-legenda-2412 p.is-nova {
-    animation: colo-fala-2412 .6s ease both;
+.colo-resto-2412 {
+    opacity: 0;
 }
 
-.colo-legenda-2412 small {
-    color: #e5b9a6;
-    font: italic 400 .88rem/1.4 Georgia, serif;
+.colo-leitor-2412 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.colo-musica-2412 {
+    margin: 22px 4px 0;
+}
+
+.colo-musica-2412 iframe {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
 }
 
 .colo-denovo-2412 {
@@ -18395,370 +18434,17 @@ body.voz-1712-modal-open {
     padding: 0 16px;
     border: 0;
     background: none;
-    color: #b9afbe;
-    font: italic 400 .92rem/1 Georgia, serif;
+    color: #c3b4d1;
+    font: 400 1.02rem/1 var(--colo-pixel);
     cursor: pointer;
 }
 
-/* objetos */
-.colo-item-2412 {
-    cursor: pointer;
-    outline: none;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.colo-item-2412:focus-visible {
-    filter: drop-shadow(0 0 4px #fff);
-}
-
-.colo-2412:not(.is-verao) .colo-item-2412:not([data-colo-item="termometro"]) {
-    cursor: default;
-}
-
-.colo-item-2412[data-colo-item="termometro"],
-.colo-item-2412.is-chamando {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: colo-chama-2412 2.4s ease-in-out infinite;
-}
-
-.colo-2412.is-verao .colo-item-2412[data-colo-item="termometro"] {
-    animation: none;
-}
-
-.colo-mercurio-2412 {
-    transform: scaleY(.22);
-    transform-box: fill-box;
-    transform-origin: bottom;
-    transition: transform 1.7s ease-in;
-}
-
-.colo-2412.is-verao .colo-mercurio-2412 {
-    transform: none;
-}
-
-/* neve e mossoró */
-.colo-neve-2412 circle {
-    animation: colo-cai-2412 6s linear infinite;
-}
-
-.colo-neve-2412,
-.colo-frio-2412,
-.colo-geada-2412,
-.colo-azul-2412,
-.colo-inverno-roupa-2412 {
-    transition: opacity 1.6s ease .5s, transform 1.2s ease .5s;
-}
-
-.colo-azul-2412,
-.colo-penumbra-2412,
-.colo-brilho-tela-2412,
-.colo-brilho-lamp-2412 {
-    pointer-events: none;
-}
-
-.colo-azul-2412 {
-    opacity: .17;
-}
-
-.colo-2412.is-verao .colo-neve-2412,
-.colo-2412.is-verao .colo-frio-2412,
-.colo-2412.is-verao .colo-geada-2412,
-.colo-2412.is-verao .colo-azul-2412,
-.colo-2412.is-verao .colo-inverno-roupa-2412 {
-    opacity: 0;
-}
-
-.colo-2412.is-verao .colo-inverno-roupa-2412 {
-    transform: translateY(-16px);
-}
-
-.colo-boneco-2412 {
-    transform-box: fill-box;
-    transform-origin: bottom;
-    transition: transform 2s ease-in .5s, opacity .5s ease 2.2s;
-}
-
-.colo-2412.is-verao .colo-boneco-2412 {
-    opacity: 0;
-    transform: scale(1.5, .1);
-}
-
-.colo-cartola-2412 {
-    transition: transform 2s ease-in .5s;
-}
-
-.colo-2412.is-verao .colo-cartola-2412 {
-    transform: translate(4px, 47px);
-}
-
-.colo-poca-2412 {
-    opacity: 0;
-    transition: opacity 1s ease 1.6s;
-}
-
-.colo-2412.is-verao .colo-poca-2412 {
-    opacity: .9;
-}
-
-.colo-estrelas-2412 circle {
-    animation: colo-pisca-2412 4s ease-in-out infinite;
-}
-
-.colo-pisca-2412 circle {
-    animation: colo-pisca-2412 2s ease-in-out infinite;
-}
-
-.colo-pisca-2412 circle:nth-child(even) {
-    animation-delay: -1s;
-}
-
-/* vento */
-.colo-helice-2412 {
-    transform-origin: 333px 130px;
-}
-
-.colo-2412.tem-vento .colo-helice-2412 {
-    animation: colo-gira-2412 .55s linear infinite;
-}
-
-.colo-cortina-2412 {
-    transform-origin: 30px 68px;
-}
-
-.colo-cortina-2412.is-dir {
-    transform-origin: 196px 68px;
-}
-
-.colo-2412.tem-vento .colo-cortina-2412 {
-    animation: colo-balanca-2412 2.8s ease-in-out infinite;
-}
-
-/* bolsa de água quente */
-.colo-bolsa-2412 {
-    transition: transform 1s cubic-bezier(.4, 0, .2, 1);
-}
-
-.colo-2412.tem-bolsa .colo-bolsa-2412 {
-    transform: translate(148px, -52px);
-}
-
-.colo-vapor-2412 {
-    opacity: 0;
-}
-
-.colo-2412.tem-bolsa .colo-vapor-2412 {
-    animation: colo-vapor-2412 2.6s ease-in-out 1s infinite;
-}
-
-/* caribes */
-.colo-doce-2412:nth-of-type(n+4) {
-    opacity: 0;
-    transform: translateY(-60px);
-}
-
-.colo-doce-2412 {
-    transition: opacity .25s ease, transform .5s cubic-bezier(.3, 1.4, .6, 1);
-}
-
-.colo-2412.tem-doce .colo-doce-2412 {
-    opacity: 1;
-    transform: none;
-}
-
-.colo-conta-2412 {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .4s ease;
-}
-
-.colo-2412.tem-doce .colo-conta-2412 {
-    opacity: 1;
-}
-
-/* filme */
-.colo-tampa-2412 {
-    transform: scaleY(.16);
-    transform-origin: 194px 541px;
-    transition: transform .8s ease;
-}
-
-.colo-2412.tem-filme .colo-tampa-2412 {
-    transform: none;
-}
-
-.colo-brilho-tela-2412 {
-    opacity: 0;
-    transition: opacity 1s ease .4s;
-}
-
-.colo-2412.tem-filme .colo-brilho-tela-2412 {
-    opacity: .34;
-}
-
-/* luz */
-.colo-cupula-2412 {
-    fill: #ffe3a6;
-    transition: fill 1.4s ease;
-}
-
-.colo-2412.tem-luz .colo-cupula-2412 {
-    fill: #d99a63;
-}
-
-.colo-brilho-lamp-2412 {
-    opacity: .9;
-    transition: opacity 1.4s ease;
-}
-
-.colo-2412.tem-luz .colo-brilho-lamp-2412 {
-    opacity: .4;
-}
-
-.colo-penumbra-2412 {
-    opacity: 0;
-    transition: opacity 1.8s ease;
-}
-
-.colo-2412.tem-luz .colo-penumbra-2412 {
-    opacity: .27;
-}
-
-/* pisca-pisca do teto: um pontinho por cuidado */
-.colo-luz-2412 {
-    pointer-events: none;
-}
-
-.colo-bulbo-2412 {
-    fill: #5d5068;
-    stroke: #1b1424;
-    stroke-width: 2;
-    transition: fill .8s ease;
-}
-
-.colo-halo-2412 {
-    fill: var(--luz);
-    opacity: 0;
-    transition: opacity .8s ease;
-}
-
-.colo-luz-2412.is-acesa .colo-bulbo-2412 {
-    fill: var(--luz);
-}
-
-.colo-luz-2412.is-acesa .colo-halo-2412 {
-    opacity: .28;
-}
-
-/* duda, que chega no final */
-.colo-duda-2412 {
-    opacity: 0;
-    pointer-events: none;
-    transform: translate(-46px, 46px);
-    transform-origin: 131px 450px;
-    transition: opacity .9s ease, transform 1.4s cubic-bezier(.2, .8, .3, 1);
-}
-
-.colo-2412.is-pronto .colo-duda-2412 {
-    opacity: 1;
-    transform: translate(5px, 0) rotate(5deg);
-}
-
-.colo-reserva-2412 {
-    transition: opacity .5s ease;
-}
-
-.colo-2412.is-pronto .colo-reserva-2412 {
-    opacity: 0;
-}
-
-/* júlia */
-.colo-julia-2412 {
-    transform-origin: 248px 450px;
-    animation: colo-respira-2412 4.6s ease-in-out infinite;
-}
-
-.colo-cara-2412 {
-    opacity: 0;
-    transition: opacity .6s ease;
-}
-
-.colo-2412[data-humor="triste"] .colo-triste-2412,
-.colo-2412[data-humor="melhor"] .colo-melhor-2412,
-.colo-2412[data-humor="calma"] .colo-calma-2412 {
-    opacity: 1;
-}
-
-.colo-lagrima-2412 {
-    animation: colo-lagrima-2412 4s ease-in infinite;
-}
-
-.colo-coracao-2412 {
-    fill: #ff9db3;
-    animation: colo-sobe-2412 1.9s ease-out both;
-}
-
-.colo-2412.is-parado * {
-    animation-play-state: paused !important;
-}
-
-@keyframes colo-fala-2412 {
-    from { opacity: 0; transform: translateY(6px); }
-}
-
-@keyframes colo-chama-2412 {
-    50% { transform: scale(1.07); }
-}
-
-@keyframes colo-cai-2412 {
-    from { transform: translate(0, 0); }
-    50% { transform: translate(9px, 92px); }
-    to { transform: translate(-3px, 188px); }
-}
-
-@keyframes colo-pisca-2412 {
-    50% { opacity: .3; }
-}
-
-@keyframes colo-gira-2412 {
-    to { transform: rotate(360deg); }
-}
-
-@keyframes colo-balanca-2412 {
-    50% { transform: skewX(-2deg); }
-}
-
-@keyframes colo-vapor-2412 {
-    0% { opacity: 0; transform: translateY(6px); }
-    50% { opacity: .75; }
-    100% { opacity: 0; transform: translateY(-8px); }
-}
-
-@keyframes colo-respira-2412 {
-    50% { transform: scaleY(1.012); }
-}
-
-@keyframes colo-lagrima-2412 {
-    0%, 30% { opacity: 0; transform: translateY(-3px); }
-    50% { opacity: 1; }
-    100% { opacity: 0; transform: translateY(16px); }
-}
-
-@keyframes colo-sobe-2412 {
-    from { opacity: 0; transform: translateY(0); }
-    25% { opacity: 1; }
-    to { opacity: 0; transform: translateY(-62px); }
+@keyframes colo-vida-2412 {
+    40% { transform: scale(1.5); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .colo-2412 * {
-        animation: none !important;
-        transition-duration: .01s !important;
-        transition-delay: 0s !important;
-    }
-
-    .colo-neve-2412 {
-        opacity: 0;
+    .colo-vidas-2412 i.is-cheia {
+        animation: none;
     }
 }
