@@ -1196,6 +1196,32 @@ document.addEventListener('DOMContentLoaded', () => {
         if (monthContent) monthContent.style.removeProperty('max-height');
     }
 
+    // O diário sempre começa aberto na entry mais recente: o maior data-month e,
+    // dentro dele, o maior dia no título ("24.12 - quinta-feira"). Entry nova no
+    // HTML não precisa de "active".
+    function openLatestDiaryEntry() {
+        const latestMonth = [...monthSections]
+            .filter(section => section.querySelector('.diary-entry'))
+            .reduce((latest, section) =>
+                !latest || section.dataset.month >= latest.dataset.month ? section : latest, null);
+        if (!latestMonth) return;
+
+        const entryDay = entry =>
+            parseInt(entry.querySelector('.accordion-header span')?.textContent, 10) || 0;
+        const latestEntry = [...latestMonth.querySelectorAll('.diary-entry')]
+            .reduce((latest, entry) => entryDay(entry) >= entryDay(latest) ? entry : latest);
+
+        monthSections.forEach(section => {
+            section.classList.toggle('active', section === latestMonth);
+            section.querySelectorAll('.diary-entry').forEach(entry => {
+                entry.classList.toggle('active', entry === latestEntry);
+            });
+        });
+    }
+
+    // Antes dos listeners: o aria-expanded abaixo é lido a partir do "active".
+    openLatestDiaryEntry();
+
     monthSections.forEach(section => {
         const header = section.firstElementChild;
         if (!header || !header.classList.contains('month-header')) return;
