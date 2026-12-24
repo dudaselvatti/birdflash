@@ -18301,3 +18301,199 @@ body.voz-1712-modal-open {
     font-size: .72rem;
     font-style: italic;
 }
+
+/* =========================================================
+   BIRDFLASH · 24.12 · COLINHO À DISTÂNCIA (NATAL, PIXEL ART)
+   ========================================================= */
+.colo-2412 {
+    --colo-pixel: 'Pixelify Sans', 'Courier New', monospace;
+    width: 100%;
+    max-width: 468px;
+    margin: 0 auto;
+    color: #fff6f0;
+    text-align: center;
+}
+
+.colo-2412 [hidden] {
+    display: none !important;
+}
+
+.colo-intro-2412 h2 {
+    margin: 0 0 8px;
+    font: 500 clamp(1.8rem, 8vw, 2.5rem)/1.1 var(--colo-pixel);
+}
+
+.colo-intro-2412 p {
+    max-width: 330px;
+    margin: 0 auto 18px;
+    color: #c3b4d1;
+    font: 400 1.02rem/1.45 var(--colo-pixel);
+}
+
+.colo-jogo-2412 {
+    border: 4px solid #1d1430;
+    background: #1d1430;
+    box-shadow: 0 0 0 4px #7a5590;
+    margin: 4px;
+}
+
+.colo-cena-2412 {
+    position: relative;
+}
+
+.colo-cena-2412 canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 156 / 224;
+    image-rendering: pixelated;
+}
+
+.colo-cena-2412 button {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.colo-cena-2412 button:focus-visible {
+    outline: 3px solid #fff;
+}
+
+.colo-cena-2412 .colo-abraco-2412 {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.colo-caixa-2412 {
+    position: relative;
+    margin-top: 4px;
+    padding: 12px 14px 14px;
+    background: #fff3e0;
+    color: #33203f;
+    text-align: left;
+}
+
+.colo-topo-2412 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font: 600 1.05rem/1 var(--colo-pixel);
+    color: #b5304e;
+}
+
+.colo-vidas-2412 {
+    display: flex;
+    gap: 5px;
+}
+
+.colo-vidas-2412 i {
+    width: 21px;
+    height: 18px;
+    background: #d8c3bd;
+    clip-path: polygon(14.3% 0, 42.9% 0, 42.9% 16.7%, 57.1% 16.7%, 57.1% 0, 85.7% 0, 85.7% 16.7%, 100% 16.7%, 100% 50%, 85.7% 50%, 85.7% 66.7%, 71.4% 66.7%, 71.4% 83.3%, 57.1% 83.3%, 57.1% 100%, 42.9% 100%, 42.9% 83.3%, 28.6% 83.3%, 28.6% 66.7%, 14.3% 66.7%, 14.3% 50%, 0 50%, 0 16.7%, 14.3% 16.7%);
+}
+
+.colo-vidas-2412 i.is-cheia {
+    background: #e5506b;
+    animation: colo-vida-2412 .5s steps(4) both;
+}
+
+.colo-fala-2412 {
+    min-height: 5.6em;
+    margin: 0;
+    font: 400 1.14rem/1.4 var(--colo-pixel);
+}
+
+.colo-resto-2412 {
+    opacity: 0;
+}
+
+.colo-leitor-2412 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.colo-carta-2412 {
+    margin: 26px 4px 0;
+    padding: 26px 20px 24px;
+    border: 4px solid #1d1430;
+    box-shadow: 0 0 0 4px #7a5590;
+    background: #fff3e0;
+    color: #33203f;
+    text-align: left;
+    scroll-margin-top: 16px;
+}
+
+.colo-carta-2412 p {
+    margin: 0 0 16px;
+    font: 400 1.03rem/1.68 Georgia, serif;
+    animation: colo-carta-2412 1.1s ease calc(3.4s + var(--n) * .55s) both;
+}
+
+.colo-carta-2412 .colo-destaque-2412 {
+    margin: 22px 0;
+    color: #b5304e;
+    font: 500 1.24rem/1.4 var(--colo-pixel);
+}
+
+.colo-carta-2412 .colo-assina-2412 {
+    margin: 0;
+    font-style: italic;
+    color: #6d5470;
+}
+
+.colo-musica-2412 {
+    margin: 22px 4px 0;
+}
+
+.colo-musica-2412 iframe {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+}
+
+.colo-denovo-2412 {
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    color: #c3b4d1;
+    font: 400 1.02rem/1 var(--colo-pixel);
+    cursor: pointer;
+}
+
+@keyframes colo-vida-2412 {
+    40% { transform: scale(1.5); }
+}
+
+@keyframes colo-carta-2412 {
+    from { opacity: 0; transform: translateY(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .colo-carta-2412 p,
+    .colo-vidas-2412 i.is-cheia {
+        animation: none;
+    }
+}
+
+/* o reset global do site define a fonte em todo elemento */
+.colo-caixa-2412 span {
+    font-family: var(--colo-pixel);
+}
