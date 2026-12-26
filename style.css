@@ -18497,3 +18497,258 @@ body.voz-1712-modal-open {
 .colo-caixa-2412 span {
     font-family: var(--colo-pixel);
 }
+
+/* =========================================================
+   BIRDFLASH · O JARDIM DA JÚLIA (home, campo e entry de 26.12)
+   ========================================================= */
+.jardim,
+.campo,
+.convite-2612 {
+    --jardim-pixel: 'Pixelify Sans', 'Courier New', monospace;
+    width: 100%;
+    max-width: 468px;
+    margin: 0 auto;
+    color: #fff6f0;
+    text-align: center;
+    /* sem isso a fonte junta "fl" e "flor" fica ilegível */
+    font-variant-ligatures: none;
+}
+
+.jardim {
+    margin: 0 auto 34px;
+}
+
+.jardim [hidden],
+.campo [hidden] {
+    display: none !important;
+}
+
+.jardim h3,
+.campo-subtitulo,
+.convite-2612 h2 {
+    margin: 0 0 14px;
+    font: 500 1.45rem/1.15 var(--jardim-pixel);
+    font-variant-ligatures: none;
+}
+
+.convite-2612 h2 {
+    font-size: clamp(1.8rem, 8vw, 2.4rem);
+}
+
+.jardim-jogo {
+    margin: 4px;
+    border: 4px solid #1d1430;
+    background: #1d1430;
+    box-shadow: 0 0 0 4px #7a5590;
+    scroll-margin-top: 14px;
+}
+
+.jardim-cena {
+    position: relative;
+}
+
+.jardim-cena canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+.jardim-cena button {
+    position: absolute;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.jardim-cena button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -3px;
+}
+
+.jardim-cena button span {
+    padding: 4px 7px 5px;
+    border: 2px solid #1d1430;
+    background: #fff3e0;
+    color: #33203f;
+    font: 500 .92rem/1 var(--jardim-pixel);
+    font-variant-ligatures: none;
+}
+
+.jardim-cena button:active span {
+    transform: translateY(2px);
+}
+
+.jardim-cena .campo-terra {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.jardim-caixa {
+    position: relative;
+    margin-top: 4px;
+    padding: 12px 14px 14px;
+    background: #fff3e0;
+    color: #33203f;
+    text-align: left;
+}
+
+.jardim-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+/* o reset global do site define a fonte em todo elemento */
+.jardim-topo span {
+    color: #b5304e;
+    font: 600 1.05rem/1 var(--jardim-pixel);
+}
+
+.jardim-topo .campo-conta {
+    color: #7a5590;
+    font-weight: 500;
+    font-size: .95rem;
+}
+
+.jardim-fala,
+.jardim-fala span {
+    font: 400 1.1rem/1.38 var(--jardim-pixel);
+    font-variant-ligatures: none;
+}
+
+/* cabe a frase mais comprida sem o campo pular de lugar */
+.jardim-fala {
+    min-height: 9.7em;
+    margin: 0;
+}
+
+.jardim-caixa-curta .jardim-fala {
+    min-height: 2.8em;
+}
+
+.jardim-resto {
+    opacity: 0;
+}
+
+.jardim-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.campo-ver {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 12px;
+    border: 3px solid #1d1430;
+    background: #e5506b;
+    color: #fff;
+    font: 500 1.1rem/1 var(--jardim-pixel);
+    font-variant-ligatures: none;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.campo-ver:focus-visible {
+    outline: 3px solid #7a5590;
+    outline-offset: 2px;
+}
+
+.campo-ver:active {
+    transform: translateY(2px);
+}
+
+.campo-carta {
+    margin: 26px 4px 0;
+    padding: 26px 20px 24px;
+    border: 4px solid #1d1430;
+    box-shadow: 0 0 0 4px #7a5590;
+    background: #fff3e0;
+    color: #33203f;
+    text-align: left;
+    scroll-margin-top: 16px;
+}
+
+.campo-carta p {
+    margin: 0 0 16px;
+    font: 400 1.08rem/1.68 Georgia, serif;
+}
+
+.campo-carta .campo-assina {
+    margin: 0;
+    color: #b5304e;
+    font: 500 1.24rem/1.4 var(--jardim-pixel);
+    font-variant-ligatures: none;
+}
+
+.campo-subtitulo {
+    margin-top: 32px;
+}
+
+.campo-colecao {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 4px;
+}
+
+.campo-colecao button {
+    padding: 8px 4px 0;
+    border: 2px solid #4b3a63;
+    background: #241a35;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.campo-colecao button:disabled {
+    border-color: #2a2138;
+    background: #15101f;
+    cursor: default;
+}
+
+.campo-colecao button:focus-visible {
+    outline: 3px solid #fff;
+}
+
+.campo-colecao canvas {
+    display: block;
+    width: 38px;
+    height: 64px;
+    margin: 0 auto;
+    image-rendering: pixelated;
+}
+
+.campo-denovo {
+    min-height: 44px;
+    margin-top: 14px;
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    color: #c3b4d1;
+    font: 400 1.02rem/1 var(--jardim-pixel);
+    cursor: pointer;
+}
+
+@media (max-width: 374px) {
+    .campo .jardim-fala {
+        min-height: 11.1em;
+    }
+}
+
+@media (max-width: 340px) {
+    .campo .jardim-fala {
+        min-height: 12.5em;
+    }
+}
