@@ -1,7 +1,7 @@
 // =========================================================
 // BIRDFLASH · O JARDIM DA JÚLIA
 // Tudo em pixel art, desenhado no canvas.
-//   1. jardim (página inicial): a julinha anda até um dos três caminhos
+//   1. jardim (abre pelo card da home): a julinha anda até um dos três caminhos
 //   2. campo: ela passeia e as tulipas brotam pelo caminho; as que têm
 //      envelope guardam uma frase, e a cartinha vem no fim
 //   3. floricultura: ela monta um buquê, e cada planta quer dizer uma coisa
@@ -549,10 +549,10 @@
         document.querySelectorAll('.app-view').forEach(view => view.classList.toggle('active', view.dataset.view === nome));
         document.body.dataset.birdflashView = nome;
     }
-    const rolar = (alvo, bloco = 'start') => alvo?.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: bloco });
+    const rolar = alvo => alvo?.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: 'start' });
 
     // =====================================================
-    // 1. O JARDIM (página inicial)
+    // 1. O JARDIM
     // =====================================================
     function iniciarJardim() {
         const root = document.getElementById('jardim');
@@ -710,8 +710,8 @@
             voz.dizer(FALAS[nome] || FALAS.indo);
             julia.alvo = PARADAS[nome];
             julia.ao = () => setTimeout(() => {
-                // se ela já saiu da página inicial, ninguém puxa de volta
-                if (!document.getElementById('home-view').classList.contains('active')) return;
+                // se ela já saiu do jardim, ninguém puxa de volta
+                if (!document.getElementById('jardim-view').classList.contains('active')) return;
                 abrirVista(nome);
                 window.scrollTo(0, 0);
                 julia.x = 90;
@@ -723,10 +723,9 @@
         voz.dizer(save.lidas.length ? FALAS.jardimVolta : FALAS.jardim);
         animar(tela, desenhar);
 
-        // "voltar pro jardim" cai direto no jardim, e não no topo da página
         document.querySelectorAll('[data-ir-jardim]').forEach(botao => botao.addEventListener('click', () => {
-            abrirVista('home');
-            requestAnimationFrame(() => rolar(root, 'center'));
+            abrirVista('jardim');
+            window.scrollTo(0, 0);
         }));
     }
 
