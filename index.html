@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>thinking about you...</title>
-    <link href="style.css?v=20261226-1" rel="stylesheet" />
+    <link href="style.css?v=20261226-2" rel="stylesheet" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600&amp;display=swap" />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./favicon.png" />
@@ -8462,9 +8462,12 @@ O story viewer fica junto da entry; o JS o move para o body.
 </div>
 <div class="jardim-caixa jardim-caixa-curta">
 <div class="jardim-topo"><span>duda</span></div>
-<p class="jardim-fala">hoje tu me disse que nunca ganhou uma flor. eu queria te dar uma. muitas, na verdade. então eu plantei um jardim pra ti.</p>
+<p class="jardim-fala">hoje tu me contou que nunca ganhou uma flor. assim que tu falou, eu já tive essa ideia e sentei pra montar. eu queria te dar uma flor. muitas, na verdade. então fiz um jardim inteiro pra ti.</p>
 <button type="button" class="campo-ver" data-ir-jardim>ir pro meu jardim</button>
 </div>
+</div>
+<div class="convite-musica-2612">
+<iframe src="https://open.spotify.com/embed/track/2LzOTLGAqF9IPkwHFiCysq?utm_source=generator&amp;theme=0" title="música do dia no Spotify" width="100%" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
 </div>
 </section>
                                         </div>
@@ -8693,6 +8696,80 @@ O story viewer fica junto da entry; o JS o move para o body.
             </div>
         </section>
 
+        <section class="app-view flori-view" id="flori-view" data-view="floricultura">
+            <div class="view-topbar">
+                <button class="view-back" data-ir-jardim type="button">← voltar pro jardim</button>
+                <span>floricultura</span>
+            </div>
+            <div class="campo flori" id="flori">
+                <div class="jardim-jogo" id="flori-jogo">
+                    <div class="jardim-cena">
+                        <canvas id="flori-tela" width="156" height="150" role="img"
+                            aria-label="floricultura em pixel art, com a duda de avental atrás do balcão e o buquê sendo montado"></canvas>
+                    </div>
+                    <div class="jardim-caixa" id="flori-caixa">
+                        <div class="jardim-topo"><span>duda, a florista</span><span class="campo-conta" id="flori-conta"></span></div>
+                        <p class="jardim-fala" id="flori-fala" aria-hidden="true"></p>
+                        <p class="jardim-leitor" id="flori-leitor" aria-live="polite"></p>
+                        <button type="button" class="campo-ver" id="flori-pronto" hidden>embrulhar o meu buquê</button>
+                    </div>
+                </div>
+
+                <div id="flori-balcao">
+                    <div class="flori-abas" role="group" aria-label="o que colocar no buquê">
+                        <button type="button" data-flori-aba="tulipas">tulipas</button>
+                        <button type="button" data-flori-aba="flores">outras flores</button>
+                        <button type="button" data-flori-aba="matinhos">matinhos</button>
+                    </div>
+                    <div class="campo-colecao flori-baldes" id="flori-baldes"></div>
+                    <div class="flori-acoes">
+                        <button type="button" id="flori-tirar">tirar a última</button>
+                        <button type="button" id="flori-surpresa">deixa a duda escolher</button>
+                    </div>
+                </div>
+
+                <div id="flori-entrega" hidden>
+                    <article class="campo-carta flori-cartao" id="flori-cartao">
+                        <h3>o teu buquê quer dizer:</h3>
+                        <ul id="flori-significados"></ul>
+                        <p class="campo-assina">da tua florista ♡</p>
+                    </article>
+                    <article class="flori-ingresso" aria-label="ingresso de cinema">
+                        <div>
+                            <small>vale uma sessão de cinema</small>
+                            <strong>imagine eu e você</strong>
+                            <p>data: assim que a gente se encontrar</p>
+                            <p>lugares: bem grudadas</p>
+                        </div>
+                        <span aria-hidden="true">pra duas</span>
+                    </article>
+                    <button class="campo-denovo" id="flori-denovo" type="button">montar outro buquê ↺</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="app-view canteiro-view" id="canteiro-view" data-view="canteiro">
+            <div class="view-topbar">
+                <button class="view-back" data-ir-jardim type="button">← voltar pro jardim</button>
+                <span>canteiro</span>
+            </div>
+            <div class="campo canteiro" id="canteiro">
+                <div class="jardim-jogo" id="canteiro-jogo">
+                    <div class="jardim-cena">
+                        <canvas id="canteiro-tela" width="156" height="164" role="img"
+                            aria-label="canteiro em pixel art onde nasce uma tulipa por dia"></canvas>
+                    </div>
+                    <div class="jardim-caixa" id="canteiro-caixa">
+                        <div class="jardim-topo"><span>duda</span><span class="campo-conta" id="canteiro-conta"></span></div>
+                        <p class="jardim-fala" id="canteiro-fala" aria-hidden="true"></p>
+                        <p class="jardim-leitor" id="canteiro-leitor" aria-live="polite"></p>
+                    </div>
+                </div>
+                <h3 class="campo-subtitulo">as que já nasceram</h3>
+                <div class="campo-colecao flori-baldes" id="canteiro-dias"></div>
+            </div>
+        </section>
+
         <section class="app-view lore-view" id="lore-view" data-view="lore">
             <div class="view-topbar">
                 <button class="view-back" data-open-view="home" type="button">← voltar pro birdflash</button>
@@ -8878,7 +8955,7 @@ O story viewer fica junto da entry; o JS o move para o body.
     </div>
 
     <script src="script.js?v=20261226-1"></script>
-    <script src="jardim.js?v=20261226-1"></script>
+    <script src="jardim.js?v=20261226-2"></script>
     <script src="birdflash_1010_corrigido.js?v=20261010-2" defer></script>
     <script type="module" src="firebase-codeds.js?v=1"></script>
 </body>

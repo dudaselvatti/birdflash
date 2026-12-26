@@ -4,8 +4,10 @@
 //   1. jardim (página inicial): a julinha anda até um dos três caminhos
 //   2. campo: ela passeia e as tulipas brotam pelo caminho; as que têm
 //      envelope guardam uma frase, e a cartinha vem no fim
-//   3. convite: a entry de 26.12, que leva até o jardim
-// A floricultura e o canteiro ainda vão abrir: as falas deles estão em FALAS.
+//   3. floricultura: ela monta um buquê, e cada planta quer dizer uma coisa
+//   4. canteiro: nasce uma tulipa com recadinho por dia, a partir de INICIO
+//   5. convite: a entry de 26.12, que leva até o jardim
+// Os textos ficam todos aqui em cima: FALAS, TULIPAS, FLORES, MATINHOS e DIAS.
 // O progresso fica salvo no aparelho (SAVE).
 // =========================================================
 (() => {
@@ -18,8 +20,8 @@
         jardim: 'oi, julinha. esse jardim é teu. por onde tu quer ir?',
         jardimVolta: 'teu jardim tá te esperando. por onde tu quer ir hoje?',
         indo: 'bora pro campo.',
-        floricultura: 'a florista ainda tá arrumando os baldes de flor. volta daqui a pouquinho.',
-        canteiro: 'a terra já tá prontinha. logo começa a nascer uma flor por dia aqui.',
+        floricultura: 'a florista já tá te esperando.',
+        canteiro: 'vem ver o que nasceu hoje.',
         inicio: 'tu me contou que nunca ganhou uma flor. então passa o dedo pelo campo e vai andando, que eu planto por onde tu passar.',
         primeira: 'olha. a tua primeira flor. e a segunda. e a terceira. eu não consegui parar numa só.',
         dica: 'as que têm cartinha guardam um recadinho meu. abre as que tu quiser.',
@@ -27,6 +29,16 @@
         voltouTudo: 'tu já achou todos os recadinhos. mas as flores continuam nascendo pra ti.',
         panorama: 'tu nunca tinha ganhado uma flor. agora tu tem um campo inteiro.',
         buque: 'e eu vim te entregar mais umas, porque uma só nunca ia ser suficiente.',
+        flori: 'oi, moça bonita. hoje é tudo por conta da casa. escolhe o que tu quiser, que eu vou te contando o que cada flor quer dizer.',
+        cheio: 'esse buquê já tá quase do teu tamanho. bora embrulhar?',
+        matinhoCheio: 'já tem matinho pra dar volume até demais. agora bota umas flores.',
+        vazio: 'ainda não tem nada aqui. qual vai ser a primeira?',
+        surpresa: 'como tu ainda não sabe a tua favorita, eu juntei um pouquinho de tudo.',
+        entrega: 'prontinho. é teu. e tem um cartão e um ingresso aqui embaixo.',
+        diaNovo: 'nasceu flor nova hoje. toca na que tá com cartinha.',
+        diaLido: 'a de hoje tu já abriu. amanhã nasce outra.',
+        diaBroto: 'essa aqui ainda tá dormindo. cada dia acorda uma.',
+        diaTudo: 'o canteiro floresceu inteirinho. e ele é todo teu.',
         fim: 'todas essas flores são tuas. e ainda tem recadinho escondido pra quando tu quiser voltar.',
         fimTudo: 'todas essas flores são tuas. e os recadinhos ficam guardados aqui embaixo.'
     };
@@ -60,6 +72,33 @@
         ['world\'s favorite', 'classica', '#e23a2e', 'borda', '#ffd24a', 'caso tu tenha esquecido hoje: tu é minha princesa, minha melhor amiga, minha bissexualzinha, minha nightwing, minha shaw, meu amorzinho e a garota com quem eu quero compartilhar todas as versões do meu futuro.']
     ];
     const TOTAL = TULIPAS.length;
+
+    // O que cada planta quer dizer: [artigo e nome, significado]
+    const TULIPA_QUER = [
+        'eu te daria um campo inteiro.',
+        'a tua primeira flor vai ser sempre minha.',
+        'mais uma, só porque eu quis.',
+        'se tu gosta, eu trago todas.'
+    ];
+    const FLORES = {
+        lirio: ['o lírio', 'eu te desafio a me amar.'],
+        rosa: ['a rosa', 'eu sei que é clichê. eu te amo mesmo assim.'],
+        girassol: ['o girassol', 'eu viro pro teu lado sem nem perceber.'],
+        margarida: ['a margarida', 'nem precisa tirar as pétalas. é bem me quer.'],
+        peonia: ['a peônia', 'pode se abrir no teu tempo. eu espero.'],
+        hortensia: ['a hortênsia', 'eu te quero em todas as tuas cores.'],
+        lavanda: ['a lavanda', 'deita aqui e descansa em mim.'],
+        iris: ['a íris', 'eu te acharia em qualquer universo.'],
+        papoula: ['a papoula', 'eu sonho contigo até acordada.'],
+        cravo: ['o cravo', 'não briguei com rosa nenhuma. só quero dengo.']
+    };
+    const MATINHOS = {
+        eucalipto: ['o eucalipto', 'respira fundo. eu tô aqui.'],
+        samambaia: ['a samambaia', 'um dia vai ter uma dessas na nossa sala.'],
+        mosquitinho: ['o mosquitinho', 'eu amo até as tuas coisinhas mais pequenininhas.'],
+        ruscus: ['o ruscus', 'eu te seguro firme.'],
+        hera: ['a hera', 'grudei e não largo mais.']
+    };
 
     // a = pétala da frente, b = pétalas de trás
     const FORMAS = {
@@ -371,16 +410,67 @@
     }
 
     // ---------- memória do aparelho ----------
+    // Um recadinho por dia: o primeiro é o de INICIO. Pra durar mais, é só escrever
+    // mais linhas (o canteiro mostra as 30 mais recentes).
+    const INICIO = [2026, 11, 26]; // ano, mês (janeiro é 0), dia
+    const DIAS = [
+        'a primeira. amanhã tem outra, e depois mais outra. é assim que eu quero cuidar de ti.',
+        'hoje é dia de amanhecer na colheita. quando ele chegar, eu quero ouvir todos os teus surtos.',
+        'bebe uma aguinha por mim. eu sei que tu esqueceu.',
+        'essa é só pra avisar que eu pensei em ti hoje. de novo.',
+        'se o dia tiver difícil, encosta aqui. flor também serve de colo.',
+        'último dia do ano. e a melhor coisa dele foi tu.',
+        'a primeira flor do ano. quero todas as próximas contigo.',
+        'essa veio com cheirinho de chuva, pra dar um descanso desse calor infernal.',
+        'tu é linda. era só isso. pode voltar pro que tu tava fazendo.',
+        'amanhã é dia 5. eu já tô boba desde hoje.',
+        'cinco meses oficialmente tua. e eu escolheria tudo de novo.',
+        'um cafuné em formato de tulipa.',
+        'me conta uma fofoca hoje. eu quero a versão longa.',
+        'essa flor não sabe fazer nada. ela só gosta muito de ti.',
+        'metade do canteiro já floresceu. e eu ainda tenho muita flor pra te dar.',
+        'eu continuo detestando caribe de banana. e continuo comprando 700 pra ti.',
+        'o nightwing tem os bastões. tu tem a mim. acho que tu saiu ganhando.',
+        'vai dormir cedinho hoje, tá? a gente se encontra no sonho.',
+        'um dia eu te entrego uma dessas de verdade, na tua mão.',
+        'a buffy salvou o mundo um monte de vezes. tu só precisa passar pelo dia de hoje.',
+        'na nossa casa vai ter flor na mesa e ar-condicionado no 17.',
+        'se tu tá lendo isso, eu tô com saudade. funciona em qualquer horário.',
+        'que a sorte esteja sempre a teu favor. em todos os distritos.',
+        'eu tenho orgulho de ti. até nos dias em que tu só conseguiu levantar.',
+        'não precisa responder rápido. (talvez eu faça um draminha.)',
+        'são paulo já tá te esperando. eu também, só que mais.',
+        'eu gosto do teu jeito de gostar das coisas.',
+        'qualquer lugar contigo dentro vira o meu favorito.',
+        'essa é quase a última. mas tu sabe que eu não sei parar numa só.',
+        'trinta flores. e eu ainda te daria mais trinta. e mais trinta depois.'
+    ];
+    // Quantas já nasceram, pelo dia no relógio de quem está olhando.
+    function nasceram() {
+        const agora = new Date();
+        const dia = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate()) - Date.UTC(...INICIO);
+        return Math.max(1, Math.min(DIAS.length, Math.round(dia / 864e5) + 1));
+    }
+    const dataDe = i => {
+        const d = new Date(Date.UTC(...INICIO) + i * 864e5);
+        return `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+    };
+    const tulipaDoDia = i => (i * 7 + 14) % TOTAL;
+
+    const ehTulipa = id => /^t\d+$/.test(id) && Number(id.slice(1)) < TOTAL;
+    const ehPlanta = id => typeof id === 'string' && (ehTulipa(id) || Object.hasOwn(FLORES, id) || Object.hasOwn(MATINHOS, id));
     function lerSave() {
         try {
             const s = JSON.parse(localStorage.getItem(SAVE) || 'null') || {};
             const lidas = Array.isArray(s.lidas) ? s.lidas : [];
             return {
                 lidas: lidas.filter((n, i) => Number.isInteger(n) && n >= 0 && n < TOTAL && lidas.indexOf(n) === i),
-                fim: Boolean(s.fim)
+                fim: Boolean(s.fim),
+                buque: (Array.isArray(s.buque) ? s.buque : []).filter(ehPlanta),
+                dias: (Array.isArray(s.dias) ? s.dias : []).filter(n => Number.isInteger(n) && n >= 0 && n < DIAS.length)
             };
         } catch (e) {
-            return { lidas: [], fim: false };
+            return { lidas: [], fim: false, buque: [], dias: [] };
         }
     }
     const save = lerSave();
@@ -594,10 +684,13 @@
                 });
                 por(ctx, baldes[n], x, y);
             });
-            // canteiro: por enquanto, só um brotinho
-            R(ctx, 146, 90, 1, 4, '#3f8a52');
-            R(ctx, 144, 89, 2, 2, '#7ccb6e');
-            R(ctx, 147, 88, 2, 2, '#7ccb6e');
+            // canteiro: uma por dia
+            for (let i = 0; i < 30; i += 1) {
+                const x = 122 + (i % 10) * 5.4;
+                const y = 91 + Math.floor(i / 10) * 5;
+                if (i < Math.min(30, nasceram())) tulipa(ctx, tulipaDoDia(i), 'P', x, y);
+                else R(ctx, x, y - 2, 1, 2, '#7ccb6e');
+            }
             ctx.drawImage(cerca, 116, 96);
             por(ctx, regador, 163, 108);
 
@@ -616,15 +709,15 @@
             const nome = botao.dataset.jardimCaminho;
             voz.dizer(FALAS[nome] || FALAS.indo);
             julia.alvo = PARADAS[nome];
-            julia.ao = nome === 'campo' ? () => setTimeout(() => {
+            julia.ao = () => setTimeout(() => {
                 // se ela já saiu da página inicial, ninguém puxa de volta
                 if (!document.getElementById('home-view').classList.contains('active')) return;
-                abrirVista('campo');
+                abrirVista(nome);
                 window.scrollTo(0, 0);
                 julia.x = 90;
                 julia.y = 124;
                 voz.dizer(FALAS.jardimVolta);
-            }, 350) : null;
+            }, 350);
         }));
 
         voz.dizer(save.lidas.length ? FALAS.jardimVolta : FALAS.jardim);
@@ -1076,7 +1169,456 @@
     }
 
     // =====================================================
-    // 3. O CONVITE (entry de 26.12)
+    // 3. A FLORICULTURA
+    // =====================================================
+    // Flores redondas: n pétalas, raio R, e cor(r, meio da pétala, ângulo).
+    function radial(n, raio, fundo, cor, giro = 0) {
+        return sprite(15, 15, c => {
+            for (let y = 0; y < 15; y += 1) for (let x = 0; x < 15; x += 1) {
+                const r = Math.hypot(x - 7, y - 7);
+                const a = Math.atan2(y - 7, x - 7) + giro;
+                const petala = Math.abs(Math.cos(a * n / 2));
+                if (r <= raio * (fundo + (1 - fundo) * petala)) R(c, x, y, 1, 1, cor(r, petala, a, x, y));
+            }
+        }, '#4a1f45');
+    }
+    const espiral = (claro, medio, escuro) => (r, p, a) => {
+        const k = Math.sin(r * 2.1 + a);
+        return r < 1.2 ? escuro : k > .45 ? claro : k > -.5 ? medio : escuro;
+    };
+    const DESENHOS = {
+        lirio: () => radial(6, 7.6, .28, (r, p) => (r < 1.6 ? '#b8d98a' : r > 2.4 && r < 3.6 && p > .97 ? '#e8843c' : p > .9 ? '#ff9fc0' : '#fff2f6'), Math.PI / 6),
+        rosa: () => radial(5, 6.8, .88, espiral('#ff6a7d', '#dc2f4c', '#a51c3a')),
+        girassol: () => radial(12, 7.6, .7, (r, p, a, x, y) => (r < 3.6 ? ((x + y) % 2 ? '#6b3d24' : '#8d5530') : p > .7 ? '#ffd02e' : '#f0a51f')),
+        margarida: () => radial(10, 6.9, .62, (r, p) => (r < 2.3 ? '#ffc933' : p > .5 ? '#ffffff' : '#dcd6ee')),
+        peonia: () => radial(9, 7.5, .86, espiral('#ffd3e2', '#ff9dbf', '#e8709c')),
+        hortensia: () => radial(9, 7.5, .9, (r, p, a, x, y) => (x % 3 === 1 && y % 3 === 1 ? '#fffbe6' : ['#7fa2f0', '#9b8ff0', '#b79af2', '#8fb8f7'][(Math.floor(x / 3) + Math.floor(y / 3) * 2) % 4])),
+        iris: () => radial(6, 7.6, .4, (r, p) => (r < 4.6 && p > .95 ? '#ffd34d' : p > .7 ? '#8a5fd6' : '#6440b0'), Math.PI / 6),
+        papoula: () => radial(4, 7, .8, (r, p, a, x, y) => (r < 1.5 ? '#a9c46a' : r < 2.8 ? '#33203f' : p > .6 ? '#ff5a3c' : '#d93a2b'), Math.PI / 4),
+        cravo: () => radial(13, 7.3, .78, (r, p, a) => (Math.sin(r * 2.6) > 0 ? '#ffb3a0' : Math.sin(a * 7) > 0 ? '#ff8b7a' : '#ec6a62')),
+        lavanda: () => sprite(15, 19, c => {
+            [[7, 0], [6, 2], [8, 3], [6, 5], [8, 6], [5, 8], [7, 9], [9, 9], [6, 12], [8, 12]].forEach(([x, y], i) => {
+                R(c, x - 1, y, 3, 3, i % 2 ? '#9a78e0' : '#b79af2');
+                R(c, x, y, 1, 1, '#dccbff');
+            });
+            R(c, 7, 15, 1, 4, '#5fb565');
+        }, '#4a2f78'),
+        eucalipto: () => sprite(15, 38, c => {
+            R(c, 7, 2, 1, 36, '#6f9a86');
+            for (let y = 2; y < 32; y += 6) {
+                const r = y < 6 ? 1 : 2;
+                bola(c, 7 - r - 1, y + 1, r, '#9cc9b4');
+                bola(c, 7 + r + 1, y + 3, r, '#84b8a2');
+                R(c, 7 - r - 2, y, 1, 1, '#d2ecdf');
+            }
+        }, '#2f5a50'),
+        samambaia: () => sprite(15, 38, c => {
+            for (let y = 1; y < 34; y += 2) {
+                const w = Math.min(7, 1 + Math.floor(y / 3.2));
+                for (let i = 1; i <= w; i += 1) [-1, 1].forEach(l => R(c, 7 + l * i, y + Math.floor(i / 2.5), 1, 1, i > w - 2 ? '#a5dd7a' : '#6cbb58'));
+            }
+            R(c, 7, 0, 1, 38, '#4a9148');
+        }, '#2a6338'),
+        mosquitinho: () => sprite(17, 38, c => {
+            R(c, 8, 10, 1, 28, '#7fb27a');
+            [[3, 9], [13, 7], [5, 3], [11, 2], [8, 6], [1, 14], [15, 13], [8, 0], [4, 16], [12, 17]].forEach(([x, y]) => {
+                const passos = 12;
+                for (let i = 0; i <= passos; i += 1) R(c, 8 + (x - 8) * (1 - i / passos), y + (24 - y) * i / passos, 1, 1, '#7fb27a');
+            });
+            [[3, 9], [13, 7], [5, 3], [11, 2], [8, 6], [1, 14], [15, 13], [8, 0], [4, 16], [12, 17]].forEach(([x, y]) => {
+                R(c, x - 1, y, 3, 1, '#fff');
+                R(c, x, y - (y ? 1 : 0), 1, 3, '#fff');
+                R(c, x, y, 1, 1, '#ffe9a8');
+            });
+        }, '#6d7fa0'),
+        ruscus: () => sprite(15, 38, c => {
+            for (let y = 1; y < 32; y += 5) [-1, 1].forEach(l => {
+                [[1, 3, 2], [2, 1, 4], [3, 0, 4], [4, -1, 3], [5, -2, 2]].forEach(([x, dy, k]) => R(c, 7 + l * x, y + dy + (l > 0 ? 2 : 0) + 1, 1, k, x === 3 ? '#5fb06a' : '#3f8f55'));
+            });
+            R(c, 7, 0, 1, 38, '#2f7548');
+        }, '#1c4a38'),
+        hera: () => sprite(17, 38, c => {
+            for (let y = 3; y < 38; y += 1) R(c, 8 + Math.round(Math.sin(y / 4) * 2), y, 1, 1, '#4a9148');
+            for (let y = 0, i = 0; y < 30; y += 5, i += 1) mapa(c, ['xx.xx', 'xxxxx', '.xxx.', '..x..'], i % 2 ? 10 : 2, y + 1, i % 3 ? '#58b06a' : '#8fd07c');
+        }, '#24593a')
+    };
+    function planta(id) {
+        if (ehTulipa(id)) return cabeca(Number(id.slice(1)), 'G');
+        return cache[`flori${id}`] || (cache[`flori${id}`] = DESENHOS[id]());
+    }
+    const LUGAR_FLOR = [[0, -8], [-13, -10], [13, -11], [-7, -21], [7, -22], [-20, -20], [20, -21], [0, -33], [-14, -32], [14, -33], [-25, -31], [25, -32]];
+    const LUGAR_MATO = [[-16, -.38], [16, .38], [0, 0], [-24, -.62], [24, .62], [-8, -.2], [8, .2]];
+    // (x, y) é a boca do papel; o embrulho desce daí.
+    function desenharBuque(c, ids, x, y, embrulhado) {
+        ids.filter(id => MATINHOS[id]).forEach((id, i) => {
+            const [dx, giro] = LUGAR_MATO[i];
+            const s = planta(id);
+            c.save();
+            c.imageSmoothingEnabled = false;
+            c.translate(x + Math.round(dx * .5), y + 6);
+            c.rotate(giro);
+            c.drawImage(s, -Math.floor(s.width / 2), -s.height - 12);
+            c.restore();
+        });
+        const flores = ids.filter(id => !MATINHOS[id]).map((id, i) => ({ id, x: LUGAR_FLOR[i][0], y: LUGAR_FLOR[i][1] }));
+        flores.forEach(f => {
+            for (let k = 0; k <= 20; k += 1) R(c, x + f.x * (1 - k / 20), y + f.y + (4 - f.y) * k / 20, 1, 1, '#4fa35c');
+        });
+        flores.sort((a, b) => a.y - b.y).forEach(f => {
+            const s = planta(f.id);
+            c.drawImage(s, x + f.x - Math.floor(s.width / 2), y + f.y - Math.floor(s.height / 2) - (f.id === 'lavanda' ? 4 : 0));
+        });
+        for (let k = 0; k < 27; k += 1) {
+            const w = 37 - Math.floor(k * .95);
+            const px = x - Math.floor(w / 2);
+            R(c, px - 1, y + k, w + 2, 1, INK);
+            R(c, px, y + k, w, 1, embrulhado ? '#ffd9e2' : '#fff3e0');
+            R(c, px + w - 5, y + k, 4, 1, embrulhado ? '#f5b3c4' : '#e8d3b8');
+        }
+        R(c, x - 19, y - 1, 39, 1, INK);
+        R(c, x - 6, y + 27, 13, 1, INK);
+        if (embrulhado) {
+            R(c, x - 14, y + 11, 27, 3, '#e5506b');
+            mapa(c, ['xxx...xxx', 'xxxx.xxxx', '.xxxxxxx.', '..xx.xx..', '.xx...xx.'], x - 4, y + 10, '#c93a57');
+        } else mapa(c, CORACAO, x - 3, y + 9, '#e5506b');
+    }
+
+    function iniciarFloricultura() {
+        const root = document.getElementById('flori');
+        const tela = document.getElementById('flori-tela');
+        if (!root || !tela) return;
+        const W = 156;
+        const H = 150;
+        const MAX_FLOR = LUGAR_FLOR.length;
+        const MAX_MATO = LUGAR_MATO.length;
+        const ctx = tela.getContext('2d');
+        const pegar = id => document.getElementById(`flori-${id}`);
+        const voz = criarFala(pegar('fala'), pegar('leitor'));
+        const pronto = pegar('pronto');
+        const baldes = pegar('baldes');
+        const florista = [false, true].map(calma => boneca({ ...DUDA, estampa: c => {
+            R(c, 13, 29, 2, 6, '#4f9a72');
+            R(c, 23, 29, 2, 6, '#4f9a72');
+            R(c, 13, 34, 12, 14, '#4f9a72');
+            R(c, 13, 34, 12, 1, '#7cc79c');
+            mapa(c, CORACAO, 15, 37, '#ffd0dc');
+        } }, calma));
+        const julia = boneca(JULIA, true);
+
+        const loja = folha(W, H, c => {
+            R(c, 0, 0, W, H, '#ffdfd8');
+            for (let x = 0; x < W; x += 12) R(c, x, 0, 6, H, '#ffd2ce');
+            // janelinha
+            R(c, 7, 13, 44, 40, INK);
+            R(c, 8, 14, 42, 38, '#fff');
+            c.save();
+            c.beginPath();
+            c.rect(10, 16, 38, 34);
+            c.clip();
+            c.translate(10, 16);
+            ceu(c, 38, 28);
+            morros(c, 38, 28);
+            R(c, 0, 27, 38, 10, '#8fd07c');
+            for (let i = 0; i < 12; i += 1) c.drawImage(cabeca(i * 2, 'P'), -2 + (i % 6) * 7, 25 + Math.floor(i / 6) * 5);
+            c.restore();
+            R(c, 28, 16, 2, 34, '#fff');
+            R(c, 5, 52, 48, 4, INK);
+            R(c, 6, 53, 46, 2, '#fff');
+            // prateleiras com baldes
+            const CORES = ['#6fa8d8', '#e8a54c', '#8a78c8', '#e58aa2', '#6fb58a'];
+            [[60, 34], [60, 66]].forEach(([x, y], l) => {
+                for (let i = 0; i < 5; i += 1) {
+                    const bx = x + 3 + i * 18;
+                    [[0, -3], [6, -6], [11, -2]].forEach(([dx, dy], k) => c.drawImage(cabeca((l * 11 + i * 4 + k * 7) % TOTAL, 'M'), bx + dx - 4, y - 18 + dy));
+                    R(c, bx - 1, y - 9, 14, 10, INK);
+                    R(c, bx, y - 8, 12, 9, CORES[(i + l * 2) % 5]);
+                    R(c, bx, y - 8, 12, 2, misturar(CORES[(i + l * 2) % 5], '#ffffff', .45));
+                }
+                R(c, x - 1, y, 96, 5, INK);
+                R(c, x, y + 1, 95, 3, '#c98660');
+            });
+            // chão
+            R(c, 0, 118, W, 32, '#c98660');
+            for (let y = 124; y < H; y += 8) R(c, 0, y, W, 1, '#a8684a');
+        });
+        const balcao = folha(W, 40, c => {
+            R(c, 0, 0, W, 40, INK);
+            R(c, 0, 1, W, 5, '#fff3e0');
+            R(c, 0, 5, W, 1, '#e2c4ac');
+            R(c, 0, 7, W, 33, '#e58aa2');
+            for (let x = 4; x < W; x += 19) R(c, x, 11, 15, 25, '#f3a5b8');
+        });
+
+        let ids = [...save.buque];
+        let entregue = ids.length > 0;
+        let t = 0;
+        let pulo = 0;
+        let chegada = 9;
+        let coracoes = [];
+        let timers = [];
+
+        function desenhar(dt) {
+            if (!calmo) t += dt;
+            pulo = Math.max(0, pulo - dt * 5);
+            chegada += dt;
+            coracoes = coracoes.filter(c => (c.t += dt) < 1.7);
+            const respira = !calmo && Math.sin(t * 2) > 0 ? 1 : 0;
+            ctx.drawImage(loja, 0, 0);
+            if (!entregue) {
+                por(ctx, florista[t % 4.2 > 4.05 ? 1 : 0], 14, 72 + respira);
+                ctx.drawImage(balcao, 0, 122);
+                desenharBuque(ctx, ids, 102, 97 - Math.round(Math.sin(pulo * Math.PI) * 3), false);
+            } else {
+                const f = calmo ? 1 : suave(Math.min(1, chegada / 1.2));
+                R(ctx, 12, 143, 34, 3, 'rgba(60,30,50,.25)');
+                R(ctx, 112, 143, 34, 3, 'rgba(60,30,50,.25)');
+                por(ctx, florista[1], 10, 86 + respira);
+                por(ctx, julia, 110 + Math.round(50 * (1 - f)), 86 + respira);
+                desenharBuque(ctx, ids, 78, 112 + respira, true);
+            }
+            coracoes.forEach(c => {
+                if (c.t > 0) mapa(ctx, CORACAO, c.x + Math.sin(c.t * 5) * 2, c.y - c.t * 18, c.cor);
+            });
+        }
+
+        const contarDe = lista => ids.filter(id => Object.hasOwn(lista, id)).length;
+        const matos = () => contarDe(MATINHOS);
+        const flores = () => ids.length - matos();
+        const querTulipa = n => TULIPA_QUER[n % TULIPA_QUER.length];
+        function atualizar() {
+            pegar('conta').textContent = entregue ? '♡' : ids.length === 1 ? '1 plantinha' : `${ids.length} plantinhas`;
+            pronto.hidden = entregue || flores() < 3;
+            pegar('balcao').hidden = entregue;
+            pegar('entrega').hidden = !entregue;
+        }
+        function colocar(id) {
+            const mato = Object.hasOwn(MATINHOS, id);
+            if (mato ? matos() >= MAX_MATO : flores() >= MAX_FLOR) {
+                voz.dizer(mato && flores() < MAX_FLOR ? FALAS.matinhoCheio : FALAS.cheio);
+                return;
+            }
+            const tulipas = ids.filter(ehTulipa).length;
+            ids.push(id);
+            pulo = calmo ? 0 : 1;
+            const [nome, quer] = ehTulipa(id) ? [tulipas ? 'essa tulipa' : 'a tulipa', querTulipa(tulipas)] : FLORES[id] || MATINHOS[id];
+            voz.dizer(`${nome} quer dizer: ${quer}`);
+            atualizar();
+        }
+        function escreverCartao() {
+            const linhas = [];
+            let tulipas = 0;
+            ids.forEach(id => {
+                const [nome, quer] = ehTulipa(id) ? ['a tulipa', querTulipa(tulipas++)] : FLORES[id] || MATINHOS[id];
+                if (!linhas.some(l => l[1] === quer)) linhas.push([nome, quer]);
+            });
+            pegar('significados').replaceChildren(...linhas.map(([nome, quer]) => {
+                const li = document.createElement('li');
+                const forte = document.createElement('strong');
+                forte.textContent = nome;
+                li.append(forte, quer);
+                return li;
+            }));
+        }
+        function entregar() {
+            entregue = true;
+            chegada = 0;
+            save.buque = [...ids];
+            salvar();
+            escreverCartao();
+            atualizar();
+            voz.dizer(FALAS.entrega);
+            for (let k = 0; k < 10; k += 1) coracoes.push({ x: 50 + k * 6, y: 70 + (k % 3) * 5, t: -.8 - k * .12, cor: k % 2 ? '#ff8fa8' : '#e5506b' });
+            rolar(pegar('jogo'));
+            timers.push(setTimeout(() => rolar(pegar('cartao')), 4800));
+        }
+        function surpresa() {
+            const sortear = (lista, n) => lista.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).slice(0, n).map(v => v[1]);
+            const tulipas = sortear(TULIPAS.map((_, i) => `t${i}`), 4);
+            const outras = sortear(Object.keys(FLORES).filter(id => id !== 'lirio'), 4);
+            ids = [...sortear([...tulipas, ...outras, 'lirio'], 9), ...sortear(Object.keys(MATINHOS), 5)];
+            pulo = calmo ? 0 : 1;
+            voz.dizer(FALAS.surpresa);
+            atualizar();
+        }
+
+        const ABAS = { tulipas: TULIPAS.map((_, i) => `t${i}`), flores: Object.keys(FLORES), matinhos: Object.keys(MATINHOS) };
+        const abas = [...root.querySelectorAll('[data-flori-aba]')];
+        function mostrarAba(nome) {
+            abas.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.floriAba === nome)));
+            baldes.dataset.aba = nome;
+            baldes.replaceChildren(...ABAS[nome].map(id => {
+                const botao = document.createElement('button');
+                const s = planta(id);
+                const c = folha(19, nome === 'matinhos' ? 40 : 21, k => k.drawImage(s, Math.floor((19 - s.width) / 2), Math.floor(((nome === 'matinhos' ? 40 : 21) - s.height) / 2)));
+                const rotulo = ehTulipa(id) ? TULIPAS[Number(id.slice(1))][0] : (FLORES[id] || MATINHOS[id])[0].slice(2);
+                botao.type = 'button';
+                botao.append(c);
+                if (ehTulipa(id)) botao.setAttribute('aria-label', `tulipa ${rotulo}`);
+                else botao.append(Object.assign(document.createElement('span'), { textContent: rotulo }));
+                botao.addEventListener('click', () => colocar(id));
+                return botao;
+            }));
+        }
+        abas.forEach(b => b.addEventListener('click', () => mostrarAba(b.dataset.floriAba)));
+        pegar('tirar').addEventListener('click', () => {
+            if (!ids.length) voz.dizer(FALAS.vazio);
+            ids.pop();
+            atualizar();
+        });
+        pegar('surpresa').addEventListener('click', surpresa);
+        pegar('caixa').addEventListener('click', () => voz.completar());
+        pronto.addEventListener('click', entregar);
+        pegar('denovo').addEventListener('click', () => {
+            timers.forEach(clearTimeout);
+            timers = [];
+            ids = [];
+            entregue = false;
+            coracoes = [];
+            atualizar();
+            voz.dizer(FALAS.flori);
+            rolar(pegar('jogo'));
+        });
+
+        mostrarAba('tulipas');
+        if (entregue) escreverCartao();
+        atualizar();
+        voz.dizer(entregue ? FALAS.entrega : FALAS.flori);
+        animar(tela, desenhar);
+    }
+
+    // =====================================================
+    // 4. O CANTEIRO
+    // =====================================================
+    function iniciarCanteiro() {
+        const tela = document.getElementById('canteiro-tela');
+        if (!tela) return;
+        const W = 156;
+        const H = 164;
+        const ctx = tela.getContext('2d');
+        const pegar = id => document.getElementById(`canteiro-${id}`);
+        const voz = criarFala(pegar('fala'), pegar('leitor'));
+        const grade = pegar('dias');
+        const POR_LINHA = 6;
+        const primeiro = Math.max(0, nasceram() - 30);
+        const vagas = Array.from({ length: 30 }, (_, k) => ({
+            i: primeiro + k, x: 20 + (k % POR_LINHA) * 23, y: 89 + Math.floor(k / POR_LINHA) * 17
+        }));
+        const envelope = sprite(9, 7, c => {
+            R(c, 0, 0, 9, 7, '#fff8ec');
+            R(c, 1, 1, 1, 1, '#d9b9a8');
+            R(c, 7, 1, 1, 1, '#d9b9a8');
+            mapa(c, ['x.x', 'xxx', '.x.'], 3, 2, '#e5506b');
+        });
+        const jardineira = [miniJulia(0, false), miniJulia(0, true)];
+        const regador = sprite(13, 9, c => {
+            R(c, 3, 2, 7, 7, '#6fb7d8');
+            R(c, 4, 0, 5, 1, '#6fb7d8');
+            R(c, 10, 5, 2, 1, '#6fb7d8');
+            R(c, 11, 3, 2, 2, '#a9dcf0');
+            R(c, 0, 3, 1, 4, '#6fb7d8');
+            R(c, 1, 2, 2, 1, '#6fb7d8');
+            R(c, 1, 7, 2, 1, '#6fb7d8');
+        });
+        const fundo = folha(W, H, c => {
+            ceu(c, W, 56);
+            bola(c, 30, 20, 9, '#fff3c4');
+            bola(c, 30, 20, 7, '#fffbe6');
+            morros(c, W, 58);
+            R(c, 0, 56, W, H - 56, '#8fd07c');
+            for (let i = 0; i < 70; i += 1) R(c, sorte(i) * W, 58 + sorte(i + 70) * 104, 1, 2, '#6fb565');
+            // cerquinha
+            R(c, 0, 53, W, 3, INK);
+            R(c, 0, 54, W, 2, '#fff');
+            for (let x = 2; x < W; x += 9) {
+                R(c, x, 47, 6, 17, INK);
+                R(c, x + 1, 46, 4, 1, INK);
+                R(c, x + 1, 47, 4, 16, '#fff');
+                R(c, x + 4, 47, 1, 16, '#d5c7dc');
+            }
+            // caixote de terra
+            R(c, 4, 72, 148, 90, INK);
+            R(c, 5, 73, 146, 88, '#c98660');
+            R(c, 5, 73, 146, 2, '#e2ab84');
+            R(c, 9, 77, 138, 79, '#8a5a48');
+            for (let y = 81; y < 156; y += 17) {
+                R(c, 9, y + 3, 138, 7, '#9a6650');
+                for (let x = 11; x < 145; x += 6) R(c, x + sorte(x + y) * 4, y + 5 + sorte(x * y) * 4, 2, 1, '#7d4f42');
+            }
+        });
+        let total = 0;
+        let t = 0;
+        let coracoes = [];
+
+        function abrir(i) {
+            pegar('conta').textContent = dataDe(i);
+            voz.dizer(DIAS[i]);
+            if (save.dias.includes(i)) return;
+            save.dias.push(i);
+            salvar();
+            const v = vagas.find(o => o.i === i);
+            if (v) for (let k = 0; k < 4; k += 1) coracoes.push({ x: v.x - 10 + k * 5, y: v.y - 20, t: -k * .12, cor: k % 2 ? '#ff8fa8' : '#e5506b' });
+        }
+        // Roda ao abrir e quando o dia vira com a página aberta.
+        function amanhecer() {
+            total = nasceram();
+            grade.replaceChildren(...Array.from({ length: total }, (_, k) => total - 1 - k).map(i => {
+                const botao = document.createElement('button');
+                const s = cabeca(tulipaDoDia(i), 'G');
+                botao.type = 'button';
+                botao.append(folha(19, 21, c => c.drawImage(s, 2, 2)), Object.assign(document.createElement('span'), { textContent: dataDe(i) }));
+                botao.setAttribute('aria-label', `recadinho de ${dataDe(i)}`);
+                botao.addEventListener('click', () => {
+                    abrir(i);
+                    rolar(pegar('jogo'));
+                });
+                return botao;
+            }));
+            pegar('conta').textContent = `${total}/${DIAS.length}`;
+            const lida = save.dias.includes(total - 1);
+            voz.dizer(!lida ? FALAS.diaNovo : total === DIAS.length ? FALAS.diaTudo : FALAS.diaLido);
+        }
+
+        function desenhar(dt) {
+            if (nasceram() !== total) amanhecer();
+            if (!calmo) t += dt;
+            coracoes = coracoes.filter(c => (c.t += dt) < 1.7);
+            ctx.drawImage(fundo, 0, 0);
+            ctx.drawImage(nuvem, Math.round((t * 2 + 90) % (W + 40)) - 35, 8);
+            por(ctx, jardineira[t % 4 > 3.85 ? 1 : 0], 118, 47);
+            por(ctx, regador, 137, 62);
+            vagas.forEach(v => {
+                if (v.i < total) tulipa(ctx, tulipaDoDia(v.i), 'M', v.x, v.y, 1, !calmo && Math.sin(t * 1.3 + v.x * .2) > .8 ? 1 : 0);
+                else if (v.i < DIAS.length) {
+                    R(ctx, v.x, v.y - 5, 1, 5, '#5fb565');
+                    R(ctx, v.x - 2, v.y - 6, 2, 2, '#7ccb6e');
+                    R(ctx, v.x + 1, v.y - 7, 2, 2, '#a5dd7a');
+                }
+            });
+            vagas.forEach((v, k) => {
+                if (v.i < total && !save.dias.includes(v.i)) por(ctx, envelope, v.x - 4, v.y - 27 + (calmo ? 0 : Math.round(Math.sin(t * 3 + k))));
+            });
+            borboleta(ctx, Math.round(74 + Math.sin(t * .5) * 50), Math.round(66 + Math.sin(t * 1.3) * 7), t, '#ff8fc0');
+            coracoes.forEach(c => {
+                if (c.t > 0) mapa(ctx, CORACAO, c.x + Math.sin(c.t * 5) * 2, c.y - c.t * 15, c.cor);
+            });
+        }
+
+        tela.addEventListener('click', event => {
+            const caixa = tela.getBoundingClientRect();
+            const x = (event.clientX - caixa.left) / caixa.width * W;
+            const y = (event.clientY - caixa.top) / caixa.height * H;
+            const [d, v] = vagas.map(o => [Math.hypot(o.x - x, o.y - (o.i < total ? 13 : 4) - y), o]).sort((a, b) => a[0] - b[0])[0];
+            if (d > 15 || v.i >= DIAS.length) return;
+            if (v.i < total) abrir(v.i);
+            else voz.dizer(FALAS.diaBroto);
+        });
+        pegar('caixa').addEventListener('click', () => voz.completar());
+        amanhecer();
+        animar(tela, desenhar);
+    }
+
+    // =====================================================
+    // 5. O CONVITE (entry de 26.12)
     // =====================================================
     function iniciarConvite() {
         const tela = document.getElementById('convite-tela-2612');
@@ -1109,6 +1651,8 @@
     function iniciar() {
         iniciarJardim();
         iniciarCampo();
+        iniciarFloricultura();
+        iniciarCanteiro();
         iniciarConvite();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar, { once: true });

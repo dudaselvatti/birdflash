@@ -18615,6 +18615,7 @@ body.voz-1712-modal-open {
 .jardim-topo span {
     color: #b5304e;
     font: 600 1.05rem/1 var(--jardim-pixel);
+    font-variant-ligatures: none;
 }
 
 .jardim-topo .campo-conta {
@@ -18755,4 +18756,149 @@ body.voz-1712-modal-open {
     .campo .jardim-fala {
         min-height: 12.5em;
     }
+}
+
+/* floricultura */
+.convite-musica-2612 {
+    margin: 22px 4px 0;
+}
+
+.convite-musica-2612 iframe {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+}
+
+.flori .jardim-fala,
+.canteiro .jardim-fala {
+    min-height: 5.6em;
+}
+
+.flori-abas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 18px 4px 10px;
+}
+
+.flori-abas button,
+.flori-acoes button {
+    min-height: 44px;
+    border: 2px solid #4b3a63;
+    background: #241a35;
+    color: #e6d9f0;
+    font: 500 1rem/1 var(--jardim-pixel);
+    font-variant-ligatures: none;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.flori-abas button[aria-pressed="true"] {
+    border-color: #1d1430;
+    background: #fff3e0;
+    color: #33203f;
+}
+
+.flori-abas button:focus-visible,
+.flori-acoes button:focus-visible {
+    outline: 3px solid #fff;
+}
+
+.flori-baldes button {
+    padding: 7px 2px;
+}
+
+.flori-baldes button:active {
+    transform: translateY(2px);
+}
+
+.flori-baldes canvas {
+    height: auto;
+}
+
+.flori-baldes span {
+    display: block;
+    margin-top: 5px;
+    color: #e6d9f0;
+    font: 400 .76rem/1.1 var(--jardim-pixel);
+    font-variant-ligatures: none;
+}
+
+.flori-baldes[data-aba="matinhos"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.canteiro canvas {
+    cursor: pointer;
+}
+
+.flori-acoes {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 6px;
+    margin: 10px 4px 0;
+}
+
+.flori-cartao h3 {
+    margin: 0 0 16px;
+    font: 500 1.35rem/1.2 var(--jardim-pixel);
+    font-variant-ligatures: none;
+}
+
+.flori-cartao ul {
+    margin: 0 0 20px;
+    list-style: none;
+}
+
+.flori-cartao li {
+    margin-bottom: 11px;
+    font: 400 1.05rem/1.45 Georgia, serif;
+}
+
+.flori-cartao li strong {
+    display: block;
+    color: #7a5590;
+    font: 500 .98rem/1.2 var(--jardim-pixel);
+    font-variant-ligatures: none;
+}
+
+.flori-ingresso {
+    display: flex;
+    margin: 24px 4px 0;
+    border: 4px solid #1d1430;
+    box-shadow: 0 0 0 4px #7a5590;
+    background: #ffd34d;
+    color: #33203f;
+    text-align: left;
+}
+
+.flori-ingresso div {
+    flex: 1;
+    min-width: 0;
+    padding: 18px 16px;
+}
+
+.flori-ingresso small,
+.flori-ingresso strong,
+.flori-ingresso p,
+.flori-ingresso span {
+    display: block;
+    font: 400 1rem/1.4 var(--jardim-pixel);
+    font-variant-ligatures: none;
+}
+
+.flori-ingresso strong {
+    margin: 4px 0 8px;
+    color: #a3243f;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.flori-ingresso span {
+    padding: 0 12px;
+    border-left: 4px dashed #1d1430;
+    writing-mode: vertical-rl;
+    text-align: center;
 }
