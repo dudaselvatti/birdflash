@@ -9830,7 +9830,7 @@ document.addEventListener('DOMContentLoaded', () => {
             estampa: c => mapa(c, NIGHTWING, 10, 34, '#4cc3ff')
         });
         const duda = fazer({
-            cabelo: '#9a6a44', escuro: '#724b30', brilho: '#c4966a', pele: '#ffe6d8', sombra: '#f2c5b3', olho: '#6b4636',
+            cabelo: '#6e4a33', escuro: '#4e3222', brilho: '#966b4b', pele: '#ffe6d8', sombra: '#f2c5b3', olho: '#6b4636',
             roupa: '#efe3d0', roupaEscura: '#cdbba6', comprimento: 43, oculos: true,
             estampa: c => mapa(c, CORACAO, 16, 35, '#e5506b')
         });
