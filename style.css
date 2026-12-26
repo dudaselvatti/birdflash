@@ -18758,6 +18758,26 @@ body.voz-1712-modal-open {
     }
 }
 
+/* card da home */
+.home-menu-card-jardim {
+    grid-column: 1 / -1;
+    min-height: 112px;
+    border-color: rgba(255, 143, 168, .22);
+    background:
+        radial-gradient(circle at top right, rgba(255, 143, 168, .11), transparent 50%),
+        rgba(255, 255, 255, .025);
+}
+
+.home-menu-card-jardim:hover,
+.home-menu-card-jardim:focus-visible {
+    border-color: rgba(255, 143, 168, .4);
+}
+
+.home-menu-card-jardim .home-menu-icon {
+    background: rgba(255, 143, 168, .16);
+    border-color: rgba(255, 143, 168, .25);
+}
+
 /* floricultura */
 .convite-musica-2612 {
     margin: 22px 4px 0;

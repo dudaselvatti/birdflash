@@ -6,7 +6,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>thinking about you...</title>
-    <link href="style.css?v=20261226-2" rel="stylesheet" />
+    <link href="style.css?v=20261226-3" rel="stylesheet" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600&amp;display=swap" />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <link rel="apple-touch-icon" href="./favicon.png" />
@@ -1405,24 +1405,6 @@
                 </p>
             </section>
 
-            <section class="jardim" id="jardim" aria-labelledby="jardim-titulo">
-                <h3 id="jardim-titulo">o jardim da júlia</h3>
-                <div class="jardim-jogo">
-                    <div class="jardim-cena">
-                        <canvas id="jardim-tela" width="180" height="136" role="img"
-                            aria-label="jardim em pixel art com três caminhos: o campo de tulipas, a floricultura e o canteiro"></canvas>
-                        <button type="button" data-jardim-caminho="campo" style="left:1%;top:22%;width:33%;height:58%"><span>campo</span></button>
-                        <button type="button" data-jardim-caminho="floricultura" style="left:34%;top:12%;width:32%;height:58%"><span>floricultura</span></button>
-                        <button type="button" data-jardim-caminho="canteiro" style="left:66%;top:42%;width:33%;height:40%"><span>canteiro</span></button>
-                    </div>
-                    <div class="jardim-caixa jardim-caixa-curta">
-                        <div class="jardim-topo"><span>duda</span></div>
-                        <p class="jardim-fala" id="jardim-fala" aria-hidden="true"></p>
-                        <p class="jardim-leitor" id="jardim-leitor" aria-live="polite"></p>
-                    </div>
-                </div>
-            </section>
-
             <nav class="home-menu" aria-label="seções do birdflash">
                 <button class="home-menu-card" id="home-diary-card" data-open-view="diary" type="button">
                     <span class="home-menu-icon" aria-hidden="true">
@@ -1463,6 +1445,14 @@
                         <span class="lore-home-badge">birdflash comics</span>
                         <strong>our lore</strong>
                         <small>a nossa história em quadrinhos, do capítulo um até a edição mais recente</small>
+                    </span>
+                    <span class="home-menu-arrow" aria-hidden="true">→</span>
+                </button>
+                <button class="home-menu-card home-menu-card-jardim" data-open-view="jardim" type="button">
+                    <span class="home-menu-icon" aria-hidden="true">🌷</span>
+                    <span class="home-menu-copy">
+                        <strong>o jardim da júlia</strong>
+                        <small>um campo, uma floricultura e uma flor nova por dia, tudo teu</small>
                     </span>
                     <span class="home-menu-arrow" aria-hidden="true">→</span>
                 </button>
@@ -8664,6 +8654,30 @@ O story viewer fica junto da entry; o JS o move para o body.
             </section>
         </section>
 
+        <section class="app-view jardim-view" id="jardim-view" data-view="jardim">
+            <div class="view-topbar">
+                <button class="view-back" data-open-view="home" type="button">← voltar pro birdflash</button>
+                <span>jardim</span>
+            </div>
+            <section class="jardim" id="jardim" aria-labelledby="jardim-titulo">
+                <h3 id="jardim-titulo">o jardim da júlia</h3>
+                <div class="jardim-jogo">
+                    <div class="jardim-cena">
+                        <canvas id="jardim-tela" width="180" height="136" role="img"
+                            aria-label="jardim em pixel art com três caminhos: o campo de tulipas, a floricultura e o canteiro"></canvas>
+                        <button type="button" data-jardim-caminho="campo" style="left:1%;top:22%;width:33%;height:58%"><span>campo</span></button>
+                        <button type="button" data-jardim-caminho="floricultura" style="left:34%;top:12%;width:32%;height:58%"><span>floricultura</span></button>
+                        <button type="button" data-jardim-caminho="canteiro" style="left:66%;top:42%;width:33%;height:40%"><span>canteiro</span></button>
+                    </div>
+                    <div class="jardim-caixa jardim-caixa-curta">
+                        <div class="jardim-topo"><span>duda</span></div>
+                        <p class="jardim-fala" id="jardim-fala" aria-hidden="true"></p>
+                        <p class="jardim-leitor" id="jardim-leitor" aria-live="polite"></p>
+                    </div>
+                </div>
+            </section>
+        </section>
+
         <section class="app-view campo-view" id="campo-view" data-view="campo">
             <div class="view-topbar">
                 <button class="view-back" data-ir-jardim type="button">← voltar pro jardim</button>
@@ -8955,7 +8969,7 @@ O story viewer fica junto da entry; o JS o move para o body.
     </div>
 
     <script src="script.js?v=20261226-1"></script>
-    <script src="jardim.js?v=20261226-3"></script>
+    <script src="jardim.js?v=20261226-4"></script>
     <script src="birdflash_1010_corrigido.js?v=20261010-2" defer></script>
     <script type="module" src="firebase-codeds.js?v=1"></script>
 </body>
