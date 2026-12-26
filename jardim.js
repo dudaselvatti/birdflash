@@ -2,7 +2,8 @@
 // BIRDFLASH · O JARDIM DA JÚLIA
 // Tudo em pixel art, desenhado no canvas.
 //   1. jardim (página inicial): a julinha anda até um dos três caminhos
-//   2. campo: 25 tulipas, uma frase em cada uma, e a cartinha no fim
+//   2. campo: ela passeia e as tulipas brotam pelo caminho; as que têm
+//      envelope guardam uma frase, e a cartinha vem no fim
 //   3. convite: a entry de 26.12, que leva até o jardim
 // A floricultura e o canteiro ainda vão abrir: as falas deles estão em FALAS.
 // O progresso fica salvo no aparelho (SAVE).
@@ -10,7 +11,8 @@
 (() => {
     const SAVE = 'birdflash_jardim';
     const INK = '#1d1430';
-    const PRIMEIRA = 12; // a primeira tulipa nasce sempre no meio do campo
+    const POR_PASSEIO = 7; // recadinhos escondidos em cada passeio
+    const PRO_BUQUE = 4; // quantos ela abre até o buquê aparecer
 
     const FALAS = {
         jardim: 'oi, julinha. esse jardim é teu. por onde tu quer ir?',
@@ -18,13 +20,15 @@
         indo: 'bora pro campo.',
         floricultura: 'a florista ainda tá arrumando os baldes de flor. volta daqui a pouquinho.',
         canteiro: 'a terra já tá prontinha. logo começa a nascer uma flor por dia aqui.',
-        inicio: 'tu me contou que nunca ganhou uma flor. então toca aqui na terra, que a primeira vai ser minha.',
-        primeira: 'pronto. a tua primeira flor.',
-        voltou: 'guardei teu campo do jeitinho que tu deixou. ainda tem terra esperando tulipa.',
-        completo: 'pronto, plantei todas. agora vem ver.',
+        inicio: 'tu me contou que nunca ganhou uma flor. então passa o dedo pelo campo e vai andando, que eu planto por onde tu passar.',
+        primeira: 'olha. a tua primeira flor. e a segunda. e a terceira. eu não consegui parar numa só.',
+        dica: 'as que têm cartinha guardam um recadinho meu. abre as que tu quiser.',
+        voltou: 'que bom que tu voltou. passeia de novo, que ainda tem recadinho escondido.',
+        voltouTudo: 'tu já achou todos os recadinhos. mas as flores continuam nascendo pra ti.',
         panorama: 'tu nunca tinha ganhado uma flor. agora tu tem um campo inteiro.',
         buque: 'e eu vim te entregar mais umas, porque uma só nunca ia ser suficiente.',
-        fim: 'todas essas flores são tuas. toca em qualquer uma da coleção pra ler de novo.'
+        fim: 'todas essas flores são tuas. e ainda tem recadinho escondido pra quando tu quiser voltar.',
+        fimTudo: 'todas essas flores são tuas. e os recadinhos ficam guardados aqui embaixo.'
     };
 
     // [nome da tulipa, formato, cor, desenho, segunda cor, frase]
@@ -202,7 +206,7 @@
 
     // ---------- bonequinhas ----------
     const JULIA = { cabelo: '#3b2a3d', escuro: '#281b2c', brilho: '#6d536c', pele: '#ffe3d3', sombra: '#f0bfae', olho: '#6b4636', roupa: '#28345c', roupaEscura: '#1c2545', calca: '#8fa6dc', sapato: '#fff', fim: 38, estampa: c => mapa(c, NIGHTWING, 15, 33, '#4cc3ff') };
-    const DUDA = { cabelo: '#9a6a44', escuro: '#724b30', brilho: '#c4966a', pele: '#ffe6d8', sombra: '#f2c5b3', olho: '#6b4636', roupa: '#f5ead8', roupaEscura: '#d3c1ab', calca: '#56649a', sapato: '#e5506b', fim: 36, oculos: true, estampa: c => mapa(c, CORACAO, 16, 33, '#e5506b') };
+    const DUDA = { cabelo: '#6e4a33', escuro: '#4e3222', brilho: '#966b4b', pele: '#ffe6d8', sombra: '#f2c5b3', olho: '#6b4636', roupa: '#f5ead8', roupaEscura: '#d3c1ab', calca: '#56649a', sapato: '#e5506b', fim: 36, oculos: true, estampa: c => mapa(c, CORACAO, 16, 33, '#e5506b') };
 
     // Mesma cabecinha do 24.12, agora de corpo inteiro (38 x 60).
     function boneca(p, calma) {
@@ -370,11 +374,13 @@
     function lerSave() {
         try {
             const s = JSON.parse(localStorage.getItem(SAVE) || 'null') || {};
-            const lugares = Array.isArray(s.lugares) ? s.lugares : [];
-            const certos = lugares.filter((n, i) => Number.isInteger(n) && n >= 0 && n < TOTAL && lugares.indexOf(n) === i);
-            return { lugares: certos, fim: Boolean(s.fim) && certos.length === TOTAL };
+            const lidas = Array.isArray(s.lidas) ? s.lidas : [];
+            return {
+                lidas: lidas.filter((n, i) => Number.isInteger(n) && n >= 0 && n < TOTAL && lidas.indexOf(n) === i),
+                fim: Boolean(s.fim)
+            };
         } catch (e) {
-            return { lugares: [], fim: false };
+            return { lidas: [], fim: false };
         }
     }
     const save = lerSave();
@@ -573,12 +579,12 @@
             ctx.drawImage(nuvem, Math.round((t * 1.3 + 118) % (W + 40)) - 35, 19);
             moinho(ctx, 24, 76, t * .5);
 
-            // o que ela planta no campo aparece aqui também
+            // as tulipas que ela já abriu no campo aparecem aqui também
             for (let i = 0; i < TOTAL; i += 1) {
                 const linha = Math.floor(i / 9);
                 const x = 6 + (i % 9) * 6.4 + linha * 1.5;
                 const y = 84 + linha * 9;
-                if (i < save.lugares.length) tulipa(ctx, i, 'P', x, y, 1, 0);
+                if (save.lidas.includes(i)) tulipa(ctx, i, 'P', x, y, 1, 0);
                 else R(ctx, x - 1, y - 2, 2, 1, '#6fb565');
             }
             // baldes na frente da floricultura
@@ -621,7 +627,7 @@
             }, 350) : null;
         }));
 
-        voz.dizer(save.lugares.length ? FALAS.jardimVolta : FALAS.jardim);
+        voz.dizer(save.lidas.length ? FALAS.jardimVolta : FALAS.jardim);
         animar(tela, desenhar);
 
         // "voltar pro jardim" cai direto no jardim, e não no topo da página
@@ -665,16 +671,21 @@
         const lugares = LINHAS.flatMap(([y, vao, tam], r) => [0, 1, 2, 3, 4].map(i => ({
             x: Math.round(78 + (i - 2) * vao + (r % 2 ? vao / 4 : -vao / 4)), y, tam
         })));
-        lugares[PRIMEIRA].x = 78;
 
-        // Em volta de cada tulipa com frase nascem outras, menorzinhas.
-        const extras = lugares.flatMap((l, n) => Array.from({ length: 6 }, (_, k) => {
-            const y = Math.round(l.y - 9 + sorte(n * 9 + k) * 15);
-            return {
-                n, y, x: Math.round(l.x - 15 + sorte(n * 7 + k + 300) * 30),
-                tam: y < 118 ? 'P' : 'M', atraso: .5 + k * .16, troca: k > 3 ? 1 + Math.floor(sorte(n + k * 31) * 24) : 0
-            };
-        }));
+        // As tulipas que brotam pelo caminho, em punhados da mesma cor.
+        const mudas = [];
+        for (let y = 80, r = 0; y < 182; y += 5 + (y - HORIZONTE) * .035, r += 1) {
+            const vao = 6.5 + (y - HORIZONTE) * .035;
+            for (let x = 3 + (r % 2) * vao / 2, k = 0; x < 156; x += vao, k += 1) {
+                const n = r * 40 + k;
+                const px = Math.round(x + (sorte(n) - .5) * 4);
+                const punhado = Math.floor((px + Math.sin(y / 11) * 9) / 25) + Math.floor(y / 21) * 9;
+                mudas.push({
+                    x: px, y: Math.round(y + (sorte(n + 500) - .5) * 3), tam: y < 98 ? 'P' : 'M',
+                    id: Math.floor(sorte(sorte(n + 900) > .84 ? n : punhado + 3000) * TOTAL), idade: -1
+                });
+            }
+        }
 
         // O campo sem fim da última cena, em faixas de cor como os da Holanda.
         const infinito = [];
@@ -709,12 +720,6 @@
                 R(c, x + 1, y + 1, 1, 1, '#a9e08e');
             }
         });
-        const monte = folha(11, 5, c => {
-            R(c, 2, 0, 7, 1, '#7d4f42');
-            R(c, 1, 1, 9, 2, '#7d4f42');
-            R(c, 0, 3, 11, 2, '#7d4f42');
-            R(c, 3, 1, 4, 1, '#c4917a');
-        });
         const envelope = sprite(13, 9, c => {
             R(c, 0, 0, 13, 9, '#fff8ec');
             for (let i = 0; i < 6; i += 1) {
@@ -743,16 +748,45 @@
 
         // ---------- estado ----------
         let t = 0;
-        let fase = save.fim ? 'carta' : 'plantar'; // plantar, panorama, buque, carta
-        let relogioFinal = save.fim ? 99 : 0;
-        let camera = save.fim ? 'perto' : 'jogo';
+        let fase = 'passear'; // passear, panorama, buque, carta
+        let relogioFinal = 0;
+        let camera = 'jogo';
         const CAMERAS = { jogo: [OX, OY, 156], longe: [0, 0, MW], perto: [OX, 172, 156] };
-        const cam = [...CAMERAS[camera]];
-        let nascidas = save.lugares.map(() => 99); // segundos de vida de cada tulipa
-        let abrindo = null; // envelope subindo
+        const cam = [...CAMERAS.jogo];
+        const julia = { x: 78, y: 132, alvo: null };
+        const andando = [0, 1, 2].map(n => miniJulia(n, false));
+        const piscando = miniJulia(0, true);
+        let recados = []; // as tulipas com frase deste passeio
+        let conversa = 'inicio'; // inicio, primeira, dica, frase
         let coracoes = [];
         let timers = [];
         const depois = (fn, ms) => timers.push(setTimeout(fn, ms));
+        const cancelar = () => {
+            timers.forEach(clearTimeout);
+            timers = [];
+        };
+
+        function esconderRecados() {
+            const misturadas = lista => lista.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+            const todas = TULIPAS.map((_, i) => i);
+            const novas = misturadas(todas.filter(i => !save.lidas.includes(i)));
+            // a última frase é a despedida: só aparece quando as outras já foram
+            const ultima = novas.indexOf(TOTAL - 1);
+            if (ultima >= 0) novas.push(novas.splice(ultima, 1)[0]);
+            const frases = (novas.length ? novas : misturadas(todas)).slice(0, POR_PASSEIO);
+            const escolhidos = [];
+            for (let longe = 38; escolhidos.length < frases.length; longe -= 4) {
+                misturadas(lugares).forEach(l => {
+                    if (escolhidos.length < frases.length && l.x > 9 && l.x < 147 && Math.hypot(l.x - 78, l.y - 132) > 22
+                        && escolhidos.every(o => o !== l && Math.hypot(o.x - l.x, o.y - l.y) > longe)) escolhidos.push(l);
+                });
+            }
+            recados = frases.map((id, k) => ({ ...escolhidos[k], id, idade: -1, aberto: false }));
+            mudas.forEach(f => {
+                f.idade = -1;
+                f.some = recados.some(r => Math.abs(r.x - f.x) < 9 && f.y - r.y > -4 && f.y - r.y < 9);
+            });
+        }
 
         function desenharMundo() {
             m.drawImage(cenario, 0, 0);
@@ -765,26 +799,27 @@
             moinho(m, -48, 67, t * .4 + 1);
             const vento = x => (!calmo && Math.sin(t * 1.3 + x * .11) > .8 ? 1 : 0);
 
-            if (fase === 'plantar') {
-                const lista = [];
-                lugares.forEach((l, n) => {
-                    const i = save.lugares.indexOf(n);
-                    if (i < 0) lista.push({ y: l.y, vazio: l });
-                    else lista.push({ ...l, id: i, p: nascidas[i] / 1.5 });
-                });
-                extras.forEach(e => {
-                    const i = save.lugares.indexOf(e.n);
-                    if (i >= 0) lista.push({ ...e, id: (i + e.troca) % TOTAL, p: (nascidas[i] - e.atraso) / .8 });
-                });
+            if (fase === 'passear') {
+                const lista = [...mudas.filter(f => f.idade >= 0 && !f.some), ...recados.filter(r => r.idade >= 0)];
+                lista.push({ y: julia.y + 7, julia: true }); // um pouquinho na frente, pra não sumir nas flores
                 lista.sort((a, b) => a.y - b.y).forEach(f => {
-                    if (f.vazio) {
-                        // antes da primeira flor, só um lugarzinho espera por ela
-                        if (!save.lugares.length && f.vazio !== lugares[PRIMEIRA]) return;
-                        m.drawImage(monte, f.vazio.x - 5, f.y - 4);
-                    } else tulipa(m, f.id, f.tam, f.x, f.y, Math.min(1, Math.max(0, f.p)), vento(f.x));
+                    if (f.julia) {
+                        const quadro = julia.alvo ? 1 + Math.floor(t * 7) % 2 : 0;
+                        R(m, julia.x - 7, julia.y - 1, 14, 2, 'rgba(60,40,70,.25)');
+                        por(m, !julia.alvo && t % 4 > 3.85 ? piscando : andando[quadro], julia.x - 8, julia.y - 25);
+                    } else tulipa(m, f.id, f.tam, f.x, f.y, Math.min(1, f.idade / .7), vento(f.x));
                 });
-                const alvo = proximo();
-                if (alvo >= 0 && !abrindo) seta(m, lugares[alvo].x, lugares[alvo].y - 13, t);
+                recados.forEach((r, k) => {
+                    if (r.idade < .7 || r.aberto) return;
+                    const topo = r.y - (r.tam === 'G' ? 37 : 27) + (calmo ? 0 : Math.round(Math.sin(t * 3 + k)));
+                    por(m, envelope, r.x - 6, topo - 4);
+                    [[-10, 1], [9, -5], [7, 7]].forEach(([dx, dy], i) => {
+                        if ((Math.floor(t * 3) + i + k) % 3) return;
+                        R(m, r.x + dx - 1, topo + dy, 3, 1, '#fffbe0');
+                        R(m, r.x + dx, topo + dy - 1, 1, 3, '#fffbe0');
+                    });
+                });
+                if (conversa === 'inicio') seta(m, julia.x, julia.y - 36, t);
             } else {
                 let duas = relogioFinal < 5.2;
                 infinito.forEach(f => {
@@ -798,10 +833,6 @@
             }
             borboleta(m, Math.round(70 + Math.sin(t * .5) * 52), Math.round(84 + Math.sin(t * 1.2) * 14), t, '#fff');
             borboleta(m, Math.round(90 + Math.sin(t * .4 + 2) * 58), Math.round(118 + Math.cos(t) * 16), t + .1, '#ff8fc0');
-            if (abrindo && abrindo.t > 0) {
-                const f = Math.min(1, abrindo.t / .5);
-                por(m, envelope, abrindo.x - 6, abrindo.y - 4 - 8 * suave(f));
-            }
             coracoes.forEach(c => {
                 if (c.t > 0) mapa(m, CORACAO, c.x + Math.sin(c.t * 5) * 2, c.y - c.t * 15, c.cor);
             });
@@ -830,10 +861,12 @@
 
         function passo(dt) {
             if (!calmo) t += dt;
-            nascidas = nascidas.map(n => (calmo ? 99 : n + dt));
-            if (abrindo && (abrindo.t += dt) > 1.6) abrindo = null;
+            [...mudas, ...recados].forEach(f => {
+                if (f.idade >= 0) f.idade = calmo ? 9 : f.idade + dt;
+            });
+            if (fase === 'passear') andar(dt);
             coracoes = coracoes.filter(c => (c.t += dt) < 1.7);
-            if (fase !== 'plantar') relogioFinal = calmo ? 99 : relogioFinal + dt;
+            if (fase !== 'passear') relogioFinal = calmo ? 99 : relogioFinal + dt;
             const alvo = CAMERAS[camera];
             cam.forEach((v, i) => {
                 const falta = alvo[i] - v;
@@ -844,65 +877,72 @@
             ctx.drawImage(mundo, Math.round(cam[0]), Math.round(cam[1]), lado, Math.round(lado * MH / MW), 0, 0, MW, MH);
         }
 
-        // ---------- plantar ----------
-        function proximo() {
-            if (!save.lugares.length) return PRIMEIRA;
-            return lugares.findIndex((_, n) => !save.lugares.includes(n));
+        // ---------- passear ----------
+        function andar(dt) {
+            if (!julia.alvo) return;
+            const { x, y } = julia;
+            const dx = julia.alvo[0] - x;
+            const dy = julia.alvo[1] - y;
+            const d = Math.hypot(dx, dy);
+            const passada = calmo ? d : Math.min(d, dt * 88);
+            if (d > .5) {
+                julia.x += dx / d * passada;
+                julia.y += dy / d * passada;
+            } else julia.alvo = null;
+            brotar(x, y, julia.x, julia.y);
+        }
+        // Tudo que está perto do caminho que ela acabou de fazer começa a nascer.
+        function brotar(x0, y0, x1, y1) {
+            const longo = (x1 - x0) ** 2 + (y1 - y0) ** 2 || 1;
+            const perto = (f, raio) => {
+                const k = Math.max(0, Math.min(1, ((f.x - x0) * (x1 - x0) + (f.y - y0) * (y1 - y0)) / longo));
+                return Math.hypot(f.x - x0 - (x1 - x0) * k, (f.y - y0 - (y1 - y0) * k) * 1.15) < raio;
+            };
+            mudas.forEach(f => {
+                if (f.idade < 0 && perto(f, 15 + sorte(f.x + f.y) * 8)) f.idade = 0;
+            });
+            recados.forEach(r => {
+                if (r.idade < 0 && perto(r, 22)) r.idade = 0;
+            });
+            if (conversa === 'inicio') {
+                conversa = 'primeira';
+                voz.dizer(save.lidas.length ? FALAS.dica : FALAS.primeira);
+                if (!save.lidas.length) depois(() => {
+                    if (conversa !== 'primeira') return;
+                    conversa = 'dica';
+                    voz.dizer(FALAS.dica);
+                }, 4200);
+            }
         }
         function contar(i) {
-            conta.textContent = i === undefined ? `${save.lugares.length}/${TOTAL}` : `nº ${i + 1} · ${TULIPAS[i][0]}`;
+            conta.textContent = i === undefined ? `${save.lidas.length}/${TOTAL}` : `nº ${i + 1} · ${TULIPAS[i][0]}`;
         }
         function ler(i) {
-            timers.forEach(clearTimeout);
-            timers = [];
+            conversa = 'frase';
             contar(i);
             voz.dizer(TULIPAS[i][5]);
         }
-        function plantar(n) {
-            const i = save.lugares.length;
-            save.lugares.push(n);
-            nascidas.push(0);
-            salvar();
-            const l = lugares[n];
-            abrindo = { x: l.x, y: l.y - (l.tam === 'G' ? 36 : 26), t: -.9 };
-            for (let k = 0; k < 4; k += 1) coracoes.push({ x: l.x - 10 + k * 5, y: l.y - 22, t: -1 - k * .12, cor: k % 2 ? '#ff8fa8' : '#e5506b' });
-            mostrarColecao();
-            if (i === 0) {
-                timers.forEach(clearTimeout);
-                timers = [];
-                contar(0);
-                voz.dizer(FALAS.primeira);
-                depois(() => ler(0), 3000);
-            } else ler(i);
-            if (save.lugares.length === TOTAL) ver.hidden = false;
-        }
-        function tocar(x, y) {
-            if (voz.digitando) {
-                voz.completar();
-                return;
-            }
-            if (fase !== 'plantar') return;
-            if (!save.lugares.length) {
-                plantar(PRIMEIRA);
-                return;
-            }
-            // quem ela tocou: a terra ou a tulipa mais pertinho do dedo
-            let melhor = -1;
-            let menor = 26;
-            lugares.forEach((l, n) => {
-                const plantada = save.lugares.includes(n);
-                const altura = plantada ? (l.tam === 'G' ? 20 : 14) : 3;
-                const d = Math.hypot(l.x - x, l.y - altura - y) + (plantada ? 5 : 0);
-                if (d < menor) {
-                    menor = d;
-                    melhor = n;
+        function abrir(r) {
+            if (!r.aberto) {
+                r.aberto = true;
+                for (let k = 0; k < 4; k += 1) coracoes.push({ x: r.x - 10 + k * 5, y: r.y - 26, t: -k * .12, cor: k % 2 ? '#ff8fa8' : '#e5506b' });
+                if (!save.lidas.includes(r.id)) {
+                    save.lidas.push(r.id);
+                    salvar();
+                    mostrarColecao();
                 }
-            });
-            if (melhor < 0) return;
-            const i = save.lugares.indexOf(melhor);
-            if (i >= 0) ler(i);
-            else plantar(melhor);
+                if (recados.filter(o => o.aberto).length >= Math.min(PRO_BUQUE, recados.length)) ver.hidden = false;
+            }
+            ler(r.id);
         }
+        const noCampo = event => {
+            const caixa = tela.getBoundingClientRect();
+            return [(event.clientX - caixa.left) / caixa.width * 156, (event.clientY - caixa.top) / caixa.height * 180];
+        };
+        // O pé dela fica um pouquinho abaixo do dedo, pra ela não sumir debaixo dele.
+        const irPara = (x, y) => {
+            julia.alvo = [Math.max(7, Math.min(149, x)), Math.max(84, Math.min(177, y + 8))];
+        };
 
         // ---------- coleção ----------
         const figurinhas = TULIPAS.map(([nome], i) => {
@@ -919,12 +959,12 @@
         });
         function mostrarColecao() {
             figurinhas.forEach(({ botao, c, nome }, i) => {
-                const tem = i < save.lugares.length;
+                const tem = save.lidas.includes(i);
                 const estado = tem ? 'sim' : 'nao';
                 if (botao.dataset.tem === estado) return;
                 botao.dataset.tem = estado;
                 botao.disabled = !tem;
-                botao.setAttribute('aria-label', tem ? `ler de novo a tulipa ${i + 1}, ${nome}` : `tulipa ${i + 1}, ainda não plantada`);
+                botao.setAttribute('aria-label', tem ? `ler de novo a tulipa ${i + 1}, ${nome}` : `tulipa ${i + 1}, ainda não encontrada`);
                 const k = c.getContext('2d');
                 k.globalCompositeOperation = 'source-over';
                 k.clearRect(0, 0, 19, 32);
@@ -938,15 +978,13 @@
 
         // ---------- final ----------
         function terminar() {
-            if (fase !== 'plantar') return;
+            if (fase !== 'passear') return;
             ver.hidden = true;
             fase = 'panorama';
             relogioFinal = 0;
             camera = 'longe';
-            abrindo = null;
             conta.textContent = '♡';
-            timers.forEach(clearTimeout);
-            timers = [];
+            cancelar();
             rolar(jogo);
             voz.dizer(FALAS.panorama);
             depois(() => {
@@ -968,49 +1006,72 @@
             fase = 'carta';
             carta.hidden = false;
             denovo.hidden = false;
-            conta.textContent = `${TOTAL}/${TOTAL}`;
-            voz.dizer(FALAS.fim);
-        }
-        function recomecar() {
-            timers.forEach(clearTimeout);
-            timers = [];
-            save.lugares = [];
-            save.fim = false;
-            salvar();
-            nascidas = [];
-            coracoes = [];
-            abrindo = null;
-            fase = 'plantar';
-            camera = 'jogo';
-            carta.hidden = true;
-            denovo.hidden = true;
-            ver.hidden = true;
-            mostrarColecao();
             contar();
-            voz.dizer(FALAS.inicio);
-            rolar(jogo);
+            voz.dizer(save.lidas.length < TOTAL ? FALAS.fim : FALAS.fimTudo);
+        }
+        function passear() {
+            cancelar();
+            coracoes = [];
+            fase = 'passear';
+            camera = 'jogo';
+            conversa = 'inicio';
+            julia.x = 78;
+            julia.y = 132;
+            julia.alvo = null;
+            ver.hidden = true;
+            denovo.hidden = true;
+            esconderRecados();
+            contar();
+            voz.dizer(!save.lidas.length ? FALAS.inicio : save.lidas.length < TOTAL ? FALAS.voltou : FALAS.voltouTudo);
         }
 
-        terra.addEventListener('click', event => {
-            // teclado e leitor de tela: planta no próximo lugar vazio
-            if (event.detail === 0) {
-                if (fase === 'plantar' && proximo() >= 0) plantar(proximo());
+        let dedo = null;
+        terra.addEventListener('pointerdown', event => {
+            if (fase !== 'passear') return;
+            const [x, y] = noCampo(event);
+            // tocou numa cartinha (ou na flor dela)? abre. senão, passeia.
+            const tocada = recados.filter(r => r.idade >= .4)
+                .map(r => [Math.hypot(r.x - x, (r.y - (r.tam === 'G' ? 27 : 20) - y) * .75), r])
+                .filter(([d]) => d < 14).sort((a, b) => a[0] - b[0])[0];
+            if (tocada) {
+                abrir(tocada[1]);
                 return;
             }
-            const caixa = tela.getBoundingClientRect();
-            tocar((event.clientX - caixa.left) / caixa.width * 156, (event.clientY - caixa.top) / caixa.height * 180);
+            dedo = event.pointerId;
+            terra.setPointerCapture?.(dedo);
+            irPara(x, y);
+        });
+        terra.addEventListener('pointermove', event => {
+            if (event.pointerId === dedo && fase === 'passear') irPara(...noCampo(event));
+        });
+        ['pointerup', 'pointercancel'].forEach(tipo => terra.addEventListener(tipo, () => {
+            dedo = null;
+        }));
+        terra.addEventListener('contextmenu', event => event.preventDefault());
+        // teclado e leitor de tela: setas passeiam, enter abre o próximo recadinho
+        terra.addEventListener('keydown', event => {
+            const lado = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+            if (!lado || fase !== 'passear') return;
+            event.preventDefault();
+            irPara(julia.x + lado[0] * 16, julia.y - 8 + lado[1] * 16);
+        });
+        terra.addEventListener('click', event => {
+            if (event.detail !== 0 || fase !== 'passear') return;
+            const r = recados.find(o => !o.aberto);
+            if (!r) return;
+            r.idade = Math.max(0, r.idade);
+            abrir(r);
         });
         document.getElementById('campo-caixa').addEventListener('click', () => voz.completar());
         ver.addEventListener('click', terminar);
-        denovo.addEventListener('click', recomecar);
+        denovo.addEventListener('click', () => {
+            passear();
+            rolar(jogo);
+        });
 
         mostrarColecao();
-        if (save.fim) mostrarFim();
-        else {
-            contar();
-            ver.hidden = save.lugares.length < TOTAL;
-            voz.dizer(!save.lugares.length ? FALAS.inicio : save.lugares.length < TOTAL ? FALAS.voltou : FALAS.completo);
-        }
+        carta.hidden = !save.fim;
+        passear();
         animar(tela, passo);
     }
 
