@@ -1,13 +1,13 @@
 // =========================================================
 // BIRDFLASH · 31.12 · A NOSSA VIRADA
 // Cada uma no seu barquinho, vendo os fogos. A Júlia toca no céu e um fogo sobe.
-// Os seis primeiros têm desenho e frase, e cada um aproxima os barquinhos.
+// Os dez primeiros têm desenho e frase, e cada um aproxima os barquinhos.
 // Depois vem a contagem, a virada e a cartinha (que fica no index.html).
 // Os textos ficam em FOGOS e FALAS. Os pincéis vêm do jardim.js.
 // =========================================================
 (() => {
     const FALAS = {
-        inicio: 'última noite do ano. já que eu não tô aí, a gente vê os fogos daqui. toca no céu, que eu acendo.',
+        inicio: 'última noite do ano. já que eu não tô aí, a gente vê os fogos daqui. são dez, um pra cada coisa nossa. toca no céu, que eu acendo.',
         contagem: 'tá quase. vem cá pertinho e conta comigo.',
         virou: 'feliz ano novo, meu amor.',
         olhando: 'todo mundo olhando pro céu. e eu aqui, olhando pra ti.',
@@ -16,11 +16,15 @@
     // [desenho, frase]
     const FOGOS = [
         ['coracao', 'esse é o nosso. 2026 foi o ano em que tu virou minha namorada, e eu ainda não superei.'],
-        ['raio', 'esse sou eu em 2027, correndo até ti o mais rápido que eu conseguir.'],
-        ['nightwing', 'esse é pra minha heroína favorita. tu aguentou esse ano inteirinho, e eu tenho muito orgulho de ti.'],
+        ['raio', 'um dia tu disse que eu era o kid flash e tu era o dick grayson. talvez tu nem lembre, mas eu nunca esqueci.'],
+        ['nightwing', 'e esse é o meu dick grayson. o kid flash pode correr o mundo inteiro, mas é do teu lado que ele quer parar.'],
+        ['plantinha', 'a plantinha do wall-e. ele atravessou o espaço por causa de quem amava. eu entendo ele demais.'],
+        ['arco', 'esse é de jogos vorazes. se sorteassem o teu nome, eu me voluntariava antes de terminarem de ler.'],
+        ['cruz', 'a cruz da buffy, pra nenhum vampiro chegar perto de ti em 2027. só eu posso morder.'],
+        ['dino', 'um dinossauro, porque eu amo quando tu me conta as coisas que tu ama. pode falar deles o ano inteiro.'],
+        ['banana', 'sim, é uma banana. eu detesto banana. só por ti eu acenderia uma no céu.'],
         ['tulipa', 'mais uma flor pra tua conta. em 2027 não vai faltar nenhuma.'],
-        ['casa', 'essa é a nossa casa. o ar-condicionado já vem instalado.'],
-        ['passarinho', 'e esse é o birdflash. começou com duas músicas e virou tudo isso, por tua causa.']
+        ['casa', 'e essa é a nossa casa. tem lego na estante, flor na mesa e o ar-condicionado já vem instalado.']
     ];
 
     // cada letra é uma cor de CORES; cada ponto vira uma faísca
@@ -31,7 +35,12 @@
         nightwing: ['b.................b', 'bb...............bb', 'bbb......b......bbb', '.bbbb...bbb...bbbb.', '..bbbbbbbbbbbbbbb..', '...bbbbbbbbbbbbb...', '.....bbbbbbbbb.....', '.......bbbbb.......', '........bbb........', '.........b.........'],
         tulipa: ['.p...r...p.', '.pp.rrr.pp.', '.pprrrrrpp.', '.pprrrrrpp.', '.pprrrrrpp.', '..prrrrrp..', '...prrrp...', '.....g.....', 'g....g....g', 'gg...g...gg', '.gg..g..gg.', '..gg.g.gg..', '...ggggg...', '.....g.....'],
         casa: ['......r......', '.....rrr.....', '....rrrrr....', '...rrrrrrr...', '..rrrrrrrrr..', '.rrrrrrrrrrr.', '..w.......w..', '..w.yy.oo.w..', '..w.yy.oo.w..', '..w....oo.w..', '..wwwwwwwww..'],
-        passarinho: ['......bbb....', '.....bbbbb...', '.....bbwbboo.', 'b....bbbbb...', 'bb..bbbbb....', '.bbbllbbbb...', '..bbblllbb...', '...bbbbbbb...', '....bbbbb....', '.....o.o.....']
+        plantinha: ['....g...gg.', '.gg.g..ggg.', '.gggg.ggg..', '..gggggg...', '....gg.....', '....gg.....', '...ooo.....', '...ooo.....', '...ooo.....', '...oooooo..', '...ooooooo.', '...wwwwwww.'],
+        arco: ['..oo........', '..woo.......', '..w.oo......', '..w..oo.....', '..w...o..y..', '..w...oo.yy.', 'wwwwwwwwwyyy', '..w...oo.yy.', '..w...o..y..', '..w..oo.....', '..w.oo......', '..woo.......', '..oo........'],
+        cruz: ['....w....', '...www...', '....w....', '....w....', '.w..w..w.', 'wwwwwwwww', '.w..w..w.', '....w....', '....w....', '....w....', '....w....', '....w....', '...www...', '....w....'],
+        dino: ['.........gggggg.', '.........gwggggg', '.........ggggggg', '.........gggg...', 'g.......ggggggg.', 'g......ggggg....', 'gg....ggggggg...', 'ggg.ggggggg.g...', '.ggggggggg......', '..gggggggg......', '...gggggg.......', '....gg.gg.......', '....g...g.......', '....gg..gg......'],
+        banana: ['.........o..', '........oy..', '........yy..', '........yyy.', '.......yyyy.', '.......yyyy.', '......yyyyy.', '.....yyyyyy.', '...yyyyyyy..', 'oyyyyyyyy...', 'oyyyyyyy....', '..yyyyy.....'],
+        morcego: ['.......y.y.......', '...yy..yyy..yy...', '.yyy...yyy...yyy.', 'yyyyy.yyyyy.yyyyy', 'yyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyy', '.yy.yyyyyyyyy.yy.', '.....yy.y.yy.....', '........y........']
     };
     const LETRAS = {
         0: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'], 1: ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
@@ -54,6 +63,7 @@
         const el = nome => document.getElementById(`virada-${nome}-3112`);
         const tela = el('tela');
         const carta = el('carta');
+        const musica = el('musica');
         const ler = el('ler');
         const denovo = el('denovo');
         const som = el('som');
@@ -130,6 +140,9 @@
             for (let x = 6; x < 42; x += 7) R(c, x, 2, 1, 8, '#87502f');
             R(c, 5, 1, 36, 1, '#f0bb82');
         });
+        const coracao = sprite(13, 11, c => DESENHOS.coracao.forEach((linha, y) => [...linha].forEach((l, x) => {
+            if (l !== '.') R(c, x, y, 1, 1, CORES[l]);
+        })));
         const barcos = { duda: barco('#e5506b'), julia: barco('#4cc3ff') };
 
         // ---------- fogos ----------
@@ -185,6 +198,9 @@
             fogos.push(f);
             if (fogos.length > 16) fogos.splice(fogos.findIndex(g => !g.forma), 1);
         }
+        // no show do final, as referências voltam misturadas, menorzinhas
+        const NOMES = Object.keys(DESENHOS);
+        const surpresa = esp => forma(DESENHOS[umDe(NOMES)], esp, 1.6);
         function desenharFogo(c, f) {
             if (f.t < 0) {
                 const p = 1 - f.t / -f.sobe;
@@ -278,7 +294,7 @@
             pausa = 0;
             perto = 0;
             estrelas.forEach(e => e.classList.remove('is-acesa'));
-            ler.hidden = carta.hidden = denovo.hidden = true;
+            ler.hidden = carta.hidden = musica.hidden = denovo.hidden = true;
             mudar('acender');
             dizer(FALAS.inicio);
         }
@@ -288,11 +304,11 @@
                 soltar(x, y, forma(DESENHOS[nome], 4, 2.8));
                 estrelas[acesos].classList.add('is-acesa');
                 acesos += 1;
-                pausa = 2;
+                pausa = 1.4;
                 dizer(frase);
                 return;
             }
-            soltar(x, y, Math.random() < .25 ? chorao() : redondo(fase === 'livre'));
+            soltar(x, y, fase === 'livre' && Math.random() < .5 ? surpresa(4) : Math.random() < .25 ? chorao() : redondo(fase === 'livre'));
         }
         el('ceu').addEventListener('click', e => {
             const r = tela.getBoundingClientRect();
@@ -342,17 +358,17 @@
                 uma('olha', 5.6, () => dizer(FALAS.olhando));
                 uma('nosso', 10.4, () => soltar(W / 2, 42, forma(DESENHOS.coracao, 6, 3.6), .6));
                 uma('fim', 15, () => {
-                    ler.hidden = carta.hidden = denovo.hidden = false;
+                    ler.hidden = carta.hidden = musica.hidden = denovo.hidden = false;
                     mudar('livre');
                     dizer(FALAS.livre);
                 });
             }
             // no fim, uns fogos sobem sozinhos de vez em quando
             if (fase === 'livre' && (proximo -= dt) <= 0) {
-                soltar(12 + Math.random() * (W - 24), 28 + Math.random() * 50, Math.random() < .3 ? chorao() : redondo(true));
+                soltar(12 + Math.random() * (W - 24), 28 + Math.random() * 50, Math.random() < .45 ? surpresa(3) : Math.random() < .3 ? chorao() : redondo(true));
                 proximo = 2.2;
             }
-            const alvo = fase === 'acender' ? acesos * .12 : fase === 'contagem' ? .8 : 1;
+            const alvo = fase === 'acender' ? acesos / FOGOS.length * .72 : fase === 'contagem' ? .8 : 1;
             perto = calmo ? alvo : perto + (alvo - perto) * Math.min(1, dt * 1.3);
         }
 
@@ -414,29 +430,25 @@
             };
             pessoa(DU, xd, yd, viradaD);
             pessoa(JU, xj, yj, viradaJ);
-            if (juntas) {
-                // de mãos dadas entre os dois barquinhos
-                const x0 = xd + 32;
-                const n = xj + 13 - x0;
-                const braco = (gordo, cor) => {
-                    for (let i = 0; i < n; i += 1) {
-                        const y = yd - 9 + Math.round(Math.sin(i / (n - 1) * Math.PI) * 5);
-                        R(ctx, x0 + i, y - gordo, 1, 3 + gordo * 2, cor || (i < 8 || i > n - 9 ? branca.roupa : i < n / 2 ? du.pele : ju.pele));
-                    }
-                };
-                braco(1, INK);
-                braco(0);
-            }
             [[barcos.duda, xd, yd], [barcos.julia, xj, yj]].forEach(([b, x, y]) => {
                 por(ctx, b, x, y);
                 R(ctx, x + 4, y + 12, 38, 1, '#8f7fcb');
                 R(ctx, x - 1, y + 14, 48, 1, '#4b3d80');
             });
 
+            // um coração aceso entre as duas, batendo devagar
+            if (juntas) {
+                const nasce = fase === 'livre' || calmo ? 1 : Math.min(1, (relogio - 1.6) / .5);
+                const bate = !calmo && t % 1.2 < .18 ? 1 : 0;
+                const w = Math.round(coracao.width * nasce) + bate * 2;
+                const h = Math.round(coracao.height * nasce) + bate * 2;
+                if (w > 2) ctx.drawImage(coracao, 78 - Math.floor(w / 2), 134 - Math.floor(h / 2), w, h);
+            }
+
             // coraçõezinhos depois da virada
             if (viradaJ && !calmo && Math.random() < dt * 1.3) coracoes.push({ x: 66 + Math.random() * 18, t: 0, cor: umDe(['#ff5f7e', '#ffa9c4']) });
             coracoes = coracoes.filter(c => (c.t += dt) < 2);
-            coracoes.forEach(c => mapa(ctx, CORACAO, c.x + Math.sin(c.t * 4) * 2, 150 - c.t * 14, c.cor));
+            coracoes.forEach(c => mapa(ctx, CORACAO, c.x + Math.sin(c.t * 4) * 2, 122 - c.t * 14, c.cor));
         }
 
         comecar();
