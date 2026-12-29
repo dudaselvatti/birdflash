@@ -3,16 +3,27 @@
 // Cada uma no seu barquinho, vendo os fogos. A Júlia toca no céu e um fogo sobe.
 // Os dez primeiros têm desenho e frase, e cada um aproxima os barquinhos.
 // Depois vem a contagem, a virada e a cartinha (que fica no index.html).
-// Os textos ficam em FOGOS e FALAS. Os pincéis vêm do jardim.js.
+// Antes da data em data-abre (no index.html), só aparece um presente fechado com
+// contagem regressiva. Na hora certa ele se abre sozinho.
+// Os textos ficam em FOGOS, FALAS e PRESENTE. Os pincéis vêm do jardim.js.
 // =========================================================
 (() => {
     const FALAS = {
-        inicio: 'última noite do ano. já que eu não tô aí, a gente vê os fogos daqui. são dez, um pra cada coisa nossa. toca no céu, que eu acendo.',
+        inicio: 'último dia do ano. já que eu não tô aí, a gente vê os fogos daqui. são dez, um pra cada coisa nossa. toca no céu, que eu acendo.',
         contagem: 'tá quase. vem cá pertinho e conta comigo.',
         virou: 'feliz ano novo, meu amor.',
         olhando: 'todo mundo olhando pro céu. e eu aqui, olhando pra ti.',
         livre: 'agora o céu é teu. pode soltar quantos fogos tu quiser.'
     };
+    // a primeira aparece sozinha; as outras, a cada sacudida
+    const PRESENTE = [
+        'tem um presente aqui pra ti. ele só abre no dia 31, mas eu não aguentei esperar pra te mandar.',
+        'ei, sem sacudir. é frágil.',
+        'eu vi, tá? tira a mãozinha.',
+        'não adianta fazer essa carinha. (adianta um pouco.)',
+        'só te conto uma coisa: eu fiz pensando em ti o tempo inteiro.',
+        'eu tô mais ansiosa que tu, eu te juro.'
+    ];
     // [desenho, frase]
     const FOGOS = [
         ['coracao', 'esse é o nosso. 2026 foi o ano em que tu virou minha namorada, e eu ainda não superei.'],
@@ -59,6 +70,106 @@
         const px = window.birdflashPixel;
         const root = document.getElementById('virada-3112');
         if (!px || !root) return;
+        const presente = document.getElementById('virada-presente-3112');
+        const show = document.getElementById('virada-show-3112');
+        const falta = () => Date.parse(root.dataset.abre) - Date.now();
+        let relogio = 0;
+        let aberto = false;
+        const abrir = () => {
+            if (aberto) return;
+            aberto = true;
+            clearInterval(relogio);
+            presente.hidden = true;
+            show.hidden = false;
+            iniciarShow(px, root);
+        };
+        if (falta() <= 0) {
+            abrir();
+            return;
+        }
+        const conta = document.getElementById('virada-conta-3112');
+        const contar = () => {
+            const s = Math.ceil(falta() / 1000);
+            if (s <= 0) {
+                abrir();
+                return;
+            }
+            const dois = n => String(n).padStart(2, '0');
+            const dias = Math.floor(s / 86400);
+            conta.textContent = `${dias ? `${dias}d ` : ''}${dois(Math.floor(s / 3600) % 24)}h ${dois(Math.floor(s / 60) % 60)}m ${dois(s % 60)}s`;
+        };
+        contar();
+        relogio = setInterval(contar, 1000);
+        // o iPhone pausa o relógio com a tela apagada
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && !aberto) contar();
+        });
+        root.addEventListener('virada:abrir', abrir); // usado só na prévia
+        iniciarPresente(px);
+    }
+
+    // ---------- o presente fechado ----------
+    function iniciarPresente({ calmo, R, folha, sprite, por, sorte, criarFala, animar }) {
+        const tela = document.getElementById('virada-caixa-3112');
+        const c = tela.getContext('2d');
+        const W = tela.width;
+        const H = tela.height;
+        const MAR = 84;
+        const { dizer } = criarFala(document.getElementById('virada-espera-3112'), document.getElementById('virada-esperaleitor-3112'));
+        const fundo = folha(W, H, f => {
+            ['#120f30', '#17133b', '#1e1847', '#281e54', '#352561', '#452e6d'].forEach((cor, i) => R(f, 0, i * 14, W, 14, cor));
+            for (let i = 0; i < 38; i += 1) R(f, sorte(i) * W, sorte(i + 60) * 66, 1, 1, i % 4 ? '#8d84c4' : '#fff6e0');
+            for (let x = 0; x < W; x += 1) {
+                const a = Math.round(7 + Math.sin(x / 21 + 1) * 4 + Math.sin(x / 8));
+                R(f, x, MAR - a, 1, a, '#1d1439');
+            }
+            R(f, 0, MAR, W, H - MAR, '#171238');
+        });
+        const caixa = sprite(34, 36, f => {
+            // laço
+            [[8, 0, 7, 3], [6, 2, 4, 5], [9, 6, 6, 2], [19, 0, 7, 3], [24, 2, 4, 5], [19, 6, 6, 2]].forEach(([x, y, w, h]) => R(f, x, y, w, h, '#ffd95a'));
+            R(f, 14, 3, 6, 6, '#f0b83a');
+            R(f, 0, 9, 34, 8, '#ff7a94');
+            R(f, 2, 17, 30, 19, '#e5506b');
+            R(f, 2, 17, 30, 2, '#b5304e');
+            R(f, 28, 19, 4, 17, '#cb3f5b');
+            R(f, 14, 9, 6, 27, '#ffd95a');
+            R(f, 18, 9, 2, 27, '#f0b83a');
+            R(f, 2, 10, 9, 1, '#ffb3c4');
+        });
+        const barco = sprite(54, 14, f => {
+            [54, 54, 52, 52, 50, 50, 48, 46, 44, 40].forEach((w, y) => R(f, 27 - w / 2, y, w, 1, y < 2 ? '#d99a62' : y === 5 || y === 6 ? '#4cc3ff' : '#a5653f'));
+        });
+        let t = 0;
+        let treme = 0;
+        let vez = 0;
+        let brilhos = [];
+        document.getElementById('virada-sacudir-3112').addEventListener('click', () => {
+            treme = .7;
+            vez = vez % (PRESENTE.length - 1) + 1;
+            dizer(PRESENTE[vez]);
+            for (let i = 0; i < 9; i += 1) brilhos.push({ x: 64 + Math.random() * 28, v: (Math.random() - .5) * 34, t: 0, cor: ['#ffd95a', '#ffa9c4', '#4cc3ff', '#fff6e0'][i % 4] });
+        });
+        dizer(PRESENTE[0]);
+        animar(tela, dt => {
+            if (!calmo) t += dt;
+            treme = Math.max(0, treme - dt);
+            c.drawImage(fundo, 0, 0);
+            for (let i = 0; i < 18; i += 1) R(c, sorte(i + 500) * W + Math.sin(t * .7 + i) * 4, MAR + 4 + sorte(i + 400) * 30, 3 + i % 4, 1, i % 3 ? '#4b3d80' : '#7a69b4');
+            const y = 87 + (calmo ? 0 : Math.round(Math.sin(t * 1.5)));
+            const x = calmo || !treme ? 0 : Math.round(Math.sin(t * 38) * 2);
+            por(c, caixa, 61 + x, y - 34);
+            por(c, barco, 51, y);
+            R(c, 52, y + 11, 52, 1, '#8f7fcb');
+            // uma faísca escapa de vez em quando
+            if (!calmo && Math.random() < dt * 1.4) brilhos.push({ x: 64 + Math.random() * 28, v: (Math.random() - .5) * 12, t: 0, cor: '#ffd95a' });
+            brilhos = brilhos.filter(b => (b.t += dt) < 1.1);
+            brilhos.forEach(b => R(c, b.x + b.v * b.t, y - 28 - b.t * 34 + b.t * b.t * 16, b.t < .6 ? 2 : 1, b.t < .6 ? 2 : 1, b.cor));
+        });
+    }
+
+    // ---------- a queima de fogos ----------
+    function iniciarShow(px, root) {
         const { INK, JULIA, DUDA, CORACAO, calmo, R, bola, mapa, folha, sprite, por, misturar, sorte, suave, boneca, criarFala, animar, rolar } = px;
         const el = nome => document.getElementById(`virada-${nome}-3112`);
         const tela = el('tela');

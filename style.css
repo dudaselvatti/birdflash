@@ -18974,3 +18974,18 @@ body.voz-1712-modal-open {
 .virada-estrelas-3112 i.is-acesa {
     background: #e8980c;
 }
+
+.virada-conta-3112 {
+    margin: 4px 0 0;
+    padding: 12px 6px;
+    border: 3px solid #1d1430;
+    background: #241a35;
+    color: #ffd95a;
+    text-align: center;
+    /* na fonte de pixel o 5 parece um S */
+    font: 700 1.35rem/1 ui-monospace, Menlo, 'Courier New', monospace;
+}
+
+.virada-3112 #virada-espera-3112 {
+    min-height: 4.2em;
+}
