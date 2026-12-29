@@ -37,6 +37,7 @@ Além das entradas do diário, o Birdflash possui uma página inicial própria, 
 ├── style.css               # Estilos, responsividade e animações
 ├── script.js               # Navegação, clima e lógica das dinâmicas
 ├── jardim.js              # Jardim (campo, floricultura e canteiro) e entry de 26.12
+├── virada.js              # Queima de fogos da entry de 31.12 (usa os pincéis do jardim.js)
 ├── firebase-codeds.js      # Firebase, autenticação e gerenciamento dos codeds
 ├── storage.rules           # Regras de segurança do Firebase Storage
 ├── bird.jpg                # Imagem utilizada na introdução do Birdflash

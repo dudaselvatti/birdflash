@@ -521,14 +521,14 @@
         };
     }
 
-    // 15 quadros por segundo, só enquanto a tela está visível.
-    function animar(tela, passo) {
+    // 15 quadros por segundo (ou fps), só enquanto a tela está visível.
+    function animar(tela, passo, fps = 15) {
         let quadro = 0;
         let antes = 0;
         const rodar = agora => {
             quadro = requestAnimationFrame(rodar);
             const dt = (agora - antes) / 1000;
-            if (dt < 1 / 15) return;
+            if (dt < 1 / fps) return;
             antes = agora;
             passo(Math.min(dt, .2));
         };
@@ -1646,6 +1646,9 @@
             borboleta(ctx, Math.round(94 + Math.sin(t * .8) * 16), Math.round(50 + Math.sin(t * 1.7) * 6), t, '#fff');
         });
     }
+
+    // Os pincéis e as bonequinhas, pra outras entries em pixel art (virada.js).
+    window.birdflashPixel = { INK, JULIA, DUDA, CORACAO, calmo, R, bola, mapa, folha, sprite, por, misturar, sorte, suave, boneca, criarFala, animar, rolar };
 
     function iniciar() {
         iniciarJardim();

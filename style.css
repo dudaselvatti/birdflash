@@ -18922,3 +18922,55 @@ body.voz-1712-modal-open {
     writing-mode: vertical-rl;
     text-align: center;
 }
+
+/* =========================================================
+   BIRDFLASH · 31.12 · A NOSSA VIRADA (fogos, pixel art)
+   ========================================================= */
+.virada-3112 {
+    --jardim-pixel: 'Pixelify Sans', 'Courier New', monospace;
+    width: 100%;
+    max-width: 468px;
+    margin: 0 auto;
+    color: #fff6f0;
+    text-align: center;
+    font-variant-ligatures: none;
+}
+
+.virada-3112 [hidden] {
+    display: none !important;
+}
+
+.virada-3112 h2 {
+    margin: 0 0 14px;
+    font: 500 clamp(1.8rem, 8vw, 2.4rem)/1.15 var(--jardim-pixel);
+    font-variant-ligatures: none;
+}
+
+.virada-3112 .virada-ceu-3112 {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.virada-3112 .jardim-fala {
+    min-height: 5.6em;
+}
+
+.virada-estrelas-3112 {
+    display: flex;
+    gap: 6px;
+}
+
+.virada-estrelas-3112 i {
+    width: 14px;
+    height: 14px;
+    background: #d8c3bd;
+    clip-path: polygon(43% 0, 57% 0, 57% 29%, 71% 29%, 71% 43%, 100% 43%, 100% 57%, 71% 57%, 71% 71%, 57% 71%, 57% 100%, 43% 100%, 43% 71%, 29% 71%, 29% 57%, 0 57%, 0 43%, 29% 43%, 29% 29%, 43% 29%);
+}
+
+.virada-estrelas-3112 i.is-acesa {
+    background: #e8980c;
+}
